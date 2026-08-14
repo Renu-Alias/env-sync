@@ -146,3 +146,4 @@ Rationale:
 - Should there be an opt-in CI mode/flag for teams that want to enforce this beyond local hooks?
 - Should multiple `.env.*` files (e.g., `.env.local`, `.env.production`) be supported, or is scope limited to a single `.env` / `.env.example` pair?
 - Any planned configuration escape hatches (e.g., ignore list) despite the "zero-config" positioning, for edge cases like intentionally secret-only variables?
+- How does is correctly ignore values of variables in .env and read only the variable name?
