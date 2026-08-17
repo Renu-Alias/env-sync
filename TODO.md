@@ -12,11 +12,22 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Configure ESLint for linting
 - [ ] Configure Prettier for formatting
 - [ ] Set up Jest or Vitest for testing
+- [ ] Set up code coverage reporting (c8, istanbul, or v8)
 - [ ] Add `.gitignore` (node_modules, dist, coverage, etc.)
 - [ ] Add `.env` and `.env.example` to `.gitignore` (or test fixtures)
 - [ ] Set up Husky for local development (dogfooding)
+- [ ] Set up lint-staged for pre-commit linting
+- [ ] Set up GitHub Actions CI pipeline for the project itself
+- [ ] Set up Dependabot or Renovate for dependency updates
 
-### 0.2 Core Diff Engine
+### 0.2 Security Setup
+- [ ] Set up npm audit in CI pipeline
+- [ ] Set up license checking (license-checker or similar)
+- [ ] Set up dependency review in PRs
+- [ ] Document security policy (SECURITY.md)
+- [ ] Set up secret scanning (if needed)
+
+### 0.3 Core Diff Engine
 - [ ] Implement `.env` file parser
   - [ ] Read file contents
   - [ ] Strip blank lines
@@ -24,13 +35,21 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
   - [ ] Extract variable names (everything before first `=`)
   - [ ] Handle malformed lines gracefully (no `=`, stray whitespace)
   - [ ] Handle duplicate keys (last value wins or first value wins — decide)
+  - [ ] Handle `export VAR=value` syntax (strip `export` prefix)
+  - [ ] Handle spaces around `=` (e.g., `VAR = value`)
+  - [ ] Handle inline comments (e.g., `VAR=value # comment`) — strip after value
+  - [ ] Handle variables with no value (just `VAR` or `VAR=`)
+  - [ ] Handle quoted values (`VAR="value"`, `VAR='value'`) — preserve in output
+  - [ ] Handle multi-line values (if applicable to `.env` format)
+  - [ ] Handle BOM marks at file start
+  - [ ] Handle different encodings (UTF-8, ASCII)
 - [ ] Implement `.env.example` parser (same logic)
 - [ ] Implement set difference calculation
   - [ ] Variables in `.env` but not in `.env.example`
   - [ ] Return list of missing variable names
 - [ ] Security guarantee: never store or expose actual values beyond initial line read
 
-### 0.3 CLI Shell
+### 0.4 CLI Shell
 - [ ] Create CLI entry point (`bin/env-sync` or `src/cli.ts`)
 - [ ] Implement interactive Y/n prompt for missing variables
 - [ ] Set exit codes:
@@ -41,7 +60,7 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Handle case where `.env` doesn't exist (exit 0, nothing to check)
 - [ ] Handle case where `.env.example` doesn't exist (prompt to create or block)
 
-### 0.4 Unit Tests
+### 0.5 Unit Tests
 - [ ] Test: missing variables detected correctly
 - [ ] Test: extra variables (in example but not in .env) ignored
 - [ ] Test: empty `.env` file → no block
@@ -53,17 +72,29 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Test: stray whitespace in variable names handled
 - [ ] Test: variables with no value (`VAR=`) handled
 - [ ] Test: variables with empty value (`VAR=`) handled
+- [ ] Test: `export VAR=value` syntax handled
+- [ ] Test: spaces around `=` handled (e.g., `VAR = value`)
+- [ ] Test: inline comments stripped (e.g., `VAR=value # comment`)
+- [ ] Test: quoted values preserved (e.g., `VAR="value"`)
+- [ ] Test: multi-line values handled (if supported)
+- [ ] Test: BOM marks handled
+- [ ] Test: Windows-style line endings (CRLF) handled
+- [ ] Test: Unicode variable names handled (if supported)
+- [ ] Test: very long variable names handled
+- [ ] Test: very long values handled
 - [ ] Test: exit codes are correct for each scenario
 - [ ] Test: secret values never printed in output
+- [ ] Test: file read errors handled gracefully
+- [ ] Test: file write errors handled gracefully
 
-### 0.5 Cross-Platform Verification
+### 0.6 Cross-Platform Verification
 - [ ] Test on Windows (cmd, PowerShell, Git Bash)
 - [ ] Test on macOS
 - [ ] Test on Linux
 - [ ] Verify line ending handling (CRLF vs LF)
 - [ ] Verify file path handling (backslash vs forward slash)
 
-### 0.6 Performance & Reliability
+### 0.7 Performance & Reliability
 - [ ] Benchmark execution time (must be sub-second)
 - [ ] Test process interrupt during `.env.example` write → file not corrupted
 - [ ] Test with large `.env` files (100+ variables)
@@ -91,12 +122,20 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Add `keywords` for npm discoverability
 - [ ] Add `repository`, `bugs`, `homepage` URLs
 - [ ] Add `LICENSE` file (MIT or choose license)
+- [ ] Set up `prepublishOnly` script to run tests before publish
+- [ ] Set up `postversion` script for git tagging
+- [ ] Add `peerDependencies` for husky (optional, document as optional)
+- [ ] Set up semantic-release or manual release workflow
 
 ### 1.3 Husky Integration
 - [ ] Test installation flow: `npm install --save-dev env-sync husky`
 - [ ] Test hook setup: `npx husky install && npx husky add .husky/pre-commit "npx env-sync"`
 - [ ] Verify hook runs on `git commit`
 - [ ] Verify hook can be bypassed with `--no-verify`
+- [ ] Test with Husky v8.x
+- [ ] Test with Husky v9.x (if different API)
+- [ ] Test with `.husky/` in project root
+- [ ] Test with custom Husky directory location
 
 ### 1.4 Error Handling & Edge Cases
 - [ ] Clear error message if `.env` doesn't exist
@@ -112,8 +151,15 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
   - [ ] Example output
   - [ ] Exit code documentation
   - [ ] Troubleshooting section
+  - [ ] Programmatic API usage (if exposing)
 - [ ] Create `CHANGELOG.md`
 - [ ] Create `CONTRIBUTING.md`
+- [ ] Create `SECURITY.md`
+- [ ] Create `CODE_OF_CONDUCT.md`
+- [ ] Create `.github/ISSUE_TEMPLATE/` (bug report, feature request)
+- [ ] Create `.github/PULL_REQUEST_TEMPLATE.md`
+- [ ] Add JSDoc/TSDoc comments to source code
+- [ ] Generate API documentation (if exposing programmatic interface)
 
 ### 1.6 Manual E2E Testing
 - [ ] Test: add variable → commit → block → confirm → fix staged → commit proceeds
@@ -128,8 +174,18 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Run formatter
 - [ ] Build package
 - [ ] Verify package contents with `npm pack --dry-run`
+- [ ] Verify package installs correctly in a fresh project
 - [ ] Publish to npm: `npm publish`
 - [ ] Create GitHub release with tag `v1.0.0`
+- [ ] Update CHANGELOG with release notes
+- [ ] Announce release (Twitter, Reddit, etc.)
+
+### 1.8 Release Automation
+- [ ] Set up GitHub Actions workflow for automated releases
+- [ ] Set up semantic-release or similar for version management
+- [ ] Set up automated changelog generation
+- [ ] Set up automated npm publish on tag push
+- [ ] Set up automated GitHub release creation
 
 ---
 
@@ -150,7 +206,13 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Implement interactive prompt (Y/n)
 - [ ] Implement git staging (`git add`)
 - [ ] Set up `pre-commit` hook definition
+- [ ] Set up Python linting (ruff, flake8, or pylint)
+- [ ] Set up Python formatting (black, isort, or autopep8)
+- [ ] Set up Python type checking (mypy or pyright)
+- [ ] Set up Python testing (pytest)
+- [ ] Set up Python coverage (coverage.py or pytest-cov)
 - [ ] Test on Python 3.8+
+- [ ] Test on Python 3.9, 3.10, 3.11, 3.12 (matrix)
 
 ### 2.3 pre-commit Integration
 - [ ] Create `.pre-commit-hooks.yaml` definition
@@ -166,9 +228,15 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Verify identical `.env.example` modification behavior
 
 ### 2.5 Release
+- [ ] Run full Python test suite
+- [ ] Run Python linter and fix any issues
+- [ ] Run Python formatter
 - [ ] Build Python package
+- [ ] Verify package contents with `twine check dist/*`
+- [ ] Verify package installs correctly in a fresh environment
 - [ ] Publish to PyPI: `twine upload dist/*`
 - [ ] Update README with Python installation instructions
+- [ ] Update CHANGELOG with Python release notes
 
 ---
 
@@ -182,6 +250,14 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Handle different encodings (UTF-8, ASCII)
 - [ ] Handle symlinks
 - [ ] Handle files with special permissions
+- [ ] Handle variables with special characters in names (e.g., `VAR_NAME-1`)
+- [ ] Handle variables with Unicode names (if supported)
+- [ ] Handle very long variable names (1000+ chars)
+- [ ] Handle very long values (10000+ chars)
+- [ ] Handle files with no newline at end
+- [ ] Handle files with mixed line endings (CRLF and LF)
+- [ ] Handle files with only whitespace
+- [ ] Handle files with only comments
 
 ### 3.2 Improved Error Messages
 - [ ] First-run experience: clearer setup instructions
@@ -193,6 +269,8 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Add troubleshooting guide
 - [ ] Add API documentation for extensibility
 - [ ] Update CHANGELOG
+- [ ] Add performance benchmarks documentation
+- [ ] Add security considerations documentation
 
 ---
 
@@ -254,10 +332,41 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 
 ---
 
-## Success Metrics Tracking (Ongoing)
+## Monitoring & Analytics (Ongoing)
 
+### Usage Tracking
 - [ ] Set up npm download tracking
 - [ ] Set up PyPI download tracking
 - [ ] Monitor GitHub issues and PRs
 - [ ] Track auto-fix vs manual resolution rates
 - [ ] Collect user feedback
+- [ ] Set up error tracking (Sentry or similar)
+- [ ] Set up uptime monitoring (if applicable)
+
+### Quality Metrics
+- [ ] Track test coverage over time
+- [ ] Track linting issues over time
+- [ ] Track dependency vulnerabilities
+- [ ] Track performance benchmarks
+- [ ] Track bundle size (for npm package)
+
+---
+
+## Post-Release Activities (After v1.0.0)
+
+### Bug Fixes & Patches
+- [ ] Set up issue triage process
+- [ ] Set up bug fix workflow
+- [ ] Set up patch release process (v1.0.x)
+- [ ] Set up hotfix process for critical bugs
+
+### Feature Development
+- [ ] Set up feature request process
+- [ ] Set up feature branch workflow
+- [ ] Set up feature release process (v1.x.0)
+
+### Community
+- [ ] Set up Discord/Slack community (if needed)
+- [ ] Set up GitHub Discussions
+- [ ] Set up regular release cadence
+- [ ] Set up contributor recognition program
