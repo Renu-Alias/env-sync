@@ -2,6 +2,8 @@
 
 This roadmap sequences env-sync from MVP through broader ecosystem support, informed by the PRD's goals, non-goals, and open questions.
 
+**Last Updated:** August 2026
+
 ## Guiding principle
 
 Ship the smallest thing that solves the core problem (silent `.env`/`.env.example` drift) for the largest audience (Node/Husky projects) first. Expand reach (other ecosystems) before expanding scope (new capabilities), since reach validates demand and scope changes are easier to justify once there's a real user base.
@@ -17,8 +19,11 @@ Goal: prove the core diffing + prompt loop works reliably before wiring it into 
 - Unit test suite covering missing vars, extra vars, empty files, malformed lines, comments.
 - CLI shell: prompt (Y/n), exit codes (block vs. allow), stdout messaging matching the README example output.
 - Guarantee: no secret value ever touches memory beyond the initial line read, never logged/printed.
+- Cross-platform testing: verify behavior on Windows, macOS, and Linux (PRD NFR8).
+- Performance verification: confirm sub-second execution time (PRD NFR).
+- Reliability test: ensure `.env.example` is not corrupted on partial failure or process interrupt.
 
-**Exit criteria:** diff engine + CLI pass unit tests and manual dry-run against a handful of real-world `.env` pairs.
+**Exit criteria:** diff engine + CLI pass unit tests and manual dry-run against a handful of real-world `.env` pairs on all three major platforms.
 
 ---
 
@@ -29,6 +34,8 @@ Goal: ship the primary, recommended path described in the PRD.
 - Package as an npm module (`env-sync`), installable via `npm install --save-dev env-sync`.
 - Husky integration path documented and tested (`npx husky add .husky/pre-commit "npx env-sync"`).
 - Interactive fix flow: on confirmation, append missing variable names (no values) to `.env.example`, `git add` it, allow commit to proceed.
+- Handle edge cases: clear error messages when `.env` or `.env.example` don't exist yet.
+- Document exit codes: non-zero = commit blocked, zero = commit allowed to proceed.
 - Manual end-to-end test pass: add var → commit → block → confirm → fix staged → commit proceeds.
 - Public README, install docs, and versioned npm release (v1.0.0).
 
@@ -40,7 +47,7 @@ Goal: ship the primary, recommended path described in the PRD.
 
 Goal: extend reach to the secondary audience without forking the core logic conceptually.
 
-- Reimplement (or port) the same diff logic natively in Python — no Node.js dependency introduced for Python users.
+- Implement shared core diff logic (language-agnostic) with thin Python wrapper — avoid maintaining two full implementations.
 - Package for PyPI (`pip install env-sync`).
 - `pre-commit` framework hook definition, matching the config shape in the README.
 - Parity testing: confirm identical behavior/output semantics to the Node version for the same `.env` pairs.
@@ -54,9 +61,10 @@ Goal: extend reach to the secondary audience without forking the core logic conc
 Goal: close gaps surfaced by real usage before adding new scope.
 
 - Collect install counts and issue reports from both npm and PyPI channels.
-- Fix edge cases found in the wild (unusual `.env` formats, CRLF vs LF, multi-line values, quoted values, `export VAR=` syntax, etc.).
+- Fix edge cases found in the wild (unusual `.env` formats, CRLF vs LF, multi-line values, quoted values, `export VAR=` syntax, encoding issues like BOM marks).
 - Add `--no-verify`-aware messaging or docs guidance (clarify that env-sync is a local safeguard, not a CI gate, per PRD non-goals).
 - Improve first-run experience (clearer error messages if `.env` or `.env.example` don't exist yet).
+- Documentation improvements: changelog, contributing guide, API docs for extensibility.
 
 **Exit criteria:** low bug-report rate on core diff/prompt flow across both ecosystems; documented known limitations.
 
@@ -73,6 +81,8 @@ Candidate features (each independently evaluated, not all guaranteed to ship):
 - **Multi-file support:** handle `.env.local`, `.env.production`, etc., possibly with a convention or minimal config for which files to compare.
 - **Optional ignore list:** an escape hatch for intentionally-untemplated variables (weighed carefully against the "zero-config" positioning).
 
+**Demand signal threshold:** Each candidate requires a minimum of 5 GitHub issues or community requests before design work begins.
+
 **Exit criteria:** each candidate has clear demand signal (issues/requests) before design work starts; ship only what's validated.
 
 ---
@@ -82,8 +92,10 @@ Candidate features (each independently evaluated, not all guaranteed to ship):
 Goal: only pursue if Phases 1–4 show strong sustained adoption.
 
 - Additional hook framework support (e.g., `lefthook`, `pre-commit`-alternatives in other languages) as community demand warrants.
+- CI/CD integration: GitHub Action and GitLab CI templates for teams wanting hard enforcement beyond local hooks.
 - Editor/IDE integration (e.g., VS Code extension) to surface drift before commit time, not just at commit time.
 - Optional lightweight config file for teams that outgrow pure zero-config (e.g., custom file paths, ignore patterns) — only if Phase 4 demand justifies moving away from "zero configuration."
+- Community contribution guidelines and contributor onboarding documentation.
 
 **Exit criteria:** N/A — this phase is speculative and re-evaluated based on Phase 1–4 traction, not scheduled by default.
 
@@ -93,11 +105,22 @@ Goal: only pursue if Phases 1–4 show strong sustained adoption.
 
 | Phase | Focus | Primary Deliverable |
 |-------|-------|---------------------|
-| 0 | Foundations | Tested core diff engine + CLI |
-| 1 | MVP | Node.js + Husky package (v1.0.0) |
-| 2 | Reach | Python + pre-commit package |
-| 3 | Hardening | Bug fixes, edge-case coverage, docs |
-| 4 | Scope | Reverse drift, CI mode, multi-file, ignore list (validated individually) |
-| 5 | Breadth | Other hook frameworks, editor integration, optional config (exploratory) |
+| 0 | Foundations | Tested core diff engine + CLI (cross-platform, performance, reliability verified) |
+| 1 | MVP | Node.js + Husky package (v1.0.0) with proper error handling and exit codes |
+| 2 | Reach | Python + pre-commit package (shared core logic, thin wrapper) |
+| 3 | Hardening | Bug fixes, edge-case coverage, encoding handling, docs |
+| 4 | Scope | Reverse drift, CI mode, multi-file, ignore list (validated individually, min. 5 issues each) |
+| 5 | Breadth | Other hook frameworks, CI/CD integration, editor integration, optional config (exploratory) |
 
 **Explicitly deferred/out of scope for the foreseeable roadmap:** value/format validation of environment variables (a deliberate security-driven non-goal per the PRD) and becoming a full CI/production safeguard by default (remains an opt-in extension, not core behavior).
+
+---
+
+## Success Metrics Tracking
+
+To measure progress against PRD goals, track the following metrics throughout each phase:
+
+- **Adoption:** npm/PyPI install counts and weekly active hook invocations
+- **Effectiveness:** percentage of blocked commits resolved via interactive auto-fix vs. manually edited or abandoned
+- **Impact:** reduction in "missing env variable" onboarding/setup issues reported by teams
+- **Reliability:** bug reports per release, categorized by severity and ecosystem (Node vs. Python)
