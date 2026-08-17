@@ -19,6 +19,22 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Set up lint-staged for pre-commit linting
 - [ ] Set up GitHub Actions CI pipeline for the project itself
 - [ ] Set up Dependabot or Renovate for dependency updates
+- [ ] Create project directory structure:
+  - [ ] `src/` — source code
+  - [ ] `src/cli.ts` — CLI entry point
+  - [ ] `src/parser.ts` — `.env` file parser
+  - [ ] `src/diff.ts` — set difference logic
+  - [ ] `src/prompt.ts` — interactive prompt
+  - [ ] `src/git.ts` — git operations
+  - [ ] `src/utils.ts` — utility functions
+  - [ ] `src/types.ts` — TypeScript type definitions
+  - [ ] `test/` — test files
+  - [ ] `test/parser.test.ts` — parser tests
+  - [ ] `test/diff.test.ts` — diff logic tests
+  - [ ] `test/cli.test.ts` — CLI tests
+  - [ ] `test/integration/` — integration tests
+  - [ ] `bin/` — CLI binary
+  - [ ] `fixtures/` — test fixtures (.env examples)
 
 ### 0.2 Security Setup
 - [ ] Set up npm audit in CI pipeline
@@ -26,6 +42,10 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Set up dependency review in PRs
 - [ ] Document security policy (SECURITY.md)
 - [ ] Set up secret scanning (if needed)
+- [ ] Verify no secrets are committed to repository
+- [ ] Set up `.env` in `.gitignore` for development
+- [ ] Add pre-commit hook to prevent committing `.env` files
+- [ ] Document that tool never exposes secret values
 
 ### 0.3 Core Diff Engine
 - [ ] Implement `.env` file parser
@@ -59,6 +79,13 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Implement stdout messaging matching README example output
 - [ ] Handle case where `.env` doesn't exist (exit 0, nothing to check)
 - [ ] Handle case where `.env.example` doesn't exist (prompt to create or block)
+- [ ] Handle case where `git` is not installed (clear error message)
+- [ ] Handle case where `.git` directory doesn't exist (not in a git repo)
+- [ ] Handle case where `git add` command fails (permission denied, etc.)
+- [ ] Determine which `.env` file to use if multiple exist (e.g., `.env`, `.env.local`)
+- [ ] Add `--help` flag with usage instructions
+- [ ] Add `--version` flag to display version
+- [ ] Add `--dry-run` flag to preview changes without applying
 
 ### 0.5 Unit Tests
 - [ ] Test: missing variables detected correctly
@@ -86,18 +113,37 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Test: secret values never printed in output
 - [ ] Test: file read errors handled gracefully
 - [ ] Test: file write errors handled gracefully
+- [ ] Test: `--help` flag displays usage instructions
+- [ ] Test: `--version` flag displays version
+- [ ] Test: `--dry-run` flag previews changes without applying
+- [ ] Test: git not installed → clear error message
+- [ ] Test: not in git repo → clear error message
+- [ ] Test: git add fails → graceful handling
+- [ ] Test: multiple `.env` files → correct one selected
 
 ### 0.6 Cross-Platform Verification
 - [ ] Test on Windows (cmd, PowerShell, Git Bash)
 - [ ] Test on macOS
-- [ ] Test on Linux
+- [ ] Test on Linux (Ubuntu, Debian, etc.)
 - [ ] Verify line ending handling (CRLF vs LF)
 - [ ] Verify file path handling (backslash vs forward slash)
+- [ ] Verify git hook execution on all platforms
+- [ ] Verify interactive prompt works on all platforms
+- [ ] Verify file permissions handled correctly on Unix-like systems
+- [ ] Test with different git versions (2.x, 3.x)
+- [ ] Test with different shell environments (bash, zsh, fish)
 
 ### 0.7 Performance & Reliability
 - [ ] Benchmark execution time (must be sub-second)
 - [ ] Test process interrupt during `.env.example` write → file not corrupted
 - [ ] Test with large `.env` files (100+ variables)
+- [ ] Test with very long variable values (10KB+)
+- [ ] Test with files containing many comments
+- [ ] Test with files containing many blank lines
+- [ ] Test with files containing mixed line endings
+- [ ] Verify no memory leaks during execution
+- [ ] Verify no file descriptor leaks
+- [ ] Test with read-only filesystem (graceful failure)
 
 ---
 
@@ -126,6 +172,12 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Set up `postversion` script for git tagging
 - [ ] Add `peerDependencies` for husky (optional, document as optional)
 - [ ] Set up semantic-release or manual release workflow
+- [ ] Test on Node.js 16.x (LTS)
+- [ ] Test on Node.js 18.x (LTS)
+- [ ] Test on Node.js 20.x (LTS)
+- [ ] Test on Node.js 22.x (current)
+- [ ] Set up `.nvmrc` or `.node-version` for version management
+- [ ] Set up `volta` config (if using Volta)
 
 ### 1.3 Husky Integration
 - [ ] Test installation flow: `npm install --save-dev env-sync husky`
@@ -143,15 +195,26 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Handle read-only `.env.example` file
 - [ ] Handle `.env.example` with read-only filesystem
 - [ ] Graceful failure if `git` command fails during staging
+- [ ] Handle case where `git` is not installed
+- [ ] Handle case where not in a git repository
+- [ ] Handle case where `.git` directory is corrupted
+- [ ] Handle case where git hook is not properly configured
+- [ ] Handle case where multiple `.env` files exist (document behavior)
 
 ### 1.5 Documentation
 - [ ] Update `README.md` with:
-  - [ ] Installation instructions (verified)
+  - [ ] Project description and purpose
+  - [ ] Installation instructions (Node.js/Husky)
+  - [ ] Installation instructions (Python/pre-commit)
   - [ ] Usage examples
-  - [ ] Example output
+  - [ ] Example output (matching PRD format)
   - [ ] Exit code documentation
+  - [ ] CLI flags documentation (`--help`, `--version`, `--dry-run`)
   - [ ] Troubleshooting section
   - [ ] Programmatic API usage (if exposing)
+  - [ ] Contributing guidelines link
+  - [ ] License badge
+  - [ ] npm/PyPI badges
 - [ ] Create `CHANGELOG.md`
 - [ ] Create `CONTRIBUTING.md`
 - [ ] Create `SECURITY.md`
@@ -167,6 +230,15 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Test: no missing variables → commit proceeds without prompt
 - [ ] Test: multiple missing variables → all listed and added
 - [ ] Test: commit after fix → no prompt (fix already applied)
+- [ ] Test: `--no-verify` bypasses hook
+- [ ] Test: `.env` doesn't exist → commit proceeds (nothing to check)
+- [ ] Test: `.env.example` doesn't exist → behavior documented
+- [ ] Test: `--help` flag displays correct usage
+- [ ] Test: `--version` flag displays correct version
+- [ ] Test: `--dry-run` flag previews changes without applying
+- [ ] Test: run in directory without git → clear error
+- [ ] Test: run with git not installed → clear error
+- [ ] Test: verify output matches README example format exactly
 
 ### 1.7 Release
 - [ ] Run full test suite
@@ -175,10 +247,15 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Build package
 - [ ] Verify package contents with `npm pack --dry-run`
 - [ ] Verify package installs correctly in a fresh project
+- [ ] Verify `npx env-sync --help` works
+- [ ] Verify `npx env-sync --version` works
+- [ ] Test hook setup in fresh project
 - [ ] Publish to npm: `npm publish`
 - [ ] Create GitHub release with tag `v1.0.0`
 - [ ] Update CHANGELOG with release notes
 - [ ] Announce release (Twitter, Reddit, etc.)
+- [ ] Verify npm package page renders correctly
+- [ ] Verify README displays correctly on npm
 
 ### 1.8 Release Automation
 - [ ] Set up GitHub Actions workflow for automated releases
@@ -211,8 +288,15 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Set up Python type checking (mypy or pyright)
 - [ ] Set up Python testing (pytest)
 - [ ] Set up Python coverage (coverage.py or pytest-cov)
-- [ ] Test on Python 3.8+
-- [ ] Test on Python 3.9, 3.10, 3.11, 3.12 (matrix)
+- [ ] Test on Python 3.8 (minimum supported)
+- [ ] Test on Python 3.9
+- [ ] Test on Python 3.10
+- [ ] Test on Python 3.11
+- [ ] Test on Python 3.12
+- [ ] Test on Python 3.13 (if released)
+- [ ] Set up `tox` or `nox` for multi-version testing
+- [ ] Set up `.python-version` for pyenv users
+- [ ] Add `py.typed` marker for PEP 561 compliance
 
 ### 2.3 pre-commit Integration
 - [ ] Create `.pre-commit-hooks.yaml` definition
@@ -226,6 +310,15 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Verify identical output for same `.env` pairs
 - [ ] Verify identical exit codes
 - [ ] Verify identical `.env.example` modification behavior
+- [ ] Verify identical error messages
+- [ ] Verify identical handling of malformed lines
+- [ ] Verify identical handling of comments
+- [ ] Verify identical handling of blank lines
+- [ ] Verify identical handling of `export` syntax
+- [ ] Verify identical handling of quoted values
+- [ ] Verify identical handling of inline comments
+- [ ] Verify identical handling of BOM marks
+- [ ] Verify identical handling of CRLF line endings
 
 ### 2.5 Release
 - [ ] Run full Python test suite
@@ -234,9 +327,14 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Build Python package
 - [ ] Verify package contents with `twine check dist/*`
 - [ ] Verify package installs correctly in a fresh environment
+- [ ] Verify `env-sync --help` works
+- [ ] Verify `env-sync --version` works
+- [ ] Test pre-commit hook setup in fresh project
 - [ ] Publish to PyPI: `twine upload dist/*`
 - [ ] Update README with Python installation instructions
 - [ ] Update CHANGELOG with Python release notes
+- [ ] Verify PyPI package page renders correctly
+- [ ] Verify README displays correctly on PyPI
 
 ---
 
@@ -288,16 +386,28 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Exit non-zero without prompt when variables missing
 - [ ] Add GitHub Action definition
 - [ ] Add GitLab CI template
+- [ ] Add CircleCI config
+- [ ] Add documentation for CI usage
+- [ ] Test in GitHub Actions environment
+- [ ] Test in GitLab CI environment
 
 ### 4.3 Multi-file Support (if demanded)
 - [ ] Support `.env.local`, `.env.production`, etc.
 - [ ] Add config for which files to compare
 - [ ] Handle multiple file pairs
+- [ ] Add priority rules for conflicting variables
+- [ ] Document file precedence order
+- [ ] Add tests for multi-file scenarios
+- [ ] Handle case where some files don't exist
 
 ### 4.4 Ignore List (if demanded)
 - [ ] Add `.env-syncignore` or config option
 - [ ] Support glob patterns for variable names
 - [ ] Document trade-offs with zero-config philosophy
+- [ ] Add tests for ignore patterns
+- [ ] Handle nested ignore patterns
+- [ ] Add `--ignore` CLI flag
+- [ ] Document security implications of ignoring variables
 
 ---
 
@@ -316,19 +426,36 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 
 ### 5.3 Editor Integration
 - [ ] VS Code extension
+  - [ ] Real-time `.env` / `.env.example` sync checking
+  - [ ] Inline diagnostics for missing variables
+  - [ ] Quick fix suggestions
+  - [ ] Settings for custom file paths
 - [ ] IntelliJ plugin
+  - [ ] Similar features to VS Code extension
+  - [ ] Support for IntelliJ-based IDEs
 
 ### 5.4 Optional Config File
 - [ ] Design `.env-sync.config.js` schema
 - [ ] Support custom file paths
 - [ ] Support custom ignore patterns
 - [ ] Maintain zero-config as default
+- [ ] Support JSON config format
+- [ ] Support YAML config format
+- [ ] Add config validation
+- [ ] Document all config options
+- [ ] Add tests for config loading
+- [ ] Handle invalid config gracefully
 
 ### 5.5 Community
 - [ ] Contributor guidelines
 - [ ] Issue templates
 - [ ] PR templates
 - [ ] Code of conduct
+- [ ] Set up Discord/Slack community
+- [ ] Set up GitHub Discussions
+- [ ] Create example projects using env-sync
+- [ ] Write blog posts about the tool
+- [ ] Present at meetups/conferences
 
 ---
 
