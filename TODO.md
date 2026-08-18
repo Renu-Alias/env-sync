@@ -28,13 +28,23 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
   - [ ] `src/git.ts` — git operations
   - [ ] `src/utils.ts` — utility functions
   - [ ] `src/types.ts` — TypeScript type definitions
+  - [ ] `src/constants.ts` — constants (exit codes, messages, defaults)
+  - [ ] `src/errors.ts` — custom error classes
   - [ ] `test/` — test files
   - [ ] `test/parser.test.ts` — parser tests
   - [ ] `test/diff.test.ts` — diff logic tests
   - [ ] `test/cli.test.ts` — CLI tests
+  - [ ] `test/git.test.ts` — git operations tests
+  - [ ] `test/prompt.test.ts` — prompt tests
   - [ ] `test/integration/` — integration tests
+  - [ ] `test/fixtures/` — test fixtures
   - [ ] `bin/` — CLI binary
   - [ ] `fixtures/` — test fixtures (.env examples)
+    - [ ] `fixtures/valid/` — valid .env and .env.example pairs
+    - [ ] `fixtures/missing/` — pairs with missing variables
+    - [ ] `fixtures/empty/` — empty files
+    - [ ] `fixtures/malformed/` — malformed lines
+    - [ ] `fixtures/edge-cases/` — BOM, CRLF, export syntax, etc.
 
 ### 0.2 Security Setup
 - [ ] Set up npm audit in CI pipeline
@@ -304,6 +314,10 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Test hook setup: `pre-commit install`
 - [ ] Verify hook runs on `git commit`
 - [ ] Verify identical behavior to Node version
+- [ ] Test with `pre-commit` framework v3.x
+- [ ] Test with `pre-commit` framework v4.x (if released)
+- [ ] Verify hook works with `pre-commit run --all-files`
+- [ ] Verify hook works with `pre-commit run env-sync`
 
 ### 2.4 Parity Testing
 - [ ] Run identical test cases on both Node and Python versions
@@ -461,11 +475,17 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 
 ## Monitoring & Analytics (Ongoing)
 
+### Success Metrics (from PRD)
+- [ ] Track reduction in "missing env variable" onboarding issues
+- [ ] Track npm/pip install counts
+- [ ] Track active weekly hook invocations
+- [ ] Track % of blocked commits resolved via auto-fix vs manual/abandoned
+- [ ] Track bug reports by severity and ecosystem (Node vs Python)
+
 ### Usage Tracking
 - [ ] Set up npm download tracking
 - [ ] Set up PyPI download tracking
 - [ ] Monitor GitHub issues and PRs
-- [ ] Track auto-fix vs manual resolution rates
 - [ ] Collect user feedback
 - [ ] Set up error tracking (Sentry or similar)
 - [ ] Set up uptime monitoring (if applicable)
