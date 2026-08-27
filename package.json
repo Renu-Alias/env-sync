@@ -1,0 +1,63 @@
+{
+  "name": "env-sync",
+  "version": "0.1.0",
+  "description": "Zero-config dotenv checker — a git pre-commit hook that keeps your .env and .env.example in sync",
+  "type": "module",
+  "main": "./dist/cli.js",
+  "bin": {
+    "env-sync": "./bin/env-sync"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/cli.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run test"
+  },
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "keywords": [
+    "env",
+    "dotenv",
+    "pre-commit",
+    "hook",
+    "env.example",
+    "sync",
+    "git",
+    "husky"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/user/env-sync.git"
+  },
+  "bugs": {
+    "url": "https://github.com/user/env-sync/issues"
+  },
+  "homepage": "https://github.com/user/env-sync#readme",
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vitest/coverage-v8": "^1.2.0",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "husky": "^9.0.0",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.2.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.2.0"
+  }
+}
