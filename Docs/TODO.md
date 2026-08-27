@@ -88,7 +88,7 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
   - [ ] Exit 2: missing variables found and fix applied (commit allowed)
 - [ ] Implement stdout messaging matching README example output
 - [ ] Handle case where `.env` doesn't exist (exit 0, nothing to check)
-- [ ] Handle case where `.env.example` doesn't exist (prompt to create or block)
+- [ ] Handle case where `.env.example` doesn't exist (decide and implement: prompt to create with missing variables, or skip check and exit 0)
 - [ ] Handle case where `git` is not installed (clear error message)
 - [ ] Handle case where `.git` directory doesn't exist (not in a git repo)
 - [ ] Handle case where `git add` command fails (permission denied, etc.)
@@ -164,6 +164,7 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
   - [ ] Format: `VAR_NAME=` (name only, no value)
   - [ ] Append with newline at end of file
   - [ ] Handle file with no trailing newline
+- [ ] Handle `.env.example` doesn't exist: create file with missing variable names, stage it, allow commit
 - [ ] Run `git add .env.example` to stage the change
 - [ ] Allow commit to proceed (exit 0 or exit 2)
 - [ ] On user decline, leave commit blocked (exit 1)
@@ -383,6 +384,13 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [ ] Update CHANGELOG
 - [ ] Add performance benchmarks documentation
 - [ ] Add security considerations documentation
+- [ ] Document `--no-verify` behavior: what it does, why it's allowed, and guidance for teams wanting hard enforcement
+
+### 3.4 Feedback Collection
+- [ ] Set up npm download tracking
+- [ ] Set up PyPI download tracking
+- [ ] Set up GitHub issue triage for edge-case reports from both ecosystems
+- [ ] Define demand-signal threshold (minimum 5 GitHub issues) for Phase 4 feature scoping
 
 ---
 
