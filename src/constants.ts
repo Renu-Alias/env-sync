@@ -2,10 +2,12 @@ export const EXIT_CODES = {
   OK: 0,
   BLOCKED: 1,
   FIXED: 2,
+  GIT_ERROR: 3,
 } as const;
 
 export const DEFAULT_ENV_FILE = ".env";
 export const DEFAULT_ENV_EXAMPLE_FILE = ".env.example";
+export const ENV_FILE_CANDIDATES = [".env", ".env.local", ".env.production"];
 
 export const MESSAGES = {
   missingVariables: (count: number, vars: string[]): string => {
@@ -19,4 +21,7 @@ export const MESSAGES = {
   noMissing: "No missing variables. Commit allowed.",
   envNotFound: ".env file not found — nothing to check.",
   envExampleCreated: ".env.example created with missing variables.",
+  gitNotInstalled: "Error: Git is not installed or not found in PATH.",
+  notInGitRepo:
+    "Error: Not inside a git repository. env-sync must run from within a git repo.",
 } as const;

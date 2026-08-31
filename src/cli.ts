@@ -1,9 +1,15 @@
 import * as path from "node:path";
-import { EXIT_CODES, DEFAULT_ENV_FILE, MESSAGES } from "./constants.js";
+import * as fs from "node:fs";
+import {
+  EXIT_CODES,
+  DEFAULT_ENV_FILE,
+  ENV_FILE_CANDIDATES,
+  MESSAGES,
+} from "./constants.js";
 import { parseEnvFile } from "./parser.js";
 import { computeDiff } from "./diff.js";
 import { promptUser } from "./prompt.js";
-import { stageFile } from "./git.js";
+import { isGitInstalled, isInsideGitRepo, stageFile } from "./git.js";
 import { appendVariablesToEnvExample } from "./utils.js";
 
 export async function main(): Promise<void> {
@@ -34,7 +40,17 @@ export async function main(): Promise<void> {
 
   const dryRun = args.includes("--dry-run");
 
-  const envPath = path.resolve(DEFAULT_ENV_FILE);
+  if (!isGitInstalled()) {
+    console.error(MESSAGES.gitNotInstalled);
+    process.exit(EXIT_CODES.GIT_ERROR);
+  }
+
+  if (!isInsideGitRepo()) {
+    console.error(MESSAGES.notInGitRepo);
+    process.exit(EXIT_CODES.GIT_ERROR);
+  }
+
+  const envPath = resolveEnvFile();
   const envExamplePath = path.resolve(".env.example");
 
   let envVars;
@@ -69,10 +85,24 @@ export async function main(): Promise<void> {
     process.exit(EXIT_CODES.FIXED);
   }
 
-  appendVariablesToEnvExample(diff.missing, envExamplePath);
-  stageFile(".env.example");
+  try {
+    appendVariablesToEnvExample(diff.missing, envExamplePath);
+    stageFile(".env.example");
+  } catch (err) {
+    console.error((err as Error).message);
+    process.exit(EXIT_CODES.GIT_ERROR);
+  }
 
   console.log(MESSAGES.fixed);
   console.log(MESSAGES.commitProceeding);
   process.exit(EXIT_CODES.FIXED);
+}
+
+function resolveEnvFile(): string {
+  for (const file of ENV_FILE_CANDIDATES) {
+    if (fs.existsSync(file)) {
+      return path.resolve(file);
+    }
+  }
+  return path.resolve(DEFAULT_ENV_FILE);
 }
