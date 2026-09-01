@@ -49,15 +49,14 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 
 ### 0.2 Security Setup
 
-- [ ] Set up npm audit in CI pipeline
-- [x] Set up license checking (license-checker or similar) — `LICENSE` file added
-- [x] Set up dependency review in PRs — via Dependabot
-- [ ] Document security policy (SECURITY.md)
-- [ ] Set up secret scanning (if needed)
-- [x] Verify no secrets are committed to repository
 - [x] Set up `.env` in `.gitignore` for development
 - [x] Add pre-commit hook to prevent committing `.env` files
+- [x] Verify no secrets are committed to repository
+- [x] Set up license checking (license-checker or similar) — `LICENSE` file added
+- [x] Set up dependency review in PRs — via Dependabot
 - [ ] Document that tool never exposes secret values
+- [ ] Document security policy (SECURITY.md)
+- [ ] Set up npm audit in CI pipeline
 
 ### 0.3 Core Diff Engine
 
