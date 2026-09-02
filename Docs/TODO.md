@@ -135,7 +135,7 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [x] Test: git add fails → graceful handling
 - [x] Test: multiple `.env` files → correct one selected
 
-> Note: pending-missing tests are covered by the actual test files. `test/prompt.test.ts` (10), `test/cli.test.ts` (8), `test/git.test.ts` (5), `test/performance-reliability.test.ts` (42) are fully implemented and passing.
+> Note: pending-missing tests are covered by the actual test files. `test/prompt.test.ts` (10), `test/cli.test.ts` (8), `test/git.test.ts` (5), `test/performance-reliability.test.ts` (42), `test/fix-flow.test.ts` (19) are fully implemented and passing (107 tests total).
 
 ### 0.6 Cross-Platform Verification
 
@@ -184,7 +184,7 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 - [x] Allow commit to proceed (exit 0 or exit 2)
 - [x] On user decline, leave commit blocked (exit 1)
 
-Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/cli.test.ts` and manual E2E (Section 1.6).
+Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix-flow.test.ts` (19 tests covering each requirement precisely, including name-only/secret-safe append, trailing-newline handling, `.env.example` creation, staging, and exit codes 0/2/1), `test/cli.test.ts`, and manual E2E (Section 1.6).
 
 ### 1.2 npm Package Setup — Complete
 
