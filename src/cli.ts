@@ -1,5 +1,6 @@
 import * as path from "node:path";
 import * as fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import {
   EXIT_CODES,
   DEFAULT_ENV_FILE,
@@ -28,12 +29,9 @@ export async function main(): Promise<void> {
   }
 
   if (args.includes("--version") || args.includes("-v")) {
-    const pkg = JSON.parse(
-      (await import("node:fs")).readFileSync(
-        path.resolve("package.json"),
-        "utf-8",
-      ),
-    );
+    const moduleDir = path.dirname(fileURLToPath(import.meta.url));
+    const pkgPath = path.resolve(moduleDir, "../package.json");
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
     console.log(pkg.version);
     process.exit(EXIT_CODES.OK);
   }

@@ -17,7 +17,7 @@ export function parseEnvFile(filePath: string): EnvVariable[] {
 }
 
 export function parseEnvContent(content: string): EnvVariable[] {
-  const lines = content.split(/\r?\n/);
+  const lines = content.split(/\r\n|\r|\n/);
   const variables: EnvVariable[] = [];
 
   for (let i = 0; i < lines.length; i++) {

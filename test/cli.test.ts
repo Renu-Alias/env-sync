@@ -4,7 +4,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-const CLI = path.resolve("dist/cli.js");
+const CLI = path.resolve("bin/env-sync");
 
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "env-sync-cli-"));
 const repoDir = path.join(tempRoot, "repo");
