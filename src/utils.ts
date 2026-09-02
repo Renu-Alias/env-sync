@@ -3,6 +3,14 @@ import * as path from "node:path";
 import { DEFAULT_ENV_EXAMPLE_FILE } from "./constants.js";
 import { FileWriteError } from "./errors.js";
 
+/**
+ * Appends missing variable placeholders (name only, no value) to a
+ * `.env.example`-style file, creating it if it does not yet exist.
+ *
+ * @param missingVars - The variable names to append.
+ * @param envExamplePath - Path to the target file.
+ * @throws {FileWriteError} If the file cannot be written.
+ */
 export function appendVariablesToEnvExample(
   missingVars: string[],
   envExamplePath: string = DEFAULT_ENV_EXAMPLE_FILE,

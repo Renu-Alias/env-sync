@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-09-02
+
+### Added
+
+- Initial release of `env-sync`: a zero-config git pre-commit hook that keeps `.env` and `.env.example` in sync.
+- `.env` / `.env.example` parser that extracts variable names only (never values).
+- Set-difference logic to detect variables present in `.env` but missing from `.env.example`.
+- Interactive Y/n prompt to auto-fix the drift, and automatic `git add .env.example` staging.
+- `--help`, `--version`, and `--dry-run` CLI flags.
+- Custom error classes (`FileReadError`, `FileWriteError`, `GitError`, `NotInGitRepoError`, `GitNotInstalledError`).
+- Robust parsing: handles blank lines, comments, `export` syntax, spaces around `=`, quoted values, BOM marks, and all line-ending styles (LF, CRLF, CR).
+- Cross-platform git integration via `git rev-parse` / `git add`.
+- Husky + lint-staged integration and full CI setup.
+
+### Performance & Reliability
+
+- Sub-second execution verified for typical and large (1000-variable) files.
+- Verified no memory leaks or file descriptor leaks over repeated parse/diff/write cycles.
+- Verified graceful failure on read-only filesystems and partial-write safety on `.env.example`.
+- Tested with large files (100–1000 variables), very long values (10KB+), dense comments, blank lines, and mixed line endings.
+
+### Fixed
+
+- `--version` now resolves `package.json` relative to the installed module rather than the current working directory (previously failed when run outside the package directory).
+- Parser now correctly splits on lone `\r` (old Mac) line endings in addition to `\n` and `\r\n`.

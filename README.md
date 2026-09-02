@@ -1,5 +1,7 @@
 # env-sync
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 Zero-config dotenv checker — a git pre-commit hook that keeps your `.env` and `.env.example` in sync, automatically.
 
 ## What it does
@@ -16,10 +18,10 @@ Teams that use `.env` / `.env.example` conventions rely on developers rememberin
 
 ```
 $ git commit -m "add stripe integration"
- 
+
 ⚠️  1 variable found in .env but missing from .env.example:
    - STRIPE_SECRET_KEY
- 
+
 Add missing variables to .env.example now? (Y/n): Y
 ✅ .env.example updated and staged.
 Commit proceeding...
@@ -73,11 +75,57 @@ pre-commit install
 - Handles comments, blank lines, and malformed lines gracefully
 - Lightweight — runs instantly, no server or infra required
 
+## CLI
+
+```
+env-sync [options]
+```
+
+| Flag        | Description                                                    |
+| ----------- | -------------------------------------------------------------- |
+| `--help`    | Show usage instructions                                        |
+| `--version` | Show the installed version                                     |
+| `--dry-run` | Preview the changes that would be applied, without making them |
+
+## Exit Codes
+
+| Code | Meaning                                                                              |
+| ---- | ------------------------------------------------------------------------------------ |
+| `0`  | No missing variables (commit allowed), or `.env` not found (nothing to check)        |
+| `1`  | Missing variables found and the user declined to fix (commit is blocked)             |
+| `2`  | Missing variables found and the fix was applied / dry-run previewed (commit allowed) |
+| `3`  | A git error occurred (git not installed, not in a git repo, or staging failed)       |
+
+## Files checked
+
+env-sync looks for the first existing file in this order: `.env`, `.env.local`, `.env.production`. It always compares against `.env.example`. If `.env` doesn't exist, it exits `0` (nothing to check). If `.env.example` doesn't exist, missing variables are appended to a newly created file.
+
+## Troubleshooting
+
+**"Git is not installed or not found in PATH."**
+Install git and ensure `git` is on your `PATH`, then re-run.
+
+**"Not inside a git repository."**
+env-sync must be run from within a git working tree (where `.git` exists). Run it from your project root.
+
+**"Failed to write file: ..."**
+The `.env.example` (or its directory) is read-only. Make it writable, then re-run.
+
+**The hook never runs.**
+Confirm env-sync is registered in your `.husky/pre-commit` (or equivalent) and that Husky is installed/initialized. On Windows, ensure the hook file is UTF-8 **without** a BOM so the shell can parse it.
+
+**The commit was blocked but I don't want to fix it now.**
+Decline the prompt (`n`) and the commit stays blocked. Resolve the drift manually, or run `git commit --no-verify` to bypass the hook (not recommended for team enforcement).
+
 ## Limitations
 
 - Checks variable names only, not values or formats — by design, for security
 - Only useful for teams already using the `.env` / `.env.example` convention
 - Runs locally as a git hook; it's not a CI or production safeguard (though it could be adapted into one)
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Security issues should be reported per [`SECURITY.md`](SECURITY.md). See [`CHANGELOG.md`](CHANGELOG.md) for release history.
 
 ## Tech stack
 

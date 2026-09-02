@@ -3,6 +3,13 @@ import * as path from "node:path";
 import { FileReadError } from "./errors.js";
 import type { EnvVariable } from "./types.js";
 
+/**
+ * Reads and parses an environment file into a list of variable names.
+ *
+ * @param filePath - Path to the `.env`-style file to read.
+ * @returns The list of parsed variables (name and 1-based line number).
+ * @throws {FileReadError} If the file cannot be read.
+ */
 export function parseEnvFile(filePath: string): EnvVariable[] {
   const resolved = path.resolve(filePath);
 
@@ -16,6 +23,16 @@ export function parseEnvFile(filePath: string): EnvVariable[] {
   return parseEnvContent(content);
 }
 
+/**
+ * Parses `.env` file content into a list of variable names.
+ *
+ * Ignores blank lines and lines starting with `#`, strips an optional
+ * `export` prefix, and extracts the text before the first `=`. Handles LF,
+ * CRLF, and lone-CR line endings.
+ *
+ * @param content - The raw text content of the file.
+ * @returns The list of parsed variables (name and 1-based line number).
+ */
 export function parseEnvContent(content: string): EnvVariable[] {
   const lines = content.split(/\r\n|\r|\n/);
   const variables: EnvVariable[] = [];

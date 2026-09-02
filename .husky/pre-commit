@@ -1,1 +1,2 @@
 npx.cmd lint-staged
+npx.cmd env-sync

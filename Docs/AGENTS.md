@@ -21,6 +21,7 @@ Pre-code repository. Only documentation exists — no source code, tests, or bui
 ## When Code Is Added
 
 Update this file with:
+
 - Build/test/lint commands (e.g., `npm test`, `npm run lint`)
 - Required command order if any (e.g., lint → test)
 - Framework quirks or special setup steps

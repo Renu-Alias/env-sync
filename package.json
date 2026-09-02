@@ -1,6 +1,6 @@
 {
   "name": "env-sync",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Zero-config dotenv checker — a git pre-commit hook that keeps your .env and .env.example in sync",
   "type": "module",
   "main": "./dist/cli.js",
@@ -20,6 +20,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run lint && npm run typecheck && npm run test",
+    "postversion": "git push && git push --tags",
     "prepare": "husky"
   },
   "files": [
@@ -47,7 +48,15 @@
   "engines": {
     "node": ">=16.0.0"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "peerDependenciesMeta": {
+    "husky": {
+      "optional": true
+    }
+  },
+  "peerDependencies": {
+    "husky": ">=8.0.0"
+  },
   "lint-staged": {
     "*.{ts,js}": [
       "eslint --fix",

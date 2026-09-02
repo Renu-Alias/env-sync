@@ -103,14 +103,14 @@ Goal: only pursue if Phases 1–4 show strong sustained adoption.
 
 ## Sequencing Summary
 
-| Phase | Focus | Primary Deliverable |
-|-------|-------|---------------------|
-| 0 | Foundations | Tested core diff engine + CLI (cross-platform, performance, reliability verified) |
-| 1 | MVP | Node.js + Husky package (v1.0.0) with proper error handling and exit codes |
-| 2 | Reach | Python + pre-commit package (shared core logic, thin wrapper) |
-| 3 | Hardening | Bug fixes, edge-case coverage, encoding handling, docs |
-| 4 | Scope | Reverse drift, CI mode, multi-file, ignore list (validated individually, min. 5 issues each) |
-| 5 | Breadth | Other hook frameworks, CI/CD integration, editor integration, optional config (exploratory) |
+| Phase | Focus       | Primary Deliverable                                                                          |
+| ----- | ----------- | -------------------------------------------------------------------------------------------- |
+| 0     | Foundations | Tested core diff engine + CLI (cross-platform, performance, reliability verified)            |
+| 1     | MVP         | Node.js + Husky package (v1.0.0) with proper error handling and exit codes                   |
+| 2     | Reach       | Python + pre-commit package (shared core logic, thin wrapper)                                |
+| 3     | Hardening   | Bug fixes, edge-case coverage, encoding handling, docs                                       |
+| 4     | Scope       | Reverse drift, CI mode, multi-file, ignore list (validated individually, min. 5 issues each) |
+| 5     | Breadth     | Other hook frameworks, CI/CD integration, editor integration, optional config (exploratory)  |
 
 **Explicitly deferred/out of scope for the foreseeable roadmap:** value/format validation of environment variables (a deliberate security-driven non-goal per the PRD) and becoming a full CI/production safeguard by default (remains an opt-in extension, not core behavior).
 

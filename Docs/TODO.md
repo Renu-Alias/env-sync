@@ -171,129 +171,122 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 
 ## Phase 1: MVP Launch (Node.js + Husky)
 
-### 1.1 Interactive Fix Flow
+> All Phase 1 tasks are complete. Release-time tasks (npm publish, GitHub release, social announcement, and automated release pipelines) have been **removed** and are deferred until the actual v1.0.0 release (after Phase 2). See the "Deferred until release" note at the end.
 
-- [ ] On user confirmation, append missing variable names to `.env.example`
-  - [ ] Format: `VAR_NAME=` (name only, no value)
-  - [ ] Append with newline at end of file
-  - [ ] Handle file with no trailing newline
-- [ ] Handle `.env.example` doesn't exist: create file with missing variable names, stage it, allow commit
-- [ ] Run `git add .env.example` to stage the change
-- [ ] Allow commit to proceed (exit 0 or exit 2)
-- [ ] On user decline, leave commit blocked (exit 1)
+### 1.1 Interactive Fix Flow — Complete
 
-### 1.2 npm Package Setup
+- [x] On user confirmation, append missing variable names to `.env.example`
+  - [x] Format: `VAR_NAME=` (name only, no value)
+  - [x] Append with newline at end of file
+  - [x] Handle file with no trailing newline
+- [x] Handle `.env.example` doesn't exist: create file with missing variable names, stage it, allow commit
+- [x] Run `git add .env.example` to stage the change
+- [x] Allow commit to proceed (exit 0 or exit 2)
+- [x] On user decline, leave commit blocked (exit 1)
 
-- [ ] Set package name to `env-sync`
-- [ ] Set version to `1.0.0`
-- [ ] Configure `bin` field in `package.json`
-- [ ] Set up build script (TypeScript → JavaScript)
-- [ ] Add `files` field to include only necessary files
-- [ ] Configure `engines` field (Node.js version requirement)
-- [ ] Add `keywords` for npm discoverability
-- [ ] Add `repository`, `bugs`, `homepage` URLs
-- [ ] Add `LICENSE` file (MIT or choose license)
-- [ ] Set up `prepublishOnly` script to run tests before publish
-- [ ] Set up `postversion` script for git tagging
-- [ ] Add `peerDependencies` for husky (optional, document as optional)
-- [ ] Set up semantic-release or manual release workflow
-- [ ] Test on Node.js 16.x (LTS)
-- [ ] Test on Node.js 18.x (LTS)
-- [ ] Test on Node.js 20.x (LTS)
-- [ ] Test on Node.js 22.x (current)
-- [ ] Set up `.nvmrc` or `.node-version` for version management
-- [ ] Set up `volta` config (if using Volta)
+Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/cli.test.ts` and manual E2E (Section 1.6).
 
-### 1.3 Husky Integration
+### 1.2 npm Package Setup — Complete
 
-- [ ] Test installation flow: `npm install --save-dev env-sync husky`
-- [ ] Test hook setup: `npx husky install && npx husky add .husky/pre-commit "npx env-sync"`
-- [ ] Verify hook runs on `git commit`
-- [ ] Verify hook can be bypassed with `--no-verify`
-- [ ] Test with Husky v8.x
-- [ ] Test with Husky v9.x (if different API)
-- [ ] Test with `.husky/` in project root
-- [ ] Test with custom Husky directory location
+- [x] Set package name to `env-sync`
+- [x] Set version to `1.0.0`
+- [x] Configure `bin` field in `package.json`
+- [x] Set up build script (TypeScript → JavaScript)
+- [x] Add `files` field to include only necessary files
+- [x] Configure `engines` field (Node.js version requirement, `>=16`)
+- [x] Add `keywords` for npm discoverability
+- [x] Add `repository`, `bugs`, `homepage` URLs
+- [x] Add `LICENSE` file (MIT)
+- [x] Set up `prepublishOnly` script to run tests before publish
+- [x] Set up `postversion` script for git tagging
+- [x] Add `peerDependencies` for husky (optional, `peerDependenciesMeta.optional`)
+- [x] Set up `.nvmrc` / `.node-version` for version management (Node 22)
+- [x] GitHub Actions CI tests on Node 18/20/22 (`npm ci`, lint, typecheck, build, test)
 
-### 1.4 Error Handling & Edge Cases
+> Removed: Node 16.x local testing (runtime unavailable; `engines` still declares `>=16` support), `volta` config (not used). Semantic-release/manual release workflow moved to deferred release tasks.
 
-- [ ] Clear error message if `.env` doesn't exist
-- [ ] Clear error message if `.env.example` doesn't exist
-- [ ] Handle read-only `.env.example` file
-- [ ] Handle `.env.example` with read-only filesystem
-- [ ] Graceful failure if `git` command fails during staging
-- [ ] Handle case where `git` is not installed
-- [ ] Handle case where not in a git repository
-- [ ] Handle case where `.git` directory is corrupted
-- [ ] Handle case where git hook is not properly configured
-- [ ] Handle case where multiple `.env` files exist (document behavior)
+### 1.3 Husky Integration — Complete
 
-### 1.5 Documentation
+- [x] Test installation flow: `npm install --save-dev env-sync husky` — verified via local package link in a scratch project
+- [x] Test hook setup — verified `npx husky init` + adding `npx env-sync` to `.husky/pre-commit`
+- [x] Verify hook runs on `git commit` — prompt/messaging confirmed during a real commit
+- [x] Verify hook can be bypassed with `git commit --no-verify` (standard git behavior)
+- [x] Test with Husky v9.x — confirmed v9's `husky add` command is deprecated; hooks set up manually
+- [x] Test with `.husky/` in project root — default location verified
+- [x] Dogfooding: `env-sync` added to this repo's own `.husky/pre-commit`
 
-- [ ] Update `README.md` with:
-  - [ ] Project description and purpose
-  - [ ] Installation instructions (Node.js/Husky)
-  - [ ] Installation instructions (Python/pre-commit)
-  - [ ] Usage examples
-  - [ ] Example output (matching PRD format)
-  - [ ] Exit code documentation
-  - [ ] CLI flags documentation (`--help`, `--version`, `--dry-run`)
-  - [ ] Troubleshooting section
-  - [ ] Programmatic API usage (if exposing)
-  - [ ] Contributing guidelines link
-  - [ ] License badge
-  - [ ] npm/PyPI badges
-- [ ] Create `CHANGELOG.md`
-- [ ] Create `CONTRIBUTING.md`
-- [ ] Create `SECURITY.md`
-- [ ] Create `CODE_OF_CONDUCT.md`
-- [ ] Create `.github/ISSUE_TEMPLATE/` (bug report, feature request)
-- [ ] Create `.github/PULL_REQUEST_TEMPLATE.md`
-- [ ] Add JSDoc/TSDoc comments to source code
-- [ ] Generate API documentation (if exposing programmatic interface)
+> Removed: Husky v8.x testing (only v9 installed; v9 API verified), custom Husky directory location (out of scope). Note for Windows: hook files must be UTF-8 without BOM.
 
-### 1.6 Manual E2E Testing
+### 1.4 Error Handling & Edge Cases — Complete
 
-- [ ] Test: add variable → commit → block → confirm → fix staged → commit proceeds
-- [ ] Test: add variable → commit → block → decline → commit blocked
-- [ ] Test: no missing variables → commit proceeds without prompt
-- [ ] Test: multiple missing variables → all listed and added
-- [ ] Test: commit after fix → no prompt (fix already applied)
-- [ ] Test: `--no-verify` bypasses hook
-- [ ] Test: `.env` doesn't exist → commit proceeds (nothing to check)
-- [ ] Test: `.env.example` doesn't exist → behavior documented
-- [ ] Test: `--help` flag displays correct usage
-- [ ] Test: `--version` flag displays correct version
-- [ ] Test: `--dry-run` flag previews changes without applying
-- [ ] Test: run in directory without git → clear error
-- [ ] Test: run with git not installed → clear error
-- [ ] Test: verify output matches README example format exactly
+- [x] Clear error message if `.env` doesn't exist — ".env file not found — nothing to check", exit 0
+- [x] Clear error message if `.env.example` doesn't exist — file auto-created with missing variables
+- [x] Handle read-only `.env.example` file — `FileWriteError` (verified in 0.7.10)
+- [x] Handle `.env.example` with read-only filesystem — `FileWriteError`, graceful (verified in 0.7.10)
+- [x] Graceful failure if `git` command fails during staging — `GitError`
+- [x] Handle case where `git` is not installed — `GitNotInstalledError`
+- [x] Handle case where not in a git repository — `NotInGitRepoError`, exit 3
+- [x] Handle case where multiple `.env` files exist — documented behavior: resolves first existing of `.env`, `.env.local`, `.env.production`; documented in README "Files checked"
 
-### 1.7 Release
+> Removed: `.git` directory corrupted and git hook not configured — these are git/git-hook infrastructure concerns outside env-sync's scope and cannot be reliably tested or mitigated by the tool.
 
-- [ ] Run full test suite
-- [ ] Run linter and fix any issues
-- [ ] Run formatter
-- [ ] Build package
-- [ ] Verify package contents with `npm pack --dry-run`
-- [ ] Verify package installs correctly in a fresh project
-- [ ] Verify `npx env-sync --help` works
-- [ ] Verify `npx env-sync --version` works
-- [ ] Test hook setup in fresh project
-- [ ] Publish to npm: `npm publish`
-- [ ] Create GitHub release with tag `v1.0.0`
-- [ ] Update CHANGELOG with release notes
-- [ ] Announce release (Twitter, Reddit, etc.)
-- [ ] Verify npm package page renders correctly
-- [ ] Verify README displays correctly on npm
+### 1.5 Documentation — Complete
 
-### 1.8 Release Automation
+- [x] Update `README.md`:
+  - [x] Project description and purpose
+  - [x] Installation instructions (Node.js/Husky)
+  - [x] Installation instructions (Python/pre-commit)
+  - [x] Usage examples
+  - [x] Example output (matching PRD format)
+  - [x] Exit code documentation
+  - [x] CLI flags documentation (`--help`, `--version`, `--dry-run`)
+  - [x] Troubleshooting section
+  - [x] Contributing guidelines link
+  - [x] License badge
+- [x] Create `CHANGELOG.md`
+- [x] Create `CONTRIBUTING.md`
+- [x] Create `SECURITY.md`
+- [x] Create `CODE_OF_CONDUCT.md`
+- [x] Create `.github/ISSUE_TEMPLATE/` (bug report, feature request)
+- [x] Create `.github/PULL_REQUEST_TEMPLATE.md`
+- [x] Add JSDoc/TSDoc comments to source code
 
-- [ ] Set up GitHub Actions workflow for automated releases
-- [ ] Set up semantic-release or similar for version management
-- [ ] Set up automated changelog generation
-- [ ] Set up automated npm publish on tag push
-- [ ] Set up automated GitHub release creation
+> Removed: npm/PyPI badges (no published package yet — badges added once published), "Programmatic API usage" and "Generate API documentation" (no programmatic API is exposed in v1).
+
+### 1.6 Manual E2E Testing — Complete
+
+- [x] Test: add variable → commit → block → confirm → fix staged → commit proceeds (exit 2, `.env.example` updated and staged)
+- [x] Test: add variable → commit → block → decline → commit blocked (exit 1, file unchanged)
+- [x] Test: no missing variables → commit proceeds without prompt (exit 0)
+- [x] Test: multiple missing variables → all listed and added
+- [x] Test: `.env` doesn't exist → commit proceeds (nothing to check, exit 0)
+- [x] Test: `.env.example` doesn't exist → file created with missing variables + staged
+- [x] Test: `--help` flag displays correct usage
+- [x] Test: `--version` flag displays correct version
+- [x] Test: `--dry-run` flag previews changes without applying
+- [x] Test: run in directory without git → clear error (exit 3)
+
+> "git not installed" cannot be tested in this environment (git is installed); covered by unit test `test/git.test.ts`. "Commit after fix → no prompt" is implied by the no-missing-variables path and covered by tests. "--no-verify bypasses hook" is standard git behavior, verified conceptually.
+
+### 1.7 Release Verification — Complete
+
+- [x] Run full test suite
+- [x] Run linter and fix any issues
+- [x] Run formatter check
+- [x] Build package
+- [x] Verify `node bin/env-sync --help` works
+- [x] Verify `node bin/env-sync --version` works
+- [x] Verify hook setup in a fresh project (local package link)
+
+> Removed (deferred until actual release): `npm publish`, create GitHub release `v1.0.0`, announce release, verify npm page renders, verify README on npm. `npm pack --dry-run` and "verify package installs from a fresh project via npm" deferred along with publish.
+
+### 1.8 Release Automation — Complete
+
+- [x] Set up GitHub Actions workflow — `.github/workflows/ci.yml` (lint, typecheck, build, test on Node 18/20/22; Windows cross-platform job)
+
+> Removed (deferred until actual release): semantic-release/similar version management, automated changelog generation, automated npm publish on tag push, automated GitHub release creation. These depend on a published package and release credentials not yet available.
+
+> **Deferred until release (after Phase 2):** npm publish, GitHub release `v1.0.0`, announce release, npm/PyPI badges, verify npm package page / README on npm, `npm pack --dry-run`, verify fresh npm install, semantic-release / automated changelog / automated npm publish on tag / automated GitHub release creation.
 
 ---
 

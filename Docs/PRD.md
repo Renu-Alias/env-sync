@@ -2,7 +2,7 @@
 
 ## 1. Summary
 
-env-sync is a zero-configuration git pre-commit hook that keeps a project's `.env` file and its `.env.example` template in sync. On every commit, it compares variable *names* (never values) between the two files. If a variable exists in `.env` but is missing from `.env.example`, it blocks the commit and interactively offers to add the missing placeholder, then stages the fix so the commit can proceed.
+env-sync is a zero-configuration git pre-commit hook that keeps a project's `.env` file and its `.env.example` template in sync. On every commit, it compares variable _names_ (never values) between the two files. If a variable exists in `.env` but is missing from `.env.example`, it blocks the commit and interactively offers to add the missing placeholder, then stages the fix so the commit can proceed.
 
 ## 2. Problem Statement
 
@@ -22,7 +22,7 @@ Teams that follow the `.env` / `.env.example` convention depend on individual de
 
 ## 4. Non-Goals
 
-- Validating variable *values* or formats (e.g., type checking, required-format checks like URL/number).
+- Validating variable _values_ or formats (e.g., type checking, required-format checks like URL/number).
 - Acting as a CI or production safeguard (v1 is a local git hook only, though it's architecturally adaptable to CI later).
 - Supporting projects that don't already use the `.env` / `.env.example` convention.
 - Two-way sync (e.g., flagging variables present in `.env.example` but missing from `.env`) — not described in scope; see Open Questions.
@@ -43,6 +43,7 @@ Teams that follow the `.env` / `.env.example` convention depend on individual de
 7. On decline, the commit remains blocked so the developer can resolve it manually.
 
 ### Example terminal output
+
 ```
 $ git commit -m "add stripe integration"
 
@@ -56,19 +57,19 @@ Commit proceeding...
 
 ## 7. Functional Requirements
 
-| ID | Requirement |
-|----|-------------|
-| FR1 | Read `.env` and `.env.example` from the project root. |
-| FR2 | Ignore blank lines and lines starting with `#` (comments) in both files. |
-| FR3 | Extract variable names only — everything before the first `=` on each line. |
-| FR4 | Compute the set difference: variables present in `.env` but absent from `.env.example`. |
-| FR5 | If the difference is non-empty, block the commit (non-zero exit) and print the list of missing variable names. |
-| FR6 | Prompt the user interactively (Y/n) to auto-fix. |
-| FR7 | On confirmation, append each missing variable name (with no value, e.g. `STRIPE_SECRET_KEY=`) to `.env.example`, `git add` the file, and allow the commit to continue. |
-| FR8 | On decline, leave the commit blocked and exit non-zero. |
-| FR9 | Never read, print, log, or otherwise expose the value portion of any `.env` line. |
-| FR10 | Handle malformed lines (no `=`, stray whitespace, etc.) without crashing — skip or warn gracefully. |
-| FR11 | Require no configuration file or setup step beyond installation. |
+| ID   | Requirement                                                                                                                                                            |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR1  | Read `.env` and `.env.example` from the project root.                                                                                                                  |
+| FR2  | Ignore blank lines and lines starting with `#` (comments) in both files.                                                                                               |
+| FR3  | Extract variable names only — everything before the first `=` on each line.                                                                                            |
+| FR4  | Compute the set difference: variables present in `.env` but absent from `.env.example`.                                                                                |
+| FR5  | If the difference is non-empty, block the commit (non-zero exit) and print the list of missing variable names.                                                         |
+| FR6  | Prompt the user interactively (Y/n) to auto-fix.                                                                                                                       |
+| FR7  | On confirmation, append each missing variable name (with no value, e.g. `STRIPE_SECRET_KEY=`) to `.env.example`, `git add` the file, and allow the commit to continue. |
+| FR8  | On decline, leave the commit blocked and exit non-zero.                                                                                                                |
+| FR9  | Never read, print, log, or otherwise expose the value portion of any `.env` line.                                                                                      |
+| FR10 | Handle malformed lines (no `=`, stray whitespace, etc.) without crashing — skip or warn gracefully.                                                                    |
+| FR11 | Require no configuration file or setup step beyond installation.                                                                                                       |
 
 ## 8. Non-Functional Requirements
 
@@ -80,6 +81,7 @@ Commit proceeding...
 ## 9. Installation & Integration
 
 ### Node.js (primary, via Husky)
+
 ```
 npm install --save-dev env-sync husky
 npx husky install
@@ -87,7 +89,9 @@ npx husky add .husky/pre-commit "npx env-sync"
 ```
 
 ### Python (secondary, via the `pre-commit` framework)
+
 `.pre-commit-config.yaml`:
+
 ```yaml
 repos:
   - repo: local
@@ -98,6 +102,7 @@ repos:
         language: python
         pass_filenames: false
 ```
+
 ```
 pip install env-sync
 pre-commit install
@@ -108,6 +113,7 @@ pre-commit install
 **Primary/recommended: Node.js + Husky.**
 
 Rationale:
+
 - **Reach:** the primary `.env`/`.env.example` audience skews JS/TS and full-stack web, where Husky is already the standard git-hook tool.
 - **Low friction:** many Node repos already have Husky installed (often for `lint-staged`), so adding env-sync is typically one extra line in an existing `.husky/pre-commit` file.
 - **Simple distribution:** `npm install --save-dev env-sync` fits directly into existing `package.json` / `devDependencies` workflows.
