@@ -1,2 +1,2 @@
 npx --no-install lint-staged
-npx --no-install env-sync
+node bin/env-sync
