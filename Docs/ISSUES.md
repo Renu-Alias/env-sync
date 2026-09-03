@@ -176,3 +176,49 @@ Fixed by resolving Issue 3 (self-invocation guard + bin wrapper pointing at `dis
 ### Lesson
 
 A test that "passes" with exit code `0` when it should report an error is often a sign the program never actually executed its logic.
+
+---
+
+## Issue 6: Pre-commit hook blocked every commit — `npx --no-install env-sync` canceled with "missing packages"
+
+**Status:** Resolved
+**Area:** `.husky/pre-commit`
+
+### Symptom
+
+Committing failed at the pre-commit step:
+
+```
+npm error npx canceled due to missing packages and no YES option: ["env-sync@1.0.1"]
+```
+
+The hook aborted before the commit could be created, on every attempt where `env-sync` could not be resolved in the working directory.
+
+### Root Cause
+
+The pre-commit hook invoked the tool through `npx` as a **package name**:
+
+```
+npx --no-install env-sync
+```
+
+`npx --no-install` resolves `env-sync` from the **local** `node_modules/.bin` and refuses to download anything. Two failure modes result:
+
+1. **Blocked commits.** `env-sync` is this project's own binary, and its `bin` is **not** linked into `node_modules/.bin` (a package does not link its own `bin` into its own `node_modules`). Whenever `env-sync` couldn't resolve locally — fresh clone, CI, monorepo, or any directory where the package isn't installed — `npx --no-install` cancelled with the error above and **blocked the commit**.
+2. **Wrong package risk.** Plain `npx env-sync` (without `--no-install`) would try to download a **different, unrelated** package from the npm registry (`env-sync@1.0.1`), not this project's tool.
+
+So resolving the project's own CLI by npm package name via `npx` was inherently fragile and unsafe.
+
+### Resolution
+
+Invoke the tool's bin script **directly by path** instead of resolving it by package name:
+
+```
+node bin/env-sync
+```
+
+`bin/env-sync` is the project's own entry point (`import { main } from "../dist/cli.js"`). Calling it with `node` is deterministic: it always runs **this** project's tool and does not depend on `env-sync` being resolvable as a package name or being present in `node_modules/.bin`. (Husky runs the hook from the repository root, so the relative `bin/env-sync` path resolves correctly.) The compiled `dist/cli.js` must exist, so ensure `npm run build` has run (`prepare`/build step).
+
+### Lesson
+
+When a hook needs to run the project's **own** binary, prefer invoking the bin script directly (`node <path-to-bin>`) over `npx <package-name>`. `npx` resolves by package name and can either fail to find a self-published/not-installed package (blocking the commit) or, worse, silently fetch an unrelated package from the registry. Reserve `npx` for genuine third-party CLI dependencies that are actually installed and linked in `node_modules/.bin` (e.g. `lint-staged`).
