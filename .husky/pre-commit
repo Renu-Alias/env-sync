@@ -1,2 +1,2 @@
-npx.cmd lint-staged
-npx.cmd env-sync
+npx --no-install lint-staged
+npx --no-install env-sync
