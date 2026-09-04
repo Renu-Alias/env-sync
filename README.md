@@ -29,6 +29,8 @@ Commit proceeding...
 
 ## Installation
 
+env-sync is available for both Node.js (Husky) and Python (pre-commit) projects.
+
 ### Node.js projects (via Husky)
 
 ```
@@ -39,7 +41,23 @@ npx husky add .husky/pre-commit "npx env-sync"
 
 ### Python projects (via pre-commit framework)
 
-Add to `.pre-commit-config.yaml`:
+Install from PyPI:
+
+```
+pip install env-sync
+```
+
+Then add to `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/user/env-sync
+    rev: v1.0.0
+    hooks:
+      - id: env-sync
+```
+
+Or use a local hook definition:
 
 ```yaml
 repos:
@@ -55,7 +73,6 @@ repos:
 Then run:
 
 ```
-pip install env-sync
 pre-commit install
 ```
 
@@ -129,18 +146,41 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_COND
 
 ## Tech stack
 
-**Node.js + Husky** is the primary and recommended stack for env-sync.
+env-sync ships implementations for two ecosystems:
 
-**Why Node.js + Husky:**
+**Node.js + Husky** (primary):
 
-- **Reach.** The primary audience for `.env`/`.env.example` conventions skews heavily toward JS/TS and full-stack web projects, where Husky is already the de facto standard for git hooks.
-- **Lower friction to adopt.** Many Node repos already have Husky installed (often for `lint-staged`), so adding env-sync is typically a single extra line in an existing `.husky/pre-commit` file rather than introducing a new tool or framework.
-- **Simpler distribution.** `npm install --save-dev env-sync` slots directly into an existing `package.json` and `devDependencies` workflow — no separate framework needs to be adopted first.
-- **Core logic is stack-agnostic.** Parsing `.env` lines, diffing variable names, and prompting y/n is trivial in any language, so the deciding factor is ecosystem fit and ease of installation rather than technical capability.
+- The primary audience for `.env`/`.env.example` conventions skews heavily toward JS/TS and full-stack web projects, where Husky is already the de facto standard for git hooks.
+- Many Node repos already have Husky installed (often for `lint-staged`), so adding env-sync is typically a single extra line in an existing `.husky/pre-commit` file.
+- `npm install --save-dev env-sync` slots directly into an existing `package.json` and `devDependencies` workflow.
 
-The Python + `pre-commit` framework variant remains supported for teams already using that framework, and may be maintained as a secondary/community-supported option built on the same core diffing logic.
+**Python + pre-commit** (secondary):
+
+- For teams already using the `pre-commit` framework, env-sync provides a drop-in hook.
+- `pip install env-sync` with no additional dependencies.
+- Same core algorithm and identical behavior as the Node.js version.
+
+Both implementations share the same algorithm and produce identical output for the same `.env` pairs.
 
 ## Testing
 
+### Node.js
+
+```
+npm test          # 107 tests (vitest)
+npm run lint      # ESLint
+npm run typecheck # TypeScript
+```
+
+### Python
+
+```
+python -m pytest tests/          # 66 tests (pytest)
+python -m ruff check env_sync tests  # linter
+python -m black --check env_sync tests  # formatter
+python -m mypy env_sync         # type checker
+```
+
 - Unit tests cover the diffing logic against various `.env` / `.env.example` pairs (missing vars, extra vars, empty files, malformed lines, comments)
+- Parity testing: identical test cases run on both Node.js and Python implementations
 - Manual end-to-end testing: add a variable, attempt a commit, confirm it blocks and prompts correctly, confirm the fix is applied and staged

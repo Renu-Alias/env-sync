@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-09-04
+
+### Added — Python / pre-commit support
+
+- Full Python package (`env-sync`) with identical algorithm and behavior to the Node.js version.
+- `pyproject.toml` with modern Python packaging (setuptools, PEP 621 metadata).
+- Python `.env` parser, diff engine, interactive prompt, git operations, and CLI — all mirroring the Node.js implementation.
+- `.pre-commit-hooks.yaml` for integration with the `pre-commit` framework.
+- `py.typed` marker for PEP 561 type-checking compliance.
+- `tox.ini` for multi-version testing (Python 3.10–3.14).
+- 66 Python tests across 7 test files (parser, diff, git, prompt, utils, CLI, fix-flow).
+- Linting (ruff), formatting (black), type checking (mypy), and coverage (pytest-cov) configured.
+- README updated with Python installation instructions and dual-ecosystem tech stack description.
+
 ## [1.0.0] - 2026-09-02
 
 ### Added
