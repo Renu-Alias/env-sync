@@ -222,3 +222,47 @@ node bin/env-sync
 ### Lesson
 
 When a hook needs to run the project's **own** binary, prefer invoking the bin script directly (`node <path-to-bin>`) over `npx <package-name>`. `npx` resolves by package name and can either fail to find a self-published/not-installed package (blocking the commit) or, worse, silently fetch an unrelated package from the registry. Reserve `npx` for genuine third-party CLI dependencies that are actually installed and linked in `node_modules/.bin` (e.g. `lint-staged`).
+
+---
+
+## Issue 7: Pre-commit hook crashes on fresh clone — `dist/cli.js` missing because `prepare` only ran `husky`
+
+**Status:** Resolved
+**Area:** `package.json` (`prepare` script), `.husky/pre-commit`, `bin/env-sync`
+
+### Symptom
+
+After a fresh `git clone` + `npm install`, every commit failed at the pre-commit hook:
+
+```
+node:internal/modules/cjs/loader:1091
+  throw err;
+  ^
+Error: Cannot find module 'D:\env-sync\dist\cli.js'
+```
+
+### Root Cause
+
+The pre-commit hook runs `node bin/env-sync`, which imports from `../dist/cli.js`. But `dist/` is in `.gitignore` — it is never committed and must be built locally.
+
+The `prepare` script (which runs automatically after `npm install`) was:
+
+```json
+"prepare": "husky"
+```
+
+It set up the Husky hooks but never built the project. So on a fresh clone, `dist/` did not exist and `node bin/env-sync` crashed, **blocking every commit**.
+
+### Resolution
+
+Updated `prepare` to build after setting up hooks:
+
+```json
+"prepare": "husky && npm run build"
+```
+
+Now `npm install` → `prepare` → `husky` (install hooks) → `npm run build` (compile TypeScript into `dist/`). The pre-commit hook's `node bin/env-sync` can always find `dist/cli.js`.
+
+### Lesson
+
+When a project ships a `bin` script that imports from `dist/`, the `prepare` script must also build the project — not just set up tooling. Otherwise every fresh clone is broken out of the box. If `dist/` is gitignored (which it should be), the build is a hard prerequisite for the pre-commit hook to function.
