@@ -1,0 +1,7 @@
+- id: env-sync
+  name: env-sync
+  description: Keep .env and .env.example in sync
+  entry: env-sync
+  language: python
+  types: [env]
+  require_serial: true
