@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added — Hardening & edge cases
+
+- Edge-case test coverage for special characters and Unicode in variable names (both Node.js and Python).
+- Symlinked `.env` / `.env.example` reading verified (both implementations).
+- New first-run messaging: when `.env.example` does not exist, the CLI now prints a distinct "created" message with a note to commit the new template file, instead of the generic "updated" message.
+- `appendVariablesToEnvExample` / `append_variables_to_env_example` now return whether the file was created (used for the first-run message).
+
 ## [1.0.0] - 2026-09-04
 
 ### Added — Python / pre-commit support

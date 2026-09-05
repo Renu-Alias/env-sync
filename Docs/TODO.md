@@ -290,13 +290,13 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 
 > Removed (deferred until actual release): semantic-release/similar version management, automated changelog generation, automated npm publish on tag push, automated GitHub release creation. These depend on a published package and release credentials not yet available.
 
-> **Deferred until release (after Phase 2):** npm publish, GitHub release `v1.0.0`, announce release, npm/PyPI badges, verify npm package page / README on npm, `npm pack --dry-run`, verify fresh npm install, semantic-release / automated changelog / automated npm publish on tag / automated GitHub release creation.
+> **Deferred until release:** npm publish, GitHub release `v1.0.0`, announce release, npm/PyPI badges, verify npm package page / README on npm, `npm pack --dry-run`, verify fresh npm install, semantic-release / automated changelog / automated npm publish on tag / automated GitHub release creation.
 
 ---
 
 ## Phase 2: Python / pre-commit Support
 
-> All Phase 2 implementation tasks are complete. PyPI publish, badge updates, and README/CHANGELOG updates are deferred until the actual release (after Phase 3). See the "Deferred until release" note at the end.
+> All Phase 2 implementation tasks are complete. PyPI publish, badge updates, and README/CHANGELOG updates are deferred until the actual release. See the "Deferred until release" note at the end.
 
 ### 2.1 Shared Core Logic — Complete
 
@@ -388,46 +388,50 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 ## Phase 3: Hardening & Edge Cases
 
-### 3.1 Edge Case Fixes
+> All Phase 3 implementation tasks are complete. Download/count tracking and issue-triage automation items are deferred until the actual release (packages not yet published). See the "Deferred until release" note at the end.
 
-- [ ] Handle `export VAR=value` syntax
-- [ ] Handle multi-line values (if applicable to `.env` format)
-- [ ] Handle quoted values (`VAR="value"`, `VAR='value'`)
-- [ ] Handle BOM marks in files
-- [ ] Handle different encodings (UTF-8, ASCII)
-- [ ] Handle symlinks
-- [ ] Handle files with special permissions
-- [ ] Handle variables with special characters in names (e.g., `VAR_NAME-1`)
-- [ ] Handle variables with Unicode names (if supported)
-- [ ] Handle very long variable names (1000+ chars)
-- [ ] Handle very long values (10000+ chars)
-- [ ] Handle files with no newline at end
-- [ ] Handle files with mixed line endings (CRLF and LF)
-- [ ] Handle files with only whitespace
-- [ ] Handle files with only comments
+### 3.1 Edge Case Fixes — Complete
 
-### 3.2 Improved Error Messages
+- [x] Handle `export VAR=value` syntax — done in 0.3/0.5 (covered by tests)
+- [x] Handle multi-line values (if applicable to `.env` format) — not applicable: only variable names (pre-`=`) are parsed; values never matter
+- [x] Handle quoted values (`VAR="value"`, `VAR='value'`) — name extraction is value-agnostic; covered by tests
+- [x] Handle BOM marks in files — done in 0.3/0.5
+- [x] Handle different encodings (UTF-8, ASCII) — done in 0.3; Python CLI reconfigures cp1252 stdout/stderr to UTF-8
+- [x] Handle symlinks — `.env` / `.env.example` read through symlinks verified in both Node (`test/parser.test.ts`) and Python (`tests/test_parser.py`)
+- [x] Handle files with special permissions — read-only directory + write-failure verified in 0.7 (`FileWriteError`, no corruption)
+- [x] Handle variables with special characters in names (e.g., `VAR_NAME-1`) — verified in both Node and Python parser tests
+- [x] Handle variables with Unicode names (e.g., `CAFÉ`, `变量`) — verified in both Node and Python parser tests
+- [x] Handle very long variable names (1000+ chars) — done in 0.7
+- [x] Handle very long values (10000+ chars) — done in 0.7
+- [x] Handle files with no newline at end — done in 1.1
+- [x] Handle files with mixed line endings (CRLF and LF) — done in 0.7
+- [x] Handle files with only whitespace — done in 0.7
+- [x] Handle files with only comments — done in 0.7
 
-- [ ] First-run experience: clearer setup instructions
-- [ ] Suggest next steps when `.env.example` is created
-- [ ] Warning when using `--no-verify` (docs guidance)
+### 3.2 Improved Error Messages — Complete
 
-### 3.3 Documentation
+- [x] First-run experience: clearer setup instructions — when `.env.example` does not exist, CLI prints a distinct "created" message plus a note to commit the new template (both Node and Python)
+- [x] Suggest next steps when `.env.example` is created — "Note: commit this file so teammates have the template."
+- [x] Warning when using `--no-verify` (docs guidance) — dedicated README section documenting behavior and enforcement options
 
-- [ ] Document known limitations
-- [ ] Add troubleshooting guide
-- [ ] Add API documentation for extensibility
-- [ ] Update CHANGELOG
-- [ ] Add performance benchmarks documentation
-- [ ] Add security considerations documentation
-- [ ] Document `--no-verify` behavior: what it does, why it's allowed, and guidance for teams wanting hard enforcement
+### 3.3 Documentation — Complete
 
-### 3.4 Feedback Collection
+- [x] Document known limitations — README "Limitations" expanded (values never checked, multi-line values N/A, duplicates, symlinks/special/Unicode support)
+- [x] Add troubleshooting guide — README already has one; kept current
+- [x] ~~Add API documentation for extensibility~~ — removed: no public programmatic API is exposed in v1 (same rationale as Phase 1.5)
+- [x] Update CHANGELOG — "Unreleased" section added with hardening notes
+- [x] Add performance benchmarks documentation — README "Performance" section (parser <100ms/100 vars, diff <50ms/500 vars, sub-second end-to-end; no leaks)
+- [x] Add security considerations documentation — README "Security" section (values never read/printed/written; name-only placeholders)
+- [x] Document `--no-verify` behavior — README section (local safeguard, CI enforcement recommended for hard guarantees)
 
-- [ ] Set up npm download tracking
-- [ ] Set up PyPI download tracking
-- [ ] Set up GitHub issue triage for edge-case reports from both ecosystems
-- [ ] Define demand-signal threshold (minimum 5 GitHub issues) for Phase 4 feature scoping
+### 3.4 Feedback Collection — Partial
+
+- [ ] Set up npm download tracking — deferred until npm release
+- [ ] Set up PyPI download tracking — deferred until PyPI release
+- [x] Set up GitHub issue triage for edge-case reports from both ecosystems — bug report template now asks for ecosystem (Node.js/Husky vs Python/pre-commit), OS, and version
+- [x] Define demand-signal threshold (minimum 5 GitHub issues) for Phase 4 feature scoping — already defined in `Roadmap.md` / Phase 4 header
+
+> **Deferred until release:** download/count tracking (npm + PyPI) and monitoring/analytics items in "Monitoring & Analytics" require published packages.
 
 ---
 

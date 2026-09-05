@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { parseEnvContent } from "../src/parser.js";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { parseEnvContent, parseEnvFile } from "../src/parser.js";
 
 describe("parseEnvContent", () => {
   it("parses simple variable", () => {
@@ -63,5 +66,43 @@ describe("parseEnvContent", () => {
   it("returns empty array for comment-only content", () => {
     const result = parseEnvContent("# just a comment");
     expect(result).toEqual([]);
+  });
+
+  it("handles special characters in variable names", () => {
+    const result = parseEnvContent("VAR_NAME-1=value\nFOO.BAR=value");
+    expect(result).toEqual([
+      { name: "VAR_NAME-1", line: 1 },
+      { name: "FOO.BAR", line: 2 },
+    ]);
+  });
+
+  it("handles Unicode variable names", () => {
+    const result = parseEnvContent("CAFÉ=value\n变量=value");
+    expect(result).toEqual([
+      { name: "CAFÉ", line: 1 },
+      { name: "变量", line: 2 },
+    ]);
+  });
+
+  it("reads a .env file through a symlink", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "env-sync-symlink-"));
+    try {
+      const real = path.join(dir, "real.env");
+      fs.writeFileSync(real, "FOO=bar\nBAZ=qux");
+      const link = path.join(dir, "linked.env");
+      try {
+        fs.symlinkSync(real, link);
+      } catch {
+        // Symlinks may be unavailable (e.g., Windows without developer mode).
+        return;
+      }
+      const result = parseEnvFile(link);
+      expect(result).toEqual([
+        { name: "FOO", line: 1 },
+        { name: "BAZ", line: 2 },
+      ]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

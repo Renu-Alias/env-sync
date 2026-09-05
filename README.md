@@ -139,6 +139,36 @@ Decline the prompt (`n`) and the commit stays blocked. Resolve the drift manuall
 - Checks variable names only, not values or formats — by design, for security
 - Only useful for teams already using the `.env` / `.env.example` convention
 - Runs locally as a git hook; it's not a CI or production safeguard (though it could be adapted into one)
+- Multi-line quoted values: env-sync only needs variable names, so it works regardless of value format; it never needs to parse full `.env` value syntax
+- Duplicate keys: both occurrences are kept; drift detection is per name, matching the Node and Python implementations identically
+- Symlinks, special characters (e.g. `VAR_NAME-1`, `FOO.BAR`), and Unicode variable names are fully supported in both implementations
+
+## `--no-verify` behavior
+
+By default, when a commit is blocked because variables are missing from `.env.example`, you can bypass the hook with `git commit --no-verify`. This is standard git behavior and is intentionally allowed.
+
+Why it's allowed:
+
+- env-sync is a **local safeguard**, not a CI gate. It exists to catch drift at commit time and offer a one-key fix.
+- Blocking tools that cannot be bypassed (`core.hooksPath`, wrapper scripts, etc.) are a policy decision teams make themselves — see the security notes below.
+
+When a team wants **hard enforcement**, the recommended approach is to run the check in CI (e.g. with `--dry-run` or the Python hook) so a `--no-verify` commit still gets caught at merge time. Teams choosing to forbid `--no-verify` can use git's server-side rules (branch protection, CI required checks).
+
+## Security
+
+- env-sync **never** reads, stores, prints, or logs secret _values_ — only variable names are parsed and compared.
+- The interactive fix appends just `VAR=` placeholders (name only) to `.env.example`; values are never written.
+- The `.env.example` file it creates may contain placeholders only because values come from variable names, not from `.env`.
+- Issues should be reported per [`SECURITY.md`](SECURITY.md).
+
+## Performance
+
+Verified benchmarks (both Node.js and Python implementations):
+
+- Parser: under 100ms for 100 variables; correctly handles 1000+ variables
+- Diff: under 50ms for 500 variables
+- End-to-end CLI: well under the sub-second budget for typical and large `.env` files
+- No memory or file-descriptor leaks across repeated parse / diff / write cycles (500/200/100 cycles respectively)
 
 ## Contributing
 

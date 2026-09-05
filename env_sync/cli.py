@@ -9,6 +9,7 @@ from pathlib import Path
 from .constants import (
     COMMIT_PROCEEDING,
     DEFAULT_ENV_FILE,
+    ENV_EXAMPLE_CREATED,
     ENV_FILE_CANDIDATES,
     ENV_NOT_FOUND,
     FIXED_MESSAGE,
@@ -99,13 +100,13 @@ def main() -> None:
         sys.exit(ExitCode.FIXED)
 
     try:
-        append_variables_to_env_example(diff.missing, env_example_path)
+        created = append_variables_to_env_example(diff.missing, env_example_path)
         stage_file(".env.example")
+        print(ENV_EXAMPLE_CREATED if created else FIXED_MESSAGE)
     except Exception as exc:
         print(str(exc), file=sys.stderr)
         sys.exit(ExitCode.GIT_ERROR)
 
-    print(FIXED_MESSAGE)
     print(COMMIT_PROCEEDING)
     sys.exit(ExitCode.FIXED)
 

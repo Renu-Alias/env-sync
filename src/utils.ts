@@ -14,7 +14,7 @@ import { FileWriteError } from "./errors.js";
 export function appendVariablesToEnvExample(
   missingVars: string[],
   envExamplePath: string = DEFAULT_ENV_EXAMPLE_FILE,
-): void {
+): boolean {
   const resolved = path.resolve(envExamplePath);
   let existing = "";
 
@@ -34,4 +34,6 @@ export function appendVariablesToEnvExample(
   } catch (err) {
     throw new FileWriteError(resolved, err as Error);
   }
+
+  return existing.length === 0;
 }

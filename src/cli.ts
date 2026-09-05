@@ -84,15 +84,14 @@ export async function main(): Promise<void> {
   }
 
   try {
-    appendVariablesToEnvExample(diff.missing, envExamplePath);
+    const created = appendVariablesToEnvExample(diff.missing, envExamplePath);
     stageFile(".env.example");
+    console.log(created ? MESSAGES.envExampleCreated : MESSAGES.fixed);
+    console.log(MESSAGES.commitProceeding);
   } catch (err) {
     console.error((err as Error).message);
     process.exit(EXIT_CODES.GIT_ERROR);
   }
-
-  console.log(MESSAGES.fixed);
-  console.log(MESSAGES.commitProceeding);
   process.exit(EXIT_CODES.FIXED);
 }
 

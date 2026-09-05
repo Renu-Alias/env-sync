@@ -2,7 +2,7 @@
 
 This roadmap sequences env-sync from MVP through broader ecosystem support, informed by the PRD's goals, non-goals, and open questions.
 
-**Last Updated:** August 2026
+**Last Updated:** September 2026
 
 ## Guiding principle
 
@@ -56,17 +56,17 @@ Goal: extend reach to the secondary audience without forking the core logic conc
 
 ---
 
-## Phase 3 — Hardening & Adoption Feedback
+## Phase 3 — Hardening & Adoption Feedback — Complete
 
 Goal: close gaps surfaced by real usage before adding new scope.
 
-- Collect install counts and issue reports from both npm and PyPI channels.
-- Fix edge cases found in the wild (unusual `.env` formats, CRLF vs LF, multi-line values, quoted values, `export VAR=` syntax, encoding issues like BOM marks).
-- Add `--no-verify`-aware messaging or docs guidance (clarify that env-sync is a local safeguard, not a CI gate, per PRD non-goals).
-- Improve first-run experience (clearer error messages if `.env` or `.env.example` don't exist yet).
-- Documentation improvements: changelog, contributing guide, API docs for extensibility.
+- Collect install counts and issue reports from both npm and PyPI channels. — deferred until release (download tracking requires published packages)
+- Fix edge cases found in the wild (unusual `.env` formats, CRLF vs LF, multi-line values, quoted values, `export VAR=` syntax, encoding issues like BOM marks). — complete: symlinks, special/Unicode variable names, permissions, and previous edge cases covered by tests
+- Add `--no-verify`-aware messaging or docs guidance (clarify that env-sync is a local safeguard, not a CI gate, per PRD non-goals). — complete via README section
+- Improve first-run experience (clearer error messages if `.env` or `.env.example` don't exist yet). — complete: distinct "created" message with next-step guidance
+- Documentation improvements: changelog, contributing guide, API docs for extensibility. — API docs for extensibility removed (no public programmatic API in v1); changelog and limitations documented
 
-**Exit criteria:** low bug-report rate on core diff/prompt flow across both ecosystems; documented known limitations.
+**Exit criteria:** low bug-report rate on core diff/prompt flow across both ecosystems; documented known limitations. — known limitations documented in README; remaining feedback/analytics deferred until release
 
 ---
 
@@ -103,14 +103,14 @@ Goal: only pursue if Phases 1–4 show strong sustained adoption.
 
 ## Sequencing Summary
 
-| Phase | Focus       | Primary Deliverable                                                                          |
-| ----- | ----------- | -------------------------------------------------------------------------------------------- |
-| 0     | Foundations | Tested core diff engine + CLI (cross-platform, performance, reliability verified)            |
-| 1     | MVP         | Node.js + Husky package (v1.0.0) with proper error handling and exit codes                   |
-| 2     | Reach       | Python + pre-commit package (shared core logic, thin wrapper)                                |
-| 3     | Hardening   | Bug fixes, edge-case coverage, encoding handling, docs                                       |
-| 4     | Scope       | Reverse drift, CI mode, multi-file, ignore list (validated individually, min. 5 issues each) |
-| 5     | Breadth     | Other hook frameworks, CI/CD integration, editor integration, optional config (exploratory)  |
+| Phase | Focus       | Status | Primary Deliverable                                                                          |
+| ----- | ----------- | ------ | -------------------------------------------------------------------------------------------- |
+| 0     | Foundations | ✅     | Tested core diff engine + CLI (cross-platform, performance, reliability verified)            |
+| 1     | MVP         | ✅     | Node.js + Husky package (v1.0.0) with proper error handling and exit codes                   |
+| 2     | Reach       | ✅     | Python + pre-commit package (shared core logic, thin wrapper)                                |
+| 3     | Hardening   | ✅     | Bug fixes, edge-case coverage, encoding handling, docs                                       |
+| 4     | Scope       | ⏸️     | Reverse drift, CI mode, multi-file, ignore list (validated individually, min. 5 issues each) |
+| 5     | Breadth     | ⏸️     | Other hook frameworks, CI/CD integration, editor integration, optional config (exploratory)  |
 
 **Explicitly deferred/out of scope for the foreseeable roadmap:** value/format validation of environment variables (a deliberate security-driven non-goal per the PRD) and becoming a full CI/production safeguard by default (remains an opt-in extension, not core behavior).
 

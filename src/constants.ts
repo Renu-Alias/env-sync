@@ -18,9 +18,10 @@ export const MESSAGES = {
   prompt: "Add missing variables to .env.example now? (Y/n): ",
   fixed: "\u2705 .env.example updated and staged.",
   commitProceeding: "Commit proceeding...",
+  envExampleCreated:
+    "\u2705 .env.example created with missing variables.\nNote: commit this file so teammates have the template.",
   noMissing: "No missing variables. Commit allowed.",
   envNotFound: ".env file not found — nothing to check.",
-  envExampleCreated: ".env.example created with missing variables.",
   gitNotInstalled: "Error: Git is not installed or not found in PATH.",
   notInGitRepo:
     "Error: Not inside a git repository. env-sync must run from within a git repo.",

@@ -29,7 +29,10 @@ FIXED_MESSAGE = "\u2705 .env.example updated and staged."
 COMMIT_PROCEEDING = "Commit proceeding..."
 NO_MISSING = "No missing variables. Commit allowed."
 ENV_NOT_FOUND = ".env file not found \u2014 nothing to check."
-ENV_EXAMPLE_CREATED = ".env.example created with missing variables."
+ENV_EXAMPLE_CREATED = (
+    "\u2705 .env.example created with missing variables.\n"
+    "Note: commit this file so teammates have the template."
+)
 GIT_NOT_INSTALLED = "Error: Git is not installed or not found in PATH."
 NOT_IN_GIT_REPO = (
     "Error: Not inside a git repository. env-sync must run from within a git repo."

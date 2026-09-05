@@ -24,8 +24,10 @@ A clear and concise description of what you expected to happen.
 
 ## Environment
 
+- Ecosystem: [e.g. Node.js/Husky, Python/pre-commit]
 - OS: [e.g. Windows, macOS, Linux]
-- Node.js version: [e.g. 20.11.0]
+- Node.js version: [e.g. 20.11.0] (if applicable)
+- Python version: [e.g. 3.12] (if applicable)
 - env-sync version: [e.g. 1.0.0]
 - Shell: [e.g. cmd, PowerShell, bash]
 

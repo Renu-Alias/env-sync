@@ -12,7 +12,7 @@ from .errors import FileWriteError
 def append_variables_to_env_example(
     missing_vars: list[str],
     env_example_path: str | Path = DEFAULT_ENV_EXAMPLE_FILE,
-) -> None:
+) -> bool:
     resolved = Path(env_example_path).resolve()
     existing = ""
     with contextlib.suppress(FileNotFoundError):
@@ -26,3 +26,5 @@ def append_variables_to_env_example(
         resolved.write_text(content, encoding="utf-8")
     except OSError as exc:
         raise FileWriteError(str(resolved), exc) from exc
+
+    return not existing
