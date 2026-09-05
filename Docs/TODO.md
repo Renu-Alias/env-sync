@@ -365,24 +365,26 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Verify identical handling of BOM marks
 - [x] Verify identical handling of CRLF line endings
 
-### 2.5 Release — Deferred until actual release (after Phase 3)
+### 2.5 Release — Deferred until actual release
 
-- [x] Run full Python test suite — 66 tests passing
+> Note: the Python build uses `--outdir dist-python` so it does not collide with the Node.js `dist/` (TypeScript output). `dist/` is reserved for the npm package; `dist-python/` holds the wheel + sdist.
+
+- [x] Run full Python test suite — 69 tests passing
 - [x] Run Python linter and fix any issues — ruff clean
 - [x] Run Python formatter — black clean
-- [x] Build Python package — `python -m pip install -e .` verified
-- [ ] Verify package contents with `twine check dist/*`
-- [ ] Verify package installs correctly in a fresh environment
+- [x] Build Python package — `python -m build --outdir dist-python` verified (wheel + sdist)
+- [x] Verify package contents with `twine check dist-python/*` — PASSED (wheel + sdist)
+- [x] Verify package installs correctly in a fresh environment — `npm install env-sync-1.0.0.tgz` + fresh venv `pip install` wheel both verified (CLI `--version`/`--help` work)
 - [x] Verify `env-sync --help` works
 - [x] Verify `env-sync --version` works
 - [ ] Test pre-commit hook setup in fresh project
-- [ ] Publish to PyPI: `twine upload dist/*`
-- [ ] Update README with Python installation instructions
-- [ ] Update CHANGELOG with Python release notes
+- [ ] Publish to PyPI: `twine upload dist-python/*`
+- [x] Update README with Python installation instructions
+- [x] Update CHANGELOG with Python release notes
 - [ ] Verify PyPI package page renders correctly
 - [ ] Verify README displays correctly on PyPI
 
-> **Deferred until release (after Phase 3):** PyPI publish, twine check, fresh install verification, README/CHANGELOG updates with Python instructions, PyPI page verification.
+> **Deferred until release:** PyPI publish, fresh install verification, pre-commit hook install verification in a fresh project, PyPI page verification.
 
 ---
 

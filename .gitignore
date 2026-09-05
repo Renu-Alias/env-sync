@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-python/
+build/
 coverage/
 .env
 .env.local

@@ -266,3 +266,35 @@ Now `npm install` → `prepare` → `husky` (install hooks) → `npm run build` 
 ### Lesson
 
 When a project ships a `bin` script that imports from `dist/`, the `prepare` script must also build the project — not just set up tooling. Otherwise every fresh clone is broken out of the box. If `dist/` is gitignored (which it should be), the build is a hard prerequisite for the pre-commit hook to function.
+
+---
+
+## Issue 8: `dist/` collision between Node.js and Python builds
+
+**Status:** Resolved
+**Area:** `dist/` directory, `python -m build`, `npm pack`
+
+### Symptom
+
+Two distinct problems caused by both ecosystems writing to the same `dist/` directory:
+
+1. **Python artifacts leaked into the npm package.** `python -m build` outputs its wheel and sdist into `dist/` by default — the same directory `tsc` uses for the compiled TypeScript. `package.json` ships `dist/` (`"files": ["dist", "bin"]`), so `npm pack --dry-run` included `env_sync-1.0.0-py3-none-any.whl` and `env_sync-1.0.0.tar.gz` (npm package grew from 43 kB to ~145 kB of leaked Python payload).
+2. **`python -m build` wiped the Node.js build.** Running the Python build as a release-prep step removed `dist/cli.js`, so the pre-commit hook (`node bin/env-sync`, which imports `../dist/cli.js`) crashed on the next commit — the same failure surface as Issue 7.
+
+### Root Cause
+
+Both toolchains default to `dist/` as their build output directory. Nothing kept them apart.
+
+### Resolution
+
+- Python package now builds explicitly into `dist-python/`:
+  ```
+  python -m build --outdir dist-python
+  ```
+  Node.js output (`dist/`, produced by `tsc`) is untouched. `dist-python/` and `build/` added to `.gitignore`.
+- `twine check` runs against `dist-python/*`.
+- Verified: `npm pack --dry-run` no longer contains any `.whl`/`.tar.gz`; both packages still pass fresh-install verification.
+
+### Lesson
+
+When a single repository builds packages for multiple ecosystems, each toolchain's default output directory must be disambiguated explicitly. TypeScript (`dist/`) and setuptools/build (`dist/`) both default to `dist/`; pick one owning `dist/` and redirect the others with explicit flags, then verify the published artifact contents (`npm pack --dry-run`, `twine check`) as part of the release checklist.
