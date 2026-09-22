@@ -1,6 +1,6 @@
 import * as readline from "node:readline";
 import { MESSAGES } from "./constants.js";
-import type { PromptResponse } from "./types.js";
+import type { DriftFinding, PromptResponse } from "./types.js";
 
 /**
  * Normalizes a user's raw answer into a `PromptResponse`.
@@ -16,24 +16,55 @@ export function normalizeAnswer(answer: string): PromptResponse {
 }
 
 /**
- * Lists the missing variables and prompts the user to confirm the fix.
+ * Prints the drift report for one or more file pairs to stderr.
  *
- * @param missingVars - The variable names that are missing from `.env.example`.
+ * In reverse mode each finding lists variables found in the template but
+ * missing from the env file; otherwise variables found in the env file but
+ * missing from the template.
+ *
+ * @param findings - The drift findings, one entry per file pair.
+ * @param reverse - Whether to print the reverse-drift wording.
+ */
+export function printDriftReport(
+  findings: DriftFinding[],
+  reverse: boolean,
+): void {
+  for (const finding of findings) {
+    const { envDisplay, templateDisplay } = finding.pair;
+    console.error(
+      "\n" +
+        (reverse
+          ? MESSAGES.extraVariables(
+              finding.names.length,
+              finding.names,
+              envDisplay,
+              templateDisplay,
+            )
+          : MESSAGES.missingVariables(
+              finding.names.length,
+              finding.names,
+              envDisplay,
+              templateDisplay,
+            )),
+    );
+  }
+  console.error();
+}
+
+/**
+ * Asks the user to confirm the fix and resolves to their response.
+ *
+ * @param question - The prompt text to display.
  * @returns A promise that resolves to the user's response.
  */
-export function promptUser(missingVars: string[]): Promise<PromptResponse> {
+export function promptConfirm(question: string): Promise<PromptResponse> {
   return new Promise((resolve) => {
     const rl = readline.createInterface({
       input: process.stdin,
       output: process.stderr,
     });
 
-    console.error(
-      "\n" + MESSAGES.missingVariables(missingVars.length, missingVars),
-    );
-    console.error();
-
-    rl.question(MESSAGES.prompt, (answer) => {
+    rl.question(question, (answer) => {
       rl.close();
       resolve(normalizeAnswer(answer));
     });

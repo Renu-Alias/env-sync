@@ -8,21 +8,48 @@ export const EXIT_CODES = {
 export const DEFAULT_ENV_FILE = ".env";
 export const DEFAULT_ENV_EXAMPLE_FILE = ".env.example";
 export const ENV_FILE_CANDIDATES = [".env", ".env.local", ".env.production"];
+export const IGNORE_FILE = ".env-syncignore";
 
 export const MESSAGES = {
-  missingVariables: (count: number, vars: string[]): string => {
+  missingVariables: (
+    count: number,
+    vars: string[],
+    envDisplay = ".env",
+    templateDisplay = ".env.example",
+  ): string => {
     const plural = count === 1 ? "variable" : "variables";
     const list = vars.map((v) => `   - ${v}`).join("\n");
-    return `\u26a0\ufe0f  ${count} ${plural} found in .env but missing from .env.example:\n${list}`;
+    return `\u26a0\ufe0f  ${count} ${plural} found in ${envDisplay} but missing from ${templateDisplay}:\n${list}`;
   },
-  prompt: "Add missing variables to .env.example now? (Y/n): ",
-  fixed: "\u2705 .env.example updated and staged.",
+  extraVariables: (
+    count: number,
+    vars: string[],
+    envDisplay = ".env",
+    templateDisplay = ".env.example",
+  ): string => {
+    const plural = count === 1 ? "variable" : "variables";
+    const list = vars.map((v) => `   - ${v}`).join("\n");
+    return `\u26a0\ufe0f  ${count} ${plural} found in ${templateDisplay} but missing from ${envDisplay}:\n${list}`;
+  },
+  prompt: (templateDisplay = ".env.example"): string =>
+    `Add missing variables to ${templateDisplay} now? (Y/n): `,
+  reversePrompt: (templateDisplay = ".env.example"): string =>
+    `Remove unused variables from ${templateDisplay} now? (Y/n): `,
+  multiPrompt: (reverse: boolean): string =>
+    reverse
+      ? "Remove unused variables from templates now? (Y/n): "
+      : "Add missing variables to templates now? (Y/n): ",
+  fixed: (templateDisplay = ".env.example"): string =>
+    `\u2705 ${templateDisplay} updated and staged.`,
   commitProceeding: "Commit proceeding...",
-  envExampleCreated:
-    "\u2705 .env.example created with missing variables.\nNote: commit this file so teammates have the template.",
+  envExampleCreated: (templateDisplay = ".env.example"): string =>
+    `\u2705 ${templateDisplay} created with missing variables.\nNote: commit this file so teammates have the template.`,
   noMissing: "No missing variables. Commit allowed.",
-  envNotFound: ".env file not found — nothing to check.",
+  envNotFound: ".env file not found \u2014 nothing to check.",
   gitNotInstalled: "Error: Git is not installed or not found in PATH.",
   notInGitRepo:
     "Error: Not inside a git repository. env-sync must run from within a git repo.",
+  ciDrift: "\u274c CI check failed \u2014 fix the drift shown above.",
+  missingOptionValue: (flag: string): string =>
+    `Error: ${flag} requires a value.`,
 } as const;

@@ -3,18 +3,27 @@ import type { DiffResult, EnvVariable } from "./types.js";
 /**
  * Computes the set difference between variables in `.env` and `.env.example`.
  *
+ * `missing` holds names present in `.env` but absent from `.env.example`
+ * (forward drift). `extra` holds names present in `.env.example` but absent
+ * from `.env` (reverse drift).
+ *
  * @param envVars - Variables parsed from the `.env` file.
  * @param exampleVars - Variables parsed from the `.env.example` file.
- * @returns The list of variable names present in `.env` but missing from `.env.example`.
+ * @returns Both directions of drift between the two files.
  */
 export function computeDiff(
   envVars: EnvVariable[],
   exampleVars: EnvVariable[],
 ): DiffResult {
+  const envNames = new Set(envVars.map((v) => v.name));
   const exampleNames = new Set(exampleVars.map((v) => v.name));
+
   const missing = envVars
     .filter((v) => !exampleNames.has(v.name))
     .map((v) => v.name);
+  const extra = exampleVars
+    .filter((v) => !envNames.has(v.name))
+    .map((v) => v.name);
 
-  return { missing };
+  return { missing, extra };
 }

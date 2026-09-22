@@ -42,3 +42,31 @@ class TestComputeDiff:
     def test_returns_empty_when_both_are_empty(self):
         result = compute_diff([], [])
         assert result.missing == []
+        assert result.extra == []
+
+
+class TestComputeDiffReverseDrift:
+    def test_returns_variables_in_example_but_not_in_env(self):
+        env = [var_("A")]
+        example = [var_("A"), var_("B")]
+        result = compute_diff(env, example)
+        assert result.extra == ["B"]
+
+    def test_returns_empty_when_example_has_no_extra_variables(self):
+        env = [var_("A"), var_("B")]
+        example = [var_("A")]
+        result = compute_diff(env, example)
+        assert result.extra == []
+
+    def test_returns_all_example_variables_when_env_is_empty(self):
+        env: list[EnvVariable] = []
+        example = [var_("A"), var_("B")]
+        result = compute_diff(env, example)
+        assert result.extra == ["A", "B"]
+
+    def test_computes_both_directions_in_one_pass(self):
+        env = [var_("A"), var_("C")]
+        example = [var_("A"), var_("B")]
+        result = compute_diff(env, example)
+        assert result.missing == ["C"]
+        assert result.extra == ["B"]

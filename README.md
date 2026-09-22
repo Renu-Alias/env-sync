@@ -91,6 +91,10 @@ pre-commit install
 - Interactive y/n prompts instead of a silent failure
 - Handles comments, blank lines, and malformed lines gracefully
 - Lightweight — runs instantly, no server or infra required
+- `--ci` mode for non-interactive enforcement in CI pipelines
+- `--reverse` mode to detect stale variables in `.env.example`
+- `--files` mode to check multiple env files (`.env.local`, `.env.production`, …)
+- `--ignore` / `.env-syncignore` escape hatch for intentionally-untemplated variables
 
 ## CLI
 
@@ -98,11 +102,95 @@ pre-commit install
 env-sync [options]
 ```
 
-| Flag        | Description                                                    |
-| ----------- | -------------------------------------------------------------- |
-| `--help`    | Show usage instructions                                        |
-| `--version` | Show the installed version                                     |
-| `--dry-run` | Preview the changes that would be applied, without making them |
+| Flag              | Description                                                                             |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `--help`          | Show usage instructions                                                                 |
+| `--version`       | Show the installed version                                                              |
+| `--dry-run`       | Preview the changes that would be applied, without making them                          |
+| `--ci`            | Non-interactive check: report drift and exit `1` (no prompt, no changes, no git needed) |
+| `--reverse`       | Check `.env.example` for variables missing from `.env`, offering to remove them         |
+| `--files <list>`  | Comma-separated env files to check, each paired with `<file>.example`                   |
+| `--ignore <list>` | Comma-separated variable names/globs to exclude from the check                          |
+
+Both `--flag value` and `--flag=value` forms are accepted for `--files` and `--ignore`.
+
+## CI mode
+
+`--ci` runs the same check non-interactively: it prints the drift report and exits `1` if anything is missing, or `0` if the files are in sync. It never prompts, never modifies files, and does not require git — so it works anywhere in a pipeline:
+
+```yaml
+# .github/workflows/env-sync.yml (run after npm ci in a repo that has env-sync installed)
+name: env-sync
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx env-sync --ci
+```
+
+Combine with `--reverse`, `--files`, or `--ignore` as needed. This is the recommended way to get **hard enforcement** beyond local hooks — see [`--no-verify` behavior](#no-verify-behavior) below.
+
+## Reverse drift detection
+
+By default env-sync only detects variables in `.env` that are missing from `.env.example`. With `--reverse` it checks the other direction — variables in `.env.example` that no longer exist in `.env` — and offers to remove the stale placeholders from the template:
+
+```
+$ env-sync --reverse
+
+⚠️  1 variable found in .env.example but missing from .env:
+   - STALE_FEATURE_FLAG
+
+Remove unused variables from .env.example now? (Y/n): Y
+✅ .env.example updated and staged.
+Commit proceeding...
+```
+
+Comments, blank lines, and kept variables are preserved; only the matched variable lines are removed. Use `--dry-run` to preview removals.
+
+## Multiple env files
+
+By default, env-sync checks the first existing file of `.env`, `.env.local`, `.env.production` against `.env.example`. To check several files in one run, pass `--files`:
+
+```
+env-sync --files .env,.env.local,.env.production
+```
+
+Each file is paired with its own template by appending `.example`:
+
+| Env file          | Template                  |
+| ----------------- | ------------------------- |
+| `.env`            | `.env.example`            |
+| `.env.local`      | `.env.local.example`      |
+| `.env.production` | `.env.production.example` |
+
+There is no fallback to `.env.example` and no cross-file merging, so conflicting variables between pairs are impossible by design. Listed files that don't exist are skipped; if none exist, env-sync exits `0` (nothing to check). Drift across all pairs is reported in one prompt, and a confirmed fix updates and stages every affected template.
+
+## Ignore list
+
+For variables that are intentionally machine-local and should never be templated, use `--ignore` or a `.env-syncignore` file in your project root:
+
+```
+env-sync --ignore "LOCAL_DEBUG,TEMP_*"
+```
+
+`.env-syncignore` format — one pattern per line, `#` comments and blank lines skipped:
+
+```
+# machine-local variables that never belong in .env.example
+LOCAL_DEBUG
+TEMP_*
+SERVICE?_CODE
+```
+
+Patterns support `*` (any run of characters) and `?` (single character) wildcards and are matched case-sensitively against the full variable name. CLI patterns and file patterns are merged (de-duplicated). Ignored variables are excluded from both the forward and reverse checks.
+
+**Trade-off:** ignoring a variable means teammates will never see it in `.env.example` — use this only for variables that are genuinely local/optional, not for shared configuration. An ignored variable that _is_ needed on other machines will silently fail their setup.
 
 ## Exit Codes
 

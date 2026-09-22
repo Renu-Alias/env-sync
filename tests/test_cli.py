@@ -20,6 +20,8 @@ def run_cli(cwd: str, input_text: str, args: list[str] | None = None):
         input=input_text,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     return {
         "status": result.returncode,
