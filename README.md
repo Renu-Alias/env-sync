@@ -136,6 +136,12 @@ jobs:
 
 Combine with `--reverse`, `--files`, or `--ignore` as needed. This is the recommended way to get **hard enforcement** beyond local hooks — see [`--no-verify` behavior](#no-verify-behavior) below.
 
+Ready-to-copy template files for GitHub Actions, GitLab CI, and CircleCI are in the [`examples/`](examples/) directory:
+
+- [`examples/github-actions.yml`](examples/github-actions.yml)
+- [`examples/gitlab-ci.yml`](examples/gitlab-ci.yml)
+- [`examples/circleci-config.yml`](examples/circleci-config.yml)
+
 ## Reverse drift detection
 
 By default env-sync only detects variables in `.env` that are missing from `.env.example`. With `--reverse` it checks the other direction — variables in `.env.example` that no longer exist in `.env` — and offers to remove the stale placeholders from the template:
@@ -189,6 +195,8 @@ SERVICE?_CODE
 ```
 
 Patterns support `*` (any run of characters) and `?` (single character) wildcards and are matched case-sensitively against the full variable name. CLI patterns and file patterns are merged (de-duplicated). Ignored variables are excluded from both the forward and reverse checks.
+
+As with git's `.gitignore`, `.env-syncignore` files are discovered from the current directory **upward**, so a root-level ignore file applies even when the hook runs from a nested directory. Patterns from nearer directories are read first.
 
 **Trade-off:** ignoring a variable means teammates will never see it in `.env.example` — use this only for variables that are genuinely local/optional, not for shared configuration. An ignored variable that _is_ needed on other machines will silently fail their setup.
 
@@ -285,7 +293,7 @@ Both implementations share the same algorithm and produce identical output for t
 ### Node.js
 
 ```
-npm test          # 107 tests (vitest)
+npm test          # 169 tests (vitest)
 npm run lint      # ESLint
 npm run typecheck # TypeScript
 ```
@@ -293,7 +301,7 @@ npm run typecheck # TypeScript
 ### Python
 
 ```
-python -m pytest tests/          # 66 tests (pytest)
+python -m pytest tests/          # 129 tests (pytest)
 python -m ruff check env_sync tests  # linter
 python -m black --check env_sync tests  # formatter
 python -m mypy env_sync         # type checker

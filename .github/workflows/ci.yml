@@ -39,3 +39,36 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+
+  # Verify the --ci flag works end-to-end in a real CI environment
+  ci-mode:
+    name: CI mode (env-sync --ci)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Drift must block (--ci exits 1)
+        run: |
+          mkdir -p tmp-fixtures
+          echo 'NEW_VAR=1' > tmp-fixtures/.env
+          : > tmp-fixtures/.env.example
+          if node bin/env-sync --ci --files tmp-fixtures/.env; then
+            echo "expected exit 1 on drift but got 0"
+            exit 1
+          fi
+          echo "drift correctly blocked"
+      - name: In sync must pass (--ci exits 0)
+        run: |
+          echo 'NEW_VAR=' > tmp-fixtures/.env.example
+          if ! node bin/env-sync --ci --files tmp-fixtures/.env; then
+            echo "expected exit 0 when in sync but got non-zero"
+            exit 1
+          fi
+          echo "sync correctly accepted"
+      - name: Cleanup fixtures
+        run: rm -rf tmp-fixtures

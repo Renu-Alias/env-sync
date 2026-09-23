@@ -22,13 +22,20 @@ def parse_ignore_content(content: str) -> list[str]:
 def load_ignore_patterns(
     cli_patterns: list[str], cwd: str | Path | None = None
 ) -> list[str]:
-    """Merge patterns from .env-syncignore (if present) with CLI patterns."""
+    """Merge patterns from .env-syncignore files with CLI patterns.
+
+    Every ``.env-syncignore`` from ``cwd`` upward (matching git's discovery of
+    ``.gitignore`` in nested directories) contributes its patterns. Patterns
+    from nearer directories are collected first, nearest file first.
+    """
     file_patterns: list[str] = []
-    ignore_path = Path(cwd) / IGNORE_FILE if cwd else Path(IGNORE_FILE)
-    with contextlib.suppress(OSError):
-        file_patterns = parse_ignore_content(
-            ignore_path.resolve().read_text(encoding="utf-8")
-        )
+    start = Path(cwd).resolve() if cwd else Path.cwd().resolve()
+    for directory in [start, *start.parents]:
+        ignore_path = directory / IGNORE_FILE
+        with contextlib.suppress(OSError):
+            file_patterns.extend(
+                parse_ignore_content(ignore_path.read_text(encoding="utf-8"))
+            )
 
     seen: set[str] = set()
     combined: list[str] = []

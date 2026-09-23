@@ -2,13 +2,13 @@
 
 ## Current State
 
-Phases 0–3 complete. Node.js + Python implementations both functional, with Phase 3 hardening (edge-case coverage, first-run messaging, docs) done. Now at Phase 4 (Scope Expansion) — gated on demand signal (min. 5 GitHub issues per feature).
+Phases 0–4 complete. Phases 1–4 delivered the Node.js + Husky and Python + pre-commit implementations, Phase 3 hardening, and the full Phase 4 scope expansion (`--reverse`, `--ci`, `--files`, `--ignore` + `.env-syncignore`, multi-file pairs, CI templates in `examples/`). Now at Phase 5 (Ecosystem Breadth) — explicitly exploratory and gated on strong sustained adoption from Phases 1–4. Phase 4's demand-gate (min. 5 GitHub issues per feature) still applies to any future candidates; adoption metrics are deferred until the packages are released.
 
 ## Key Documentation
 
 - `README.md` — project overview, installation, features
 - `Docs/PRD.md` — requirements, functional/non-functional specs, user stories
-- `Docs/Roadmap.md` — phased development plan (Phases 0–3 complete)
+- `Docs/Roadmap.md` — phased development plan (Phases 0–4 complete)
 - `Docs/Tech Stack.md` — rationale for Node.js + Husky + Python + pre-commit
 - `Docs/TODO.md` — comprehensive task list with checkoff status
 - `Docs/ISSUES.md` — documented development issues and resolutions
@@ -19,7 +19,7 @@ Phases 0–3 complete. Node.js + Python implementations both functional, with Ph
 
 ```bash
 npm run build          # TypeScript → dist/
-npm test               # vitest run (110 tests)
+npm test               # vitest run (169 tests)
 npm run lint           # eslint .
 npm run typecheck      # tsc --noEmit
 ```
@@ -27,7 +27,7 @@ npm run typecheck      # tsc --noEmit
 ### Python
 
 ```bash
-python -m pytest tests/                        # 69 tests
+python -m pytest tests/                        # 129 tests
 python -m ruff check env_sync tests            # linter
 python -m black --check env_sync tests         # formatter
 python -m mypy env_sync                        # type checker

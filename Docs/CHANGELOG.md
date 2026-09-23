@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Scope expansion (Phase 4)
+
+- `--ci` flag: non-interactive check that prints the drift report and exits `1` on drift (no prompt, no file edits, no git required) — for CI pipelines.
+- `--reverse` flag: detect stale variables in `.env.example` that are missing from `.env`, with a prompt to remove them.
+- `--files <list>` flag: check multiple env files in one run, each paired with `<file>.example`.
+- `--ignore <list>` flag and `.env-syncignore` file: escape hatch for intentionally-untemplated variables, with `*`/`?` glob patterns.
+- `.env-syncignore` ancestor discovery: ignore files are found from the current directory upward, git-style, so a root ignore file applies in nested directories.
+- Ready-to-copy CI templates in `examples/`: GitHub Actions, GitLab CI, and CircleCI.
+- GitHub Actions workflow self-check job that runs `env-sync --ci` end-to-end on drift and in-sync fixture pairs.
+
 ### Added — Hardening & edge cases
 
 - Edge-case test coverage for special characters and Unicode in variable names (both Node.js and Python).

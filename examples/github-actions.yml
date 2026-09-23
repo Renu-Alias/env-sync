@@ -1,0 +1,20 @@
+# GitHub Actions template for hard enforcement of .env drift in CI.
+# Save as .github/workflows/env-sync.yml in your repository.
+name: env-sync
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # --ci never prompts or edits files: exits 1 on drift, 0 when in sync.
+      - run: npx env-sync --ci

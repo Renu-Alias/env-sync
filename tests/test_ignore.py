@@ -102,3 +102,22 @@ class TestLoadIgnorePatterns:
     def test_patterns_across_lines_and_cli_are_combined(self, tmp_path):
         (tmp_path / ".env-syncignore").write_text("BAR\n", encoding="utf-8")
         assert load_ignore_patterns(["FOO", "FOO"], tmp_path) == ["BAR", "FOO"]
+
+    def test_discovers_env_syncignore_in_ancestor_directories(self, tmp_path):
+        parent = tmp_path / "parent"
+        child = parent / "nested"
+        child.mkdir(parents=True)
+        (parent / ".env-syncignore").write_text("PARENT_VAR\n", encoding="utf-8")
+        assert "PARENT_VAR" in load_ignore_patterns([], child)
+
+    def test_collects_nested_patterns_nearest_first_before_cli(self, tmp_path):
+        parent = tmp_path / "parent"
+        child = parent / "nested"
+        child.mkdir(parents=True)
+        (parent / ".env-syncignore").write_text("PARENT_VAR\n", encoding="utf-8")
+        (child / ".env-syncignore").write_text("CHILD_VAR\n", encoding="utf-8")
+        assert load_ignore_patterns(["CLI_VAR"], child) == [
+            "CHILD_VAR",
+            "PARENT_VAR",
+            "CLI_VAR",
+        ]

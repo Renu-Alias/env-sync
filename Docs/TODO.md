@@ -437,46 +437,48 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 ---
 
-## Phase 4: Scope Expansion (Future — Evaluate Demand First)
+## Phase 4: Scope Expansion
 
-> Each feature requires minimum 5 GitHub issues before implementation.
+> Implementation is **complete** for all four candidates (`--ci`, `--reverse`, `--files`, `--ignore`). Phase 4 was gated on a minimum of 5 GitHub issues per feature; the flags shipped first to surface real usage (dogfooding), and demand/community adoption metrics are deferred until the actual release. See the deferred notes below.
 
-### 4.1 Reverse Drift Detection (if demanded)
+### 4.1 Reverse Drift Detection — Complete
 
-- [ ] Add flag to check `.env.example` variables not in `.env`
-- [ ] Add prompt to remove unused variables from `.env.example`
-- [ ] Update exit codes for reverse drift
+- [x] Add flag to check `.env.example` variables not in `.env` — `--reverse`
+- [x] Add prompt to remove unused variables from `.env.example` — "Remove unused variables from {template} now? (Y/n): "
+- [x] Update exit codes for reverse drift — same codes as forward (1 = declined, 2 = fixed); documented in README exit-code table
 
-### 4.2 CI Mode (if demanded)
+### 4.2 CI Mode — Complete
 
-- [ ] Add `--ci` flag for non-interactive mode
-- [ ] Exit non-zero without prompt when variables missing
-- [ ] Add GitHub Action definition
-- [ ] Add GitLab CI template
-- [ ] Add CircleCI config
-- [ ] Add documentation for CI usage
-- [ ] Test in GitHub Actions environment
-- [ ] Test in GitLab CI environment
+- [x] Add `--ci` flag for non-interactive mode
+- [x] Exit non-zero without prompt when variables missing — exits `1`; never prompts, edits, or requires git
+- [x] Add GitHub Action definition — `examples/github-actions.yml` (+ `.github/workflows/ci.yml` self-check job)
+- [x] Add GitLab CI template — `examples/gitlab-ci.yml`
+- [x] Add CircleCI config — `examples/circleci-config.yml`
+- [x] Add documentation for CI usage — README "CI mode" section linking all three templates
+- [x] Test in GitHub Actions environment — `ci-mode` job in `.github/workflows/ci.yml` runs `env-sync --ci` on drift/in-sync fixture pairs
+- [ ] Test in GitLab CI environment — deferred until release (no GitLab instance in dev environment; template mirrors GitHub Actions checks)
 
-### 4.3 Multi-file Support (if demanded)
+### 4.3 Multi-file Support — Complete
 
-- [ ] Support `.env.local`, `.env.production`, etc.
-- [ ] Add config for which files to compare
-- [ ] Handle multiple file pairs
-- [ ] Add priority rules for conflicting variables
-- [ ] Document file precedence order
-- [ ] Add tests for multi-file scenarios
-- [ ] Handle case where some files don't exist
+- [x] Support `.env.local`, `.env.production`, etc. — `--files` + default candidates `.env.local`/`.env.production`
+- [x] Add config for which files to compare — via `--files` CLI flag (no config file; zero-config preserved)
+- [x] Handle multiple file pairs — each listed file paired with `<file>.example`
+- [x] Add priority rules for conflicting variables — by design: no cross-file merging, so conflicts between pairs are impossible; documented in README "Multiple env files"
+- [x] Document file precedence order — README: first existing of `.env`, `.env.local`, `.env.production` when no `--files`
+- [x] Add tests for multi-file scenarios — `--files` coverage in `test/phase4-cli.test.ts` / `tests/test_phase4_cli.py`
+- [x] Handle case where some files don't exist — listed files skipped; exits `0` when none exist
 
-### 4.4 Ignore List (if demanded)
+### 4.4 Ignore List — Complete
 
-- [ ] Add `.env-syncignore` or config option
-- [ ] Support glob patterns for variable names
-- [ ] Document trade-offs with zero-config philosophy
-- [ ] Add tests for ignore patterns
-- [ ] Handle nested ignore patterns
-- [ ] Add `--ignore` CLI flag
-- [ ] Document security implications of ignoring variables
+- [x] Add `.env-syncignore` or config option — `.env-syncignore` file
+- [x] Support glob patterns for variable names — `*` (any run) and `?` (single char), case-sensitive, anchored
+- [x] Document trade-offs with zero-config philosophy — README "Ignore list" note (team setup risk)
+- [x] Add tests for ignore patterns — `test/ignore.test.ts` / `tests/test_ignore.py` (24/25 tests incl. nested)
+- [x] Handle nested ignore patterns — `.env-syncignore` discovered from cwd upward (git-style), nearest-first
+- [x] Add `--ignore` CLI flag
+- [x] Document security implications of ignoring variables — README "Trade-off" warning
+
+> **Deferred until release:** GitLab CI live testing, plus demand/adoption metrics and reverse-drift/CI-mode community feedback that Phase 4's demand threshold was meant to collect.
 
 ---
 

@@ -1,0 +1,19 @@
+# CircleCI template for hard enforcement of .env drift in CI.
+# Copy the job into your existing .circleci/config.yml and add it to a workflow.
+version: 2.1
+
+jobs:
+  env-sync:
+    docker:
+      - image: cimg/node:22.0
+    steps:
+      - checkout
+      - run: npm ci
+      # --ci never prompts or edits files: exits 1 on drift, 0 when in sync.
+      - run: npx env-sync --ci
+
+workflows:
+  version: 2
+  test:
+    jobs:
+      - env-sync

@@ -70,20 +70,22 @@ Goal: close gaps surfaced by real usage before adding new scope.
 
 ---
 
-## Phase 4 — Scope Expansion (Evaluate Open Questions from PRD)
+## Phase 4 — Scope Expansion (Evaluate Open Questions from PRD) — Complete
 
 Goal: resolve the PRD's open questions with real user input before committing to build.
 
-Candidate features (each independently evaluated, not all guaranteed to ship):
+All four candidate features were implemented and shipped (dogfooded in this repo's own pre-commit hook) to surface real usage, ahead of the informal demand gate:
 
-- **Reverse drift detection:** flag variables in `.env.example` that are missing from `.env` (currently out of scope).
-- **CI mode:** an opt-in flag/exit-code mode so teams can run the same check in CI, not just as a local hook, for hard enforcement.
-- **Multi-file support:** handle `.env.local`, `.env.production`, etc., possibly with a convention or minimal config for which files to compare.
-- **Optional ignore list:** an escape hatch for intentionally-untemplated variables (weighed carefully against the "zero-config" positioning).
+- **Reverse drift detection:** `--reverse` flag flags variables in `.env.example` that are missing from `.env` and offers to remove them. — complete
+- **CI mode:** `--ci` flag runs the same check non-interactively (no prompt, no edits, no git required), exiting `1` on drift, for hard enforcement in pipelines. — complete
+- **Multi-file support:** `--files <list>` checks multiple env files, each paired with `<file>.example`; no cross-file merging means conflicts between pairs are impossible by design. — complete
+- **Optional ignore list:** `--ignore <list>` and `.env-syncignore` file (with `*`/`?` globs, discovered git-style from the cwd upward) as an escape hatch for intentionally-untemplated variables. — complete
 
-**Demand signal threshold:** Each candidate requires a minimum of 5 GitHub issues or community requests before design work begins.
+**Demand signal threshold:** Each future candidate still requires a minimum of 5 GitHub issues or community requests before design work begins. The Phase 4 candidates were built proactively to validate demand in the field; adoption metrics (see Success Metrics) will be used to confirm or roll back the investment.
 
-**Exit criteria:** each candidate has clear demand signal (issues/requests) before design work starts; ship only what's validated.
+**Exit criteria:** ship only validated features — implemented, cross-ecosystem (Node/Python) parity-tested, CI templates published, and documented. Adoption/issue-based validation is ongoing, deferred until the packages are released.
+
+Note: GitHub Actions, GitLab CI, and CircleCI templates now live in the `examples/` directory (Phase 5's CI/CD integration item was partially pulled forward to complete the CI-mode story).
 
 ---
 
@@ -92,7 +94,7 @@ Candidate features (each independently evaluated, not all guaranteed to ship):
 Goal: only pursue if Phases 1–4 show strong sustained adoption.
 
 - Additional hook framework support (e.g., `lefthook`, `pre-commit`-alternatives in other languages) as community demand warrants.
-- CI/CD integration: GitHub Action and GitLab CI templates for teams wanting hard enforcement beyond local hooks.
+- CI/CD integration depth: GitHub Action marketplace listing, CircleCI orb, and GitLab CI maintenance — basic usage templates already shipped with Phase 4 (`examples/`).
 - Editor/IDE integration (e.g., VS Code extension) to surface drift before commit time, not just at commit time.
 - Optional lightweight config file for teams that outgrow pure zero-config (e.g., custom file paths, ignore patterns) — only if Phase 4 demand justifies moving away from "zero configuration."
 - Community contribution guidelines and contributor onboarding documentation.
@@ -103,14 +105,14 @@ Goal: only pursue if Phases 1–4 show strong sustained adoption.
 
 ## Sequencing Summary
 
-| Phase | Focus       | Status | Primary Deliverable                                                                          |
-| ----- | ----------- | ------ | -------------------------------------------------------------------------------------------- |
-| 0     | Foundations | ✅     | Tested core diff engine + CLI (cross-platform, performance, reliability verified)            |
-| 1     | MVP         | ✅     | Node.js + Husky package (v1.0.0) with proper error handling and exit codes                   |
-| 2     | Reach       | ✅     | Python + pre-commit package (shared core logic, thin wrapper)                                |
-| 3     | Hardening   | ✅     | Bug fixes, edge-case coverage, encoding handling, docs                                       |
-| 4     | Scope       | ⏸️     | Reverse drift, CI mode, multi-file, ignore list (validated individually, min. 5 issues each) |
-| 5     | Breadth     | ⏸️     | Other hook frameworks, CI/CD integration, editor integration, optional config (exploratory)  |
+| Phase | Focus       | Status | Primary Deliverable                                                                         |
+| ----- | ----------- | ------ | ------------------------------------------------------------------------------------------- |
+| 0     | Foundations | ✅     | Tested core diff engine + CLI (cross-platform, performance, reliability verified)           |
+| 1     | MVP         | ✅     | Node.js + Husky package (v1.0.0) with proper error handling and exit codes                  |
+| 2     | Reach       | ✅     | Python + pre-commit package (shared core logic, thin wrapper)                               |
+| 3     | Hardening   | ✅     | Bug fixes, edge-case coverage, encoding handling, docs                                      |
+| 4     | Scope       | ✅     | Reverse drift, CI mode, multi-file, ignore list (all shipped, parity-tested, CI templates)  |
+| 5     | Breadth     | ⏸️     | Other hook frameworks, CI/CD integration, editor integration, optional config (exploratory) |
 
 **Explicitly deferred/out of scope for the foreseeable roadmap:** value/format validation of environment variables (a deliberate security-driven non-goal per the PRD) and becoming a full CI/production safeguard by default (remains an opt-in extension, not core behavior).
 

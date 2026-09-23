@@ -19,24 +19,38 @@ export function parseIgnoreContent(content: string): string[] {
 }
 
 /**
- * Loads ignore patterns from `.env-syncignore` (if present) and merges them
- * with patterns given on the command line.
+ * Loads ignore patterns from every `.env-syncignore` file found from `cwd`
+ * upward (matching git's discovery of `.gitignore` in nested directories) and
+ * merges them with patterns given on the command line.
+ *
+ * Patterns from nearer directories are collected first; the combined list is
+ * de-duplicated with CLI patterns appended last.
  *
  * @param cliPatterns - Patterns from the `--ignore` flag.
- * @param cwd - Directory to look for the ignore file in (defaults to cwd).
+ * @param cwd - Directory to start the upward search from (defaults to cwd).
  * @returns The combined, de-duplicated list of patterns.
  */
 export function loadIgnorePatterns(
   cliPatterns: string[],
   cwd?: string,
 ): string[] {
-  let filePatterns: string[] = [];
-  const ignorePath = path.resolve(cwd ?? ".", IGNORE_FILE);
+  const filePatterns: string[] = [];
+  let dir = path.resolve(cwd ?? ".");
 
-  try {
-    filePatterns = parseIgnoreContent(fs.readFileSync(ignorePath, "utf-8"));
-  } catch {
-    // No ignore file — CLI patterns only
+  for (;;) {
+    const ignorePath = path.join(dir, IGNORE_FILE);
+    try {
+      filePatterns.push(
+        ...parseIgnoreContent(fs.readFileSync(ignorePath, "utf-8")),
+      );
+    } catch {
+      // No ignore file at this level
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) {
+      break;
+    }
+    dir = parent;
   }
 
   return [...new Set([...filePatterns, ...cliPatterns])];

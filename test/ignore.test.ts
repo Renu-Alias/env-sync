@@ -138,4 +138,45 @@ describe("loadIgnorePatterns", () => {
   it("de-duplicates overlapping patterns", () => {
     expect(loadIgnorePatterns(["FOO"], tempRoot)).toEqual(["FOO", "BAR"]);
   });
+
+  it("discovers .env-syncignore in ancestor directories", () => {
+    const nestedRoot = fs.mkdtempSync(
+      path.join(os.tmpdir(), "env-sync-nested-"),
+    );
+    const parentDir = path.join(nestedRoot, "parent");
+    const childDir = path.join(parentDir, "nested");
+    fs.mkdirSync(childDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(parentDir, ".env-syncignore"),
+      "PARENT_VAR\n",
+      "utf-8",
+    );
+    expect(loadIgnorePatterns([], childDir)).toContain("PARENT_VAR");
+    fs.rmSync(nestedRoot, { recursive: true, force: true });
+  });
+
+  it("collects nested patterns nearest-first before CLI patterns", () => {
+    const nestedRoot = fs.mkdtempSync(
+      path.join(os.tmpdir(), "env-sync-nested-"),
+    );
+    const parentDir = path.join(nestedRoot, "parent");
+    const childDir = path.join(parentDir, "nested");
+    fs.mkdirSync(childDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(parentDir, ".env-syncignore"),
+      "PARENT_VAR\n",
+      "utf-8",
+    );
+    fs.writeFileSync(
+      path.join(childDir, ".env-syncignore"),
+      "CHILD_VAR\n",
+      "utf-8",
+    );
+    expect(loadIgnorePatterns(["CLI_VAR"], childDir)).toEqual([
+      "CHILD_VAR",
+      "PARENT_VAR",
+      "CLI_VAR",
+    ]);
+    fs.rmSync(nestedRoot, { recursive: true, force: true });
+  });
 });
