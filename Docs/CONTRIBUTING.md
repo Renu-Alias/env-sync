@@ -58,13 +58,16 @@ The repository uses [Husky](https://typicode.github.io/husky/) and [lint-staged]
 - Run the full suite with `npm test`.
 - For new edge cases, prefer adding a fixture pair in `fixtures/` and a test in `test/parser.test.ts`, `test/diff.test.ts`, or `test/performance-reliability.test.ts`.
 
-## Release Process
+## Verification (no deployment)
 
-Releases are manual. After cutting a version:
+env-sync is not published to npm or PyPI and has no release process. Before submitting a PR, verify locally:
 
 ```bash
-npm version <major|minor|patch>
-npm publish
+npm run build
+npm run lint
+npm run typecheck
+npm test
+python -m pytest tests/
 ```
 
-The `prepublishOnly` script runs lint, typecheck, and tests before publishing. The `postversion` script pushes the commit and tags. See `CHANGELOG.md` for release notes.
+See `CHANGELOG.md` for an unreleased log of changes.

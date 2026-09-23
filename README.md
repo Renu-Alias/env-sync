@@ -29,35 +29,32 @@ Commit proceeding...
 
 ## Installation
 
-env-sync is available for both Node.js (Husky) and Python (pre-commit) projects.
+env-sync is available for both Node.js (Husky) and Python (pre-commit) projects. It is **not published to npm or PyPI** — install it from a local checkout of this repository.
 
 ### Node.js projects (via Husky)
 
 ```
-npm install --save-dev env-sync husky
+npm install --save-dev husky
+npm install --save-dev /path/to/env-sync
 npx husky install
 npx husky add .husky/pre-commit "npx env-sync"
 ```
 
 ### Python projects (via pre-commit framework)
 
-Install from PyPI:
+Install the Python package from a local checkout:
 
 ```
-pip install env-sync
+pip install /path/to/env-sync/dist-python/*.whl
 ```
 
-Then add to `.pre-commit-config.yaml`:
+Or install editable for development:
 
-```yaml
-repos:
-  - repo: https://github.com/user/env-sync
-    rev: v1.0.0
-    hooks:
-      - id: env-sync
+```
+pip install -e /path/to/env-sync
 ```
 
-Or use a local hook definition:
+Then add a local hook definition to `.pre-commit-config.yaml`:
 
 ```yaml
 repos:
@@ -268,7 +265,7 @@ Verified benchmarks (both Node.js and Python implementations):
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Security issues should be reported per [`SECURITY.md`](SECURITY.md). See [`CHANGELOG.md`](CHANGELOG.md) for release history.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Security issues should be reported per [`SECURITY.md`](SECURITY.md). See [`CHANGELOG.md`](CHANGELOG.md) for the change log.
 
 ## Tech stack
 
@@ -278,12 +275,12 @@ env-sync ships implementations for two ecosystems:
 
 - The primary audience for `.env`/`.env.example` conventions skews heavily toward JS/TS and full-stack web projects, where Husky is already the de facto standard for git hooks.
 - Many Node repos already have Husky installed (often for `lint-staged`), so adding env-sync is typically a single extra line in an existing `.husky/pre-commit` file.
-- `npm install --save-dev env-sync` slots directly into an existing `package.json` and `devDependencies` workflow.
+- Installing from a local checkout slots directly into an existing `package.json` and `devDependencies` workflow.
 
 **Python + pre-commit** (secondary):
 
 - For teams already using the `pre-commit` framework, env-sync provides a drop-in hook.
-- `pip install env-sync` with no additional dependencies.
+- Installing from a local wheel (`pip install dist-python/*.whl`) adds no runtime dependencies.
 - Same core algorithm and identical behavior as the Node.js version.
 
 Both implementations share the same algorithm and produce identical output for the same `.env` pairs.

@@ -19,8 +19,6 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run lint && npm run typecheck && npm run test",
-    "postversion": "git push && git push --tags",
     "prepare": "husky && npm run build"
   },
   "files": [

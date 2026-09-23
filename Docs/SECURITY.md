@@ -34,5 +34,5 @@ Specifically:
 
 ## Scope
 
-- This policy covers the `env-sync` npm package and its source in this repository.
-- The Python/pre-commit variant (if/when released) is governed by the same principles and will be covered here on release.
+- This policy covers the `env-sync` source in this repository (Node.js and Python implementations, plus the CLI launchers under `bin/`).
+- The tool is not published to npm or PyPI; the policy applies equally to local installs and CI usage.

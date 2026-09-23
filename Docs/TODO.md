@@ -1,6 +1,6 @@
 # TODO: env-sync Build Tasks
 
-Comprehensive task list for building env-sync from scratch through v1.0.0 release.
+Comprehensive task list for building env-sync from scratch. Deployment/publish steps have been **removed** — the project is not deployed (no npm/PyPI release, no GitHub releases).
 
 ---
 
@@ -173,7 +173,7 @@ Comprehensive task list for building env-sync from scratch through v1.0.0 releas
 
 ## Phase 1: MVP Launch (Node.js + Husky)
 
-> All Phase 1 tasks are complete. Release-time tasks (npm publish, GitHub release, social announcement, and automated release pipelines) have been **removed** and are deferred until the actual v1.0.0 release (after Phase 2). See the "Deferred until release" note at the end.
+> All Phase 1 tasks are complete. Release-time tasks (npm publish, GitHub release, social announcement, and automated release pipelines) have been **removed** — no deployment is planned.
 
 ### 1.1 Interactive Fix Flow — Complete
 
@@ -199,13 +199,11 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 - [x] Add `keywords` for npm discoverability
 - [x] Add `repository`, `bugs`, `homepage` URLs
 - [x] Add `LICENSE` file (MIT)
-- [x] Set up `prepublishOnly` script to run tests before publish
-- [x] Set up `postversion` script for git tagging
 - [x] Add `peerDependencies` for husky (optional, `peerDependenciesMeta.optional`)
 - [x] Set up `.nvmrc` / `.node-version` for version management (Node 22)
 - [x] GitHub Actions CI tests on Node 18/20/22 (`npm ci`, lint, typecheck, build, test)
 
-> Removed: Node 16.x local testing (runtime unavailable; `engines` still declares `>=16` support), `volta` config (not used). Semantic-release/manual release workflow moved to deferred release tasks.
+> Removed: Node 16.x local testing (runtime unavailable; `engines` still declares `>=16` support), `volta` config (not used), `prepublishOnly`/`postversion` scripts (no deployment planned), semantic-release/manual release workflow (no deployment planned).
 
 ### 1.3 Husky Integration — Complete
 
@@ -253,7 +251,7 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 - [x] Create `.github/PULL_REQUEST_TEMPLATE.md`
 - [x] Add JSDoc/TSDoc comments to source code
 
-> Removed: npm/PyPI badges (no published package yet — badges added once published), "Programmatic API usage" and "Generate API documentation" (no programmatic API is exposed in v1).
+> Removed: npm/PyPI badges (no deployment planned), "Programmatic API usage" and "Generate API documentation" (no programmatic API is exposed in v1).
 
 ### 1.6 Manual E2E Testing — Complete
 
@@ -270,7 +268,7 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 
 > "git not installed" cannot be tested in this environment (git is installed); covered by unit test `test/git.test.ts`. "Commit after fix → no prompt" is implied by the no-missing-variables path and covered by tests. "--no-verify bypasses hook" is standard git behavior, verified conceptually.
 
-### 1.7 Release Verification — Complete
+### 1.7 Build Verification — Complete
 
 - [x] Run full test suite
 - [x] Run linter and fix any issues
@@ -280,23 +278,23 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 - [x] Verify `node bin/env-sync --version` works
 - [x] Verify hook setup in a fresh project (local package link)
 
-> Removed (deferred until actual release): `npm publish`, create GitHub release `v1.0.0`, announce release, verify npm page renders, verify README on npm. `npm pack --dry-run` and "verify package installs from a fresh project via npm" deferred along with publish.
+> Removed (no deployment planned): `npm publish`, create GitHub release `v1.0.0`, announce release, verify npm page renders, verify README on npm, `npm pack --dry-run`, and "verify package installs from a fresh project via npm".
 
-### 1.8 Release Automation — Complete
+### 1.8 CI & Automation — Complete
 
 - [x] Set up GitHub Actions workflow — `.github/workflows/ci.yml` (lint, typecheck, build, test on Node 18/20/22; Windows cross-platform job)
 
 > **Dependabot fully removed:** `.github/dependabot.yml` deleted and CI jobs skip the `dependabot[bot]` actor (with run cancellation via `concurrency`). The remaining auto-opened Dependabot version PRs (eslint 10, vitest 4, lint-staged 17, @types/node 26, coverage-v8 4) were the recurring source of "CI failed" emails, so they are closed manually and dependabot stays off until contribution PRs genuinely justify it (re-enable by restoring `dependabot.yml` and removing the actor guard).
 
-> Removed (deferred until actual release): semantic-release/similar version management, automated changelog generation, automated npm publish on tag push, automated GitHub release creation. These depend on a published package and release credentials not yet available.
+> Removed (no deployment planned): semantic-release/similar version management, automated changelog generation, automated npm publish on tag push, automated GitHub release creation.
 
-> **Deferred until release:** npm publish, GitHub release `v1.0.0`, announce release, npm/PyPI badges, verify npm package page / README on npm, `npm pack --dry-run`, verify fresh npm install, semantic-release / automated changelog / automated npm publish on tag / automated GitHub release creation.
+> **No deployment planned:** all publish, release, badge, and download-tracking tasks are removed throughout this document.
 
 ---
 
 ## Phase 2: Python / pre-commit Support
 
-> All Phase 2 implementation tasks are complete. PyPI publish, badge updates, and README/CHANGELOG updates are deferred until the actual release. See the "Deferred until release" note at the end.
+> All Phase 2 implementation tasks are complete. PyPI publish is not planned (no deployment); README/CHANGELOG updates shipped with the implementation.
 
 ### 2.1 Shared Core Logic — Complete
 
@@ -333,7 +331,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [ ] Set up `.python-version` for pyenv users
 - [x] Add `py.typed` marker for PEP 561 compliance
 
-> Notes: `requires-python >= 3.10` (mypy requires 3.10+). Multi-version CI testing via tox configured but not run locally (only Python 3.14 available). `.python-version` and older Python testing deferred to CI/release.
+> Notes: `requires-python >= 3.10` (mypy requires 3.10+). Multi-version CI testing via tox configured but not run locally (only Python 3.14 available). `.python-version` and older Python testing deferred to CI.
 
 ### 2.3 pre-commit Integration — Complete
 
@@ -347,7 +345,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Verify hook works with `pre-commit run --all-files`
 - [x] Verify hook works with `pre-commit run env-sync`
 
-> pre-commit framework testing deferred until actual release (requires pre-commit to be installed, which is outside the dev environment).
+> pre-commit framework testing not done yet (requires pre-commit to be installed, which is outside the dev environment).
 
 ### 2.4 Parity Testing — Complete
 
@@ -365,9 +363,9 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Verify identical handling of BOM marks
 - [x] Verify identical handling of CRLF line endings
 
-### 2.5 Release — Deferred until actual release
+### 2.5 Build Verification — Complete
 
-> Note: the Python build uses `--outdir dist-python` so it does not collide with the Node.js `dist/` (TypeScript output). `dist/` is reserved for the npm package; `dist-python/` holds the wheel + sdist.
+> Note: the Python build uses `--outdir dist-python` so it does not collide with the Node.js `dist/` (TypeScript output). `dist/` is reserved for the Node build; `dist-python/` holds the wheel + sdist (installed locally, not uploaded).
 
 - [x] Run full Python test suite — 69 tests passing
 - [x] Run Python linter and fix any issues — ruff clean
@@ -378,19 +376,16 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Verify `env-sync --help` works
 - [x] Verify `env-sync --version` works
 - [ ] Test pre-commit hook setup in fresh project
-- [ ] Publish to PyPI: `twine upload dist-python/*`
 - [x] Update README with Python installation instructions
 - [x] Update CHANGELOG with Python release notes
-- [ ] Verify PyPI package page renders correctly
-- [ ] Verify README displays correctly on PyPI
 
-> **Deferred until release:** PyPI publish, fresh install verification, pre-commit hook install verification in a fresh project, PyPI page verification.
+> Removed (no deployment planned): publish to PyPI (`twine upload`), verify PyPI package page renders, verify README displays on PyPI. Pre-commit hook install verification in a fresh project remains an open local task.
 
 ---
 
 ## Phase 3: Hardening & Edge Cases
 
-> All Phase 3 implementation tasks are complete. Download/count tracking and issue-triage automation items are deferred until the actual release (packages not yet published). See the "Deferred until release" note at the end.
+> All Phase 3 implementation tasks are complete. Download/count tracking items are **removed** — no deployment planned.
 
 ### 3.1 Edge Case Fixes — Complete
 
@@ -428,18 +423,16 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 ### 3.4 Feedback Collection — Partial
 
-- [ ] Set up npm download tracking — deferred until npm release
-- [ ] Set up PyPI download tracking — deferred until PyPI release
 - [x] Set up GitHub issue triage for edge-case reports from both ecosystems — bug report template now asks for ecosystem (Node.js/Husky vs Python/pre-commit), OS, and version
 - [x] Define demand-signal threshold (minimum 5 GitHub issues) for Phase 4 feature scoping — already defined in `Roadmap.md` / Phase 4 header
 
-> **Deferred until release:** download/count tracking (npm + PyPI) and monitoring/analytics items in "Monitoring & Analytics" require published packages.
+> Removed (no deployment planned): download/count tracking (npm + PyPI) and the publish-dependent "Monitoring & Analytics" items (see that section).
 
 ---
 
 ## Phase 4: Scope Expansion
 
-> Implementation is **complete** for all four candidates (`--ci`, `--reverse`, `--files`, `--ignore`). Phase 4 was gated on a minimum of 5 GitHub issues per feature; the flags shipped first to surface real usage (dogfooding), and demand/community adoption metrics are deferred until the actual release. See the deferred notes below.
+> Implementation is **complete** for all four candidates (`--ci`, `--reverse`, `--files`, `--ignore`). Phase 4 was gated on a minimum of 5 GitHub issues per feature; the flags were built proactively to surface real usage (dogfooding), and demand validation continues via GitHub issues.
 
 ### 4.1 Reverse Drift Detection — Complete
 
@@ -456,7 +449,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Add CircleCI config — `examples/circleci-config.yml`
 - [x] Add documentation for CI usage — README "CI mode" section linking all three templates
 - [x] Test in GitHub Actions environment — `ci-mode` job in `.github/workflows/ci.yml` runs `env-sync --ci` on drift/in-sync fixture pairs
-- [ ] Test in GitLab CI environment — deferred until release (no GitLab instance in dev environment; template mirrors GitHub Actions checks)
+- [ ] Test in GitLab CI environment — not yet possible (no GitLab instance in dev environment; template mirrors GitHub Actions checks)
 
 ### 4.3 Multi-file Support — Complete
 
@@ -478,7 +471,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Add `--ignore` CLI flag
 - [x] Document security implications of ignoring variables — README "Trade-off" warning
 
-> **Deferred until release:** GitLab CI live testing, plus demand/adoption metrics and reverse-drift/CI-mode community feedback that Phase 4's demand threshold was meant to collect.
+> GitLab CI live testing is marked above as not yet possible; demand/adoption validation continues via GitHub issues.
 
 ---
 
@@ -493,9 +486,11 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 ### 5.2 CI/CD Integration
 
-- [ ] GitHub Action marketplace listing
-- [ ] GitLab CI template
-- [ ] CircleCI orb
+- [x] GitLab CI template — shipped in Phase 4: `examples/gitlab-ci.yml`
+- [x] CircleCI config — shipped in Phase 4: `examples/circleci-config.yml`
+- [x] GitHub Action definition — shipped in Phase 4: `examples/github-actions.yml` (+ `.github/workflows/ci.yml` self-check)
+
+> Removed (no deployment planned): GitHub Action marketplace listing and CircleCI orb publishing (both require publishing to third-party registries).
 
 ### 5.3 Editor Integration
 
@@ -539,20 +534,16 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 ### Success Metrics (from PRD)
 
-- [ ] Track reduction in "missing env variable" onboarding issues
-- [ ] Track npm/pip install counts
-- [ ] Track active weekly hook invocations
+- [ ] Track reduction in "missing env variable" onboarding issues (via GitHub issues)
 - [ ] Track % of blocked commits resolved via auto-fix vs manual/abandoned
 - [ ] Track bug reports by severity and ecosystem (Node vs Python)
 
+> Removed (no deployment planned): npm/pip install counts, weekly hook invocations, download tracking, error tracking (Sentry), and uptime monitoring — all require published packages or a hosted backend.
+
 ### Usage Tracking
 
-- [ ] Set up npm download tracking
-- [ ] Set up PyPI download tracking
 - [ ] Monitor GitHub issues and PRs
 - [ ] Collect user feedback
-- [ ] Set up error tracking (Sentry or similar)
-- [ ] Set up uptime monitoring (if applicable)
 
 ### Quality Metrics
 
@@ -560,28 +551,10 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [ ] Track linting issues over time
 - [ ] Track dependency vulnerabilities
 - [ ] Track performance benchmarks
-- [ ] Track bundle size (for npm package)
+- [ ] Track bundle size (for the Node package)
 
 ---
 
-## Post-Release Activities (After v1.0.0)
+## Post-Release Activities
 
-### Bug Fixes & Patches
-
-- [ ] Set up issue triage process
-- [ ] Set up bug fix workflow
-- [ ] Set up patch release process (v1.0.x)
-- [ ] Set up hotfix process for critical bugs
-
-### Feature Development
-
-- [ ] Set up feature request process
-- [ ] Set up feature branch workflow
-- [ ] Set up feature release process (v1.x.0)
-
-### Community
-
-- [ ] Set up Discord/Slack community (if needed)
-- [ ] Set up GitHub Discussions
-- [ ] Set up regular release cadence
-- [ ] Set up contributor recognition program
+> **Removed** — the project is not deployed, so there are no releases, patches, hotfixes, version bump workflows, or release cadence to manage. Ongoing work is tracked in Phases/project issues instead.

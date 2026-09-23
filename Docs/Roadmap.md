@@ -4,6 +4,8 @@ This roadmap sequences env-sync from MVP through broader ecosystem support, info
 
 **Last Updated:** September 2026
 
+> **Not deployed:** env-sync is not published to npm or PyPI and has no release/deployment process. All publish, release, and download-tracking steps have been removed from this roadmap and from `Docs/TODO.md`. Install and use it from a local checkout.
+
 ## Guiding principle
 
 Ship the smallest thing that solves the core problem (silent `.env`/`.env.example` drift) for the largest audience (Node/Husky projects) first. Expand reach (other ecosystems) before expanding scope (new capabilities), since reach validates demand and scope changes are easier to justify once there's a real user base.
@@ -31,13 +33,13 @@ Goal: prove the core diffing + prompt loop works reliably before wiring it into 
 
 Goal: ship the primary, recommended path described in the PRD.
 
-- Package as an npm module (`env-sync`), installable via `npm install --save-dev env-sync`.
+- Package as a Node module installable from a local checkout (`npm install --save-dev /path/to/env-sync`); npm package config is complete but not published to the registry.
 - Husky integration path documented and tested (`npx husky add .husky/pre-commit "npx env-sync"`).
 - Interactive fix flow: on confirmation, append missing variable names (no values) to `.env.example`, `git add` it, allow commit to proceed.
 - Handle edge cases: clear error messages when `.env` or `.env.example` don't exist yet.
 - Document exit codes: non-zero = commit blocked, zero = commit allowed to proceed.
 - Manual end-to-end test pass: add var → commit → block → confirm → fix staged → commit proceeds.
-- Public README, install docs, and versioned npm release (v1.0.0).
+- Public README and install docs (install from source; no npm release planned).
 
 **Exit criteria:** installable and working in a real Node/Husky repo with zero configuration.
 
@@ -48,7 +50,7 @@ Goal: ship the primary, recommended path described in the PRD.
 Goal: extend reach to the secondary audience without forking the core logic conceptually.
 
 - Implement shared core diff logic (language-agnostic) with thin Python wrapper — avoid maintaining two full implementations.
-- Package for PyPI (`pip install env-sync`).
+- Package for local install (`python -m build --outdir dist-python` → wheel + sdist); no PyPI deployment planned.
 - `pre-commit` framework hook definition, matching the config shape in the README.
 - Parity testing: confirm identical behavior/output semantics to the Node version for the same `.env` pairs.
 
@@ -60,13 +62,12 @@ Goal: extend reach to the secondary audience without forking the core logic conc
 
 Goal: close gaps surfaced by real usage before adding new scope.
 
-- Collect install counts and issue reports from both npm and PyPI channels. — deferred until release (download tracking requires published packages)
 - Fix edge cases found in the wild (unusual `.env` formats, CRLF vs LF, multi-line values, quoted values, `export VAR=` syntax, encoding issues like BOM marks). — complete: symlinks, special/Unicode variable names, permissions, and previous edge cases covered by tests
 - Add `--no-verify`-aware messaging or docs guidance (clarify that env-sync is a local safeguard, not a CI gate, per PRD non-goals). — complete via README section
 - Improve first-run experience (clearer error messages if `.env` or `.env.example` don't exist yet). — complete: distinct "created" message with next-step guidance
 - Documentation improvements: changelog, contributing guide, API docs for extensibility. — API docs for extensibility removed (no public programmatic API in v1); changelog and limitations documented
 
-**Exit criteria:** low bug-report rate on core diff/prompt flow across both ecosystems; documented known limitations. — known limitations documented in README; remaining feedback/analytics deferred until release
+**Exit criteria:** low bug-report rate on core diff/prompt flow across both ecosystems; documented known limitations. — known limitations documented in README; issue reports tracked via GitHub
 
 ---
 
@@ -81,9 +82,9 @@ All four candidate features were implemented and shipped (dogfooded in this repo
 - **Multi-file support:** `--files <list>` checks multiple env files, each paired with `<file>.example`; no cross-file merging means conflicts between pairs are impossible by design. — complete
 - **Optional ignore list:** `--ignore <list>` and `.env-syncignore` file (with `*`/`?` globs, discovered git-style from the cwd upward) as an escape hatch for intentionally-untemplated variables. — complete
 
-**Demand signal threshold:** Each future candidate still requires a minimum of 5 GitHub issues or community requests before design work begins. The Phase 4 candidates were built proactively to validate demand in the field; adoption metrics (see Success Metrics) will be used to confirm or roll back the investment.
+**Demand signal threshold:** Each future candidate still requires a minimum of 5 GitHub issues or community requests before design work begins. The Phase 4 candidates were built proactively to validate demand in the field.
 
-**Exit criteria:** ship only validated features — implemented, cross-ecosystem (Node/Python) parity-tested, CI templates published, and documented. Adoption/issue-based validation is ongoing, deferred until the packages are released.
+**Exit criteria:** ship only validated features — implemented, cross-ecosystem (Node/Python) parity-tested, CI templates included, and documented.
 
 Note: GitHub Actions, GitLab CI, and CircleCI templates now live in the `examples/` directory (Phase 5's CI/CD integration item was partially pulled forward to complete the CI-mode story).
 
@@ -94,7 +95,7 @@ Note: GitHub Actions, GitLab CI, and CircleCI templates now live in the `example
 Goal: only pursue if Phases 1–4 show strong sustained adoption.
 
 - Additional hook framework support (e.g., `lefthook`, `pre-commit`-alternatives in other languages) as community demand warrants.
-- CI/CD integration depth: GitHub Action marketplace listing, CircleCI orb, and GitLab CI maintenance — basic usage templates already shipped with Phase 4 (`examples/`).
+- CI/CD integration maintenance: keep the GitHub Actions, GitLab CI, and CircleCI usage templates up to date — shipped with Phase 4 (`examples/`); registry listings (GitHub Action marketplace, CircleCI orb) removed — no deployment planned.
 - Editor/IDE integration (e.g., VS Code extension) to surface drift before commit time, not just at commit time.
 - Optional lightweight config file for teams that outgrow pure zero-config (e.g., custom file paths, ignore patterns) — only if Phase 4 demand justifies moving away from "zero configuration."
 - Community contribution guidelines and contributor onboarding documentation.
@@ -120,9 +121,8 @@ Goal: only pursue if Phases 1–4 show strong sustained adoption.
 
 ## Success Metrics Tracking
 
-To measure progress against PRD goals, track the following metrics throughout each phase:
+To measure progress against PRD goals, track the following metrics throughout each phase (publish-dependent metrics like install counts are removed — the project is not deployed):
 
-- **Adoption:** npm/PyPI install counts and weekly active hook invocations
 - **Effectiveness:** percentage of blocked commits resolved via interactive auto-fix vs. manually edited or abandoned
 - **Impact:** reduction in "missing env variable" onboarding/setup issues reported by teams
-- **Reliability:** bug reports per release, categorized by severity and ecosystem (Node vs. Python)
+- **Reliability:** bug reports, categorized by severity and ecosystem (Node vs. Python)

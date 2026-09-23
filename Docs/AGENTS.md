@@ -2,7 +2,7 @@
 
 ## Current State
 
-Phases 0–4 complete. Phases 1–4 delivered the Node.js + Husky and Python + pre-commit implementations, Phase 3 hardening, and the full Phase 4 scope expansion (`--reverse`, `--ci`, `--files`, `--ignore` + `.env-syncignore`, multi-file pairs, CI templates in `examples/`). Now at Phase 5 (Ecosystem Breadth) — explicitly exploratory and gated on strong sustained adoption from Phases 1–4. Phase 4's demand-gate (min. 5 GitHub issues per feature) still applies to any future candidates; adoption metrics are deferred until the packages are released.
+Phases 0–4 complete. Phases 1–4 delivered the Node.js + Husky and Python + pre-commit implementations, Phase 3 hardening, and the full Phase 4 scope expansion (`--reverse`, `--ci`, `--files`, `--ignore` + `.env-syncignore`, multi-file pairs, CI templates in `examples/`). Now at Phase 5 (Ecosystem Breadth) — explicitly exploratory and gated on strong sustained adoption from Phases 1–4. Phase 4's demand-gate (min. 5 GitHub issues per feature) still applies to any future candidates; adoption validation continues via GitHub issues. The project is **not deployed** — no npm/PyPI release, no download-tracking, install from a local checkout.
 
 ## Key Documentation
 
