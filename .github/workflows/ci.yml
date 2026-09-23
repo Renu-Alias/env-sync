@@ -6,10 +6,19 @@ on:
   pull_request:
     branches: [main, master]
 
+# Cancel superseded runs (e.g. new pushes while an older run is still going)
+# so older, redundant runs don't fail and generate notification emails.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Lint & Test (${{ matrix.node }})
     runs-on: ubuntu-latest
+    # Dependabot PRs bump major versions (eslint 10, vitest 4, ...) that
+    # intentionally fail CI; skip them to stop the failure-email spam.
+    if: github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]'
     strategy:
       fail-fast: false
       matrix:
@@ -30,6 +39,7 @@ jobs:
   windows:
     name: Cross-platform (Windows)
     runs-on: windows-latest
+    if: github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,6 +54,7 @@ jobs:
   ci-mode:
     name: CI mode (env-sync --ci)
     runs-on: ubuntu-latest
+    if: github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

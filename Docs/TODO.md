@@ -286,7 +286,7 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 
 - [x] Set up GitHub Actions workflow — `.github/workflows/ci.yml` (lint, typecheck, build, test on Node 18/20/22; Windows cross-platform job)
 
-> **Dependabot auto-PRs disabled until after Phase 2:** `.github/dependabot.yml` sets `open-pull-requests-limit: 0` for both npm and GitHub Actions to stop auto-opened PRs (which triggered CI on major-version bumps like eslint 10 / vitest 4, producing failure emails). CI workflow is kept and still runs on normal pushes/PRs. Re-enable Dependabot when CI is ready for contribution PRs.
+> **Dependabot fully removed:** `.github/dependabot.yml` deleted and CI jobs skip the `dependabot[bot]` actor (with run cancellation via `concurrency`). The remaining auto-opened Dependabot version PRs (eslint 10, vitest 4, lint-staged 17, @types/node 26, coverage-v8 4) were the recurring source of "CI failed" emails, so they are closed manually and dependabot stays off until contribution PRs genuinely justify it (re-enable by restoring `dependabot.yml` and removing the actor guard).
 
 > Removed (deferred until actual release): semantic-release/similar version management, automated changelog generation, automated npm publish on tag push, automated GitHub release creation. These depend on a published package and release credentials not yet available.
 
