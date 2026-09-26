@@ -49,7 +49,6 @@ export const MESSAGES = {
   gitNotInstalled: "Error: Git is not installed or not found in PATH.",
   notInGitRepo:
     "Error: Not inside a git repository. env-sync must run from within a git repo.",
-  ciDrift: "\u274c CI check failed \u2014 fix the drift shown above.",
   missingOptionValue: (flag: string): string =>
     `Error: ${flag} requires a value.`,
 } as const;

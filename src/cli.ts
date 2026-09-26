@@ -35,7 +35,6 @@ export async function main(): Promise<void> {
   }
 
   const dryRun = args.includes("--dry-run");
-  const ciMode = args.includes("--ci");
   const reverse = args.includes("--reverse");
 
   const filesOption = readOption(args, "--files");
@@ -49,17 +48,14 @@ export async function main(): Promise<void> {
     process.exit(EXIT_CODES.BLOCKED);
   }
 
-  // CI mode never stages anything, so git is not required there.
-  if (!ciMode) {
-    if (!isGitInstalled()) {
-      console.error(MESSAGES.gitNotInstalled);
-      process.exit(EXIT_CODES.GIT_ERROR);
-    }
+  if (!isGitInstalled()) {
+    console.error(MESSAGES.gitNotInstalled);
+    process.exit(EXIT_CODES.GIT_ERROR);
+  }
 
-    if (!isInsideGitRepo()) {
-      console.error(MESSAGES.notInGitRepo);
-      process.exit(EXIT_CODES.GIT_ERROR);
-    }
+  if (!isInsideGitRepo()) {
+    console.error(MESSAGES.notInGitRepo);
+    process.exit(EXIT_CODES.GIT_ERROR);
   }
 
   const pairs = resolveFilePairs(filesOption.values);
@@ -106,12 +102,6 @@ export async function main(): Promise<void> {
 
   if (findings.length === 0) {
     process.exit(EXIT_CODES.OK);
-  }
-
-  if (ciMode) {
-    printDriftReport(findings, reverse);
-    console.error(MESSAGES.ciDrift);
-    process.exit(EXIT_CODES.BLOCKED);
   }
 
   printDriftReport(findings, reverse);
@@ -175,7 +165,6 @@ function printHelp(): void {
   console.log("  --help            Show this help message");
   console.log("  --version         Show version number");
   console.log("  --dry-run         Preview changes without applying");
-  console.log("  --ci              Non-interactive check; exit 1 on drift");
   console.log(
     "  --reverse         Check .env.example for vars missing from .env",
   );

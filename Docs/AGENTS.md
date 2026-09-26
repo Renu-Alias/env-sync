@@ -2,7 +2,7 @@
 
 ## Current State
 
-Phases 0–4 complete. Phases 1–4 delivered the Node.js + Husky and Python + pre-commit implementations, Phase 3 hardening, and the full Phase 4 scope expansion (`--reverse`, `--ci`, `--files`, `--ignore` + `.env-syncignore`, multi-file pairs, CI templates in `examples/`). Now at Phase 5 (Ecosystem Breadth) — explicitly exploratory and gated on strong sustained adoption from Phases 1–4. Phase 4's demand-gate (min. 5 GitHub issues per feature) still applies to any future candidates; adoption validation continues via GitHub issues. The project is **not deployed** — no npm/PyPI release, no download-tracking, install from a local checkout.
+Phases 0–4 complete. Phases 1–4 delivered the Node.js + Husky and Python + pre-commit implementations, Phase 3 hardening, and the full Phase 4 scope expansion (`--reverse`, `--files`, `--ignore` + `.env-syncignore`, multi-file pairs). Now at Phase 5 (Ecosystem Breadth) — explicitly exploratory and gated on strong sustained adoption from Phases 1–4. Phase 4's demand-gate (min. 5 GitHub issues per feature) still applies to any future candidates; adoption validation continues via GitHub issues. Install and use env-sync from a local checkout.
 
 ## Key Documentation
 
@@ -19,7 +19,7 @@ Phases 0–4 complete. Phases 1–4 delivered the Node.js + Husky and Python + p
 
 ```bash
 npm run build          # TypeScript → dist/
-npm test               # vitest run (169 tests)
+npm test               # vitest run (165 tests)
 npm run lint           # eslint .
 npm run typecheck      # tsc --noEmit
 ```
@@ -27,7 +27,7 @@ npm run typecheck      # tsc --noEmit
 ### Python
 
 ```bash
-python -m pytest tests/                        # 129 tests
+python -m pytest tests/                        # 125 tests
 python -m ruff check env_sync tests            # linter
 python -m black --check env_sync tests         # formatter
 python -m mypy env_sync                        # type checker

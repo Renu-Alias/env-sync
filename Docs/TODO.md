@@ -1,6 +1,6 @@
 # TODO: env-sync Build Tasks
 
-Comprehensive task list for building env-sync from scratch. Deployment/publish steps have been **removed** — the project is not deployed (no npm/PyPI release, no GitHub releases).
+Comprehensive task list for building env-sync from scratch.
 
 ---
 
@@ -18,8 +18,6 @@ Comprehensive task list for building env-sync from scratch. Deployment/publish s
 - [x] Add `.env` and `.env.example` to `.gitignore` (or test fixtures)
 - [x] Set up Husky for local development (dogfooding)
 - [x] Set up lint-staged for pre-commit linting
-- [x] Set up GitHub Actions CI pipeline for the project itself
-- [x] Set up Dependabot or Renovate for dependency updates
 - [x] Create project directory structure:
   - [x] `src/` — source code
   - [x] `src/cli.ts` — CLI entry point
@@ -53,10 +51,8 @@ Comprehensive task list for building env-sync from scratch. Deployment/publish s
 - [x] Add pre-commit hook to prevent committing `.env` files
 - [x] Verify no secrets are committed to repository
 - [x] Set up license checking (license-checker or similar) — `LICENSE` file added
-- [x] Set up dependency review in PRs — via Dependabot
 - [ ] Document that tool never exposes secret values
 - [ ] Document security policy (SECURITY.md)
-- [ ] Set up npm audit in CI pipeline
 
 ### 0.3 Core Diff Engine
 
@@ -144,7 +140,7 @@ Comprehensive task list for building env-sync from scratch. Deployment/publish s
 - [ ] Test on Windows (Git Bash) — not installed in this environment
 - [ ] Test on macOS
 - [ ] Test on Linux (Ubuntu, Debian, etc.)
-- [x] Verify line ending handling (CRLF vs LF) — covered by parser tests + CI
+- [x] Verify line ending handling (CRLF vs LF) — covered by parser tests
 - [x] Verify file path handling (backslash vs forward slash) — uses `node:path`
 - [ ] Verify git hook execution on all platforms — verified on Windows only
 - [x] Verify interactive prompt works on all platforms — verified on Windows (cmd/PowerShell)
@@ -154,7 +150,7 @@ Comprehensive task list for building env-sync from scratch. Deployment/publish s
 
 ### 0.7 Performance & Reliability
 
-- [x] Benchmark execution time (must be sub-second) — `test/performance-reliability.test.ts` verifies parser <100ms (100 vars) and diff <50ms (500 vars) with strict in-process CPU thresholds; subprocess CLI benchmarks use a CI-safe 5s budget (real runtime ~100-200ms) to avoid flaking on shared runner load. Fix applied to stop intermittent GitHub Actions failures.
+- [x] Benchmark execution time (must be sub-second) — `test/performance-reliability.test.ts` verifies parser <100ms (100 vars) and diff <50ms (500 vars) with strict in-process CPU thresholds; subprocess CLI benchmarks use a relaxed 5s budget (real runtime ~100-200ms) to avoid flaking on a loaded machine.
 - [x] Test process interrupt during `.env.example` write → file not corrupted — content preserved across appends; newline/ordering verified
 - [x] Test with large `.env` files (100+ variables) — 100/500/1000 vars parsed correctly; CLI handles 200+
 - [x] Test with very long variable values (10KB+) — 10KB, 50KB, multiple concurrent long values, long names
@@ -167,13 +163,13 @@ Comprehensive task list for building env-sync from scratch. Deployment/publish s
 
 > Note: `--version` bug fixed — `src/cli.ts` now resolves `package.json` relative to the module via `fileURLToPath(import.meta.url)` instead of cwd. Results in `test/performance-reliability.test.ts` (42 tests).
 
-> Note: GitHub Actions fix — subprocess-based "under 1 second" CLI benchmarks were flaky on shared CI runners (process spawn + git detection can exceed 1000ms under load). They now use a CI-safe 5s budget; strict sub-second is still enforced by the deterministic in-process parser/diff benchmarks. Also fixed `.husky/pre-commit` from Windows-only `npx.cmd` to portable `npx --no-install` so the dogfooded hook works on Linux/macOS CI and committers.
+> Note: subprocess-based "under 1 second" CLI benchmarks were flaky under load (process spawn + git detection can exceed 1000ms on a busy machine). They now use a relaxed 5s budget; strict sub-second is still enforced by the deterministic in-process parser/diff benchmarks. Also fixed `.husky/pre-commit` from Windows-only `npx.cmd` to portable `npx --no-install` so the dogfooded hook works on Linux/macOS and committers.
 
 ---
 
 ## Phase 1: MVP Launch (Node.js + Husky)
 
-> All Phase 1 tasks are complete. Release-time tasks (npm publish, GitHub release, social announcement, and automated release pipelines) have been **removed** — no deployment is planned.
+> All Phase 1 tasks are complete.
 
 ### 1.1 Interactive Fix Flow — Complete
 
@@ -194,20 +190,16 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 - [x] Set version to `1.0.0`
 - [x] Configure `bin` field in `package.json`
 - [x] Set up build script (TypeScript → JavaScript)
-- [x] Add `files` field to include only necessary files
 - [x] Configure `engines` field (Node.js version requirement, `>=16`)
-- [x] Add `keywords` for npm discoverability
-- [x] Add `repository`, `bugs`, `homepage` URLs
 - [x] Add `LICENSE` file (MIT)
 - [x] Add `peerDependencies` for husky (optional, `peerDependenciesMeta.optional`)
 - [x] Set up `.nvmrc` / `.node-version` for version management (Node 22)
-- [x] GitHub Actions CI tests on Node 18/20/22 (`npm ci`, lint, typecheck, build, test)
 
-> Removed: Node 16.x local testing (runtime unavailable; `engines` still declares `>=16` support), `volta` config (not used), `prepublishOnly`/`postversion` scripts (no deployment planned), semantic-release/manual release workflow (no deployment planned).
+> Removed: Node 16.x local testing (runtime unavailable; `engines` still declares `>=16` support), `volta` config (not used).
 
 ### 1.3 Husky Integration — Complete
 
-- [x] Test installation flow: `npm install --save-dev env-sync husky` — verified via local package link in a scratch project
+- [x] Test installation flow: `npm install --save-dev husky /path/to/env-sync` — verified via local package link in a scratch project
 - [x] Test hook setup — verified `npx husky init` + adding `npx env-sync` to `.husky/pre-commit`
 - [x] Verify hook runs on `git commit` — prompt/messaging confirmed during a real commit
 - [x] Verify hook can be bypassed with `git commit --no-verify` (standard git behavior)
@@ -251,7 +243,7 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 - [x] Create `.github/PULL_REQUEST_TEMPLATE.md`
 - [x] Add JSDoc/TSDoc comments to source code
 
-> Removed: npm/PyPI badges (no deployment planned), "Programmatic API usage" and "Generate API documentation" (no programmatic API is exposed in v1).
+> Removed: "Programmatic API usage" and "Generate API documentation" (no programmatic API is exposed in v1).
 
 ### 1.6 Manual E2E Testing — Complete
 
@@ -278,23 +270,11 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 - [x] Verify `node bin/env-sync --version` works
 - [x] Verify hook setup in a fresh project (local package link)
 
-> Removed (no deployment planned): `npm publish`, create GitHub release `v1.0.0`, announce release, verify npm page renders, verify README on npm, `npm pack --dry-run`, and "verify package installs from a fresh project via npm".
-
-### 1.8 CI & Automation — Complete
-
-- [x] Set up GitHub Actions workflow — `.github/workflows/ci.yml` (lint, typecheck, build, test on Node 18/20/22; Windows cross-platform job)
-
-> **Dependabot fully removed:** `.github/dependabot.yml` deleted and CI jobs skip the `dependabot[bot]` actor (with run cancellation via `concurrency`). The remaining auto-opened Dependabot version PRs (eslint 10, vitest 4, lint-staged 17, @types/node 26, coverage-v8 4) were the recurring source of "CI failed" emails, so they are closed manually and dependabot stays off until contribution PRs genuinely justify it (re-enable by restoring `dependabot.yml` and removing the actor guard).
-
-> Removed (no deployment planned): semantic-release/similar version management, automated changelog generation, automated npm publish on tag push, automated GitHub release creation.
-
-> **No deployment planned:** all publish, release, badge, and download-tracking tasks are removed throughout this document.
-
 ---
 
 ## Phase 2: Python / pre-commit Support
 
-> All Phase 2 implementation tasks are complete. PyPI publish is not planned (no deployment); README/CHANGELOG updates shipped with the implementation.
+> All Phase 2 implementation tasks are complete. README/CHANGELOG updates shipped with the implementation.
 
 ### 2.1 Shared Core Logic — Complete
 
@@ -331,12 +311,12 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [ ] Set up `.python-version` for pyenv users
 - [x] Add `py.typed` marker for PEP 561 compliance
 
-> Notes: `requires-python >= 3.10` (mypy requires 3.10+). Multi-version CI testing via tox configured but not run locally (only Python 3.14 available). `.python-version` and older Python testing deferred to CI.
+> Notes: `requires-python >= 3.10` (mypy requires 3.10+). Multi-version testing via tox configured but not run locally (only Python 3.14 available). `.python-version` and older Python testing are deferred.
 
 ### 2.3 pre-commit Integration — Complete
 
 - [x] Create `.pre-commit-hooks.yaml` definition
-- [x] Test installation: `pip install env-sync`
+- [x] Test installation: `pip install /path/to/env-sync/dist-python/*.whl`
 - [x] Test hook setup: `pre-commit install`
 - [x] Verify hook runs on `git commit`
 - [x] Verify identical behavior to Node version
@@ -365,27 +345,26 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 ### 2.5 Build Verification — Complete
 
-> Note: the Python build uses `--outdir dist-python` so it does not collide with the Node.js `dist/` (TypeScript output). `dist/` is reserved for the Node build; `dist-python/` holds the wheel + sdist (installed locally, not uploaded).
+> Note: the Python build uses `--outdir dist-python` so it does not collide with the Node.js `dist/` (TypeScript output). `dist/` is reserved for the Node build; `dist-python/` holds the wheel + sdist used for local installs.
 
 - [x] Run full Python test suite — 69 tests passing
 - [x] Run Python linter and fix any issues — ruff clean
 - [x] Run Python formatter — black clean
 - [x] Build Python package — `python -m build --outdir dist-python` verified (wheel + sdist)
-- [x] Verify package contents with `twine check dist-python/*` — PASSED (wheel + sdist)
-- [x] Verify package installs correctly in a fresh environment — `npm install env-sync-1.0.0.tgz` + fresh venv `pip install` wheel both verified (CLI `--version`/`--help` work)
+- [x] Verify package installs correctly in a fresh environment — fresh venv `pip install` of the wheel verified (CLI `--version`/`--help` work)
 - [x] Verify `env-sync --help` works
 - [x] Verify `env-sync --version` works
 - [ ] Test pre-commit hook setup in fresh project
 - [x] Update README with Python installation instructions
 - [x] Update CHANGELOG with Python release notes
 
-> Removed (no deployment planned): publish to PyPI (`twine upload`), verify PyPI package page renders, verify README displays on PyPI. Pre-commit hook install verification in a fresh project remains an open local task.
+> Pre-commit hook install verification in a fresh project remains an open local task.
 
 ---
 
 ## Phase 3: Hardening & Edge Cases
 
-> All Phase 3 implementation tasks are complete. Download/count tracking items are **removed** — no deployment planned.
+> All Phase 3 implementation tasks are complete.
 
 ### 3.1 Edge Case Fixes — Complete
 
@@ -419,20 +398,18 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Update CHANGELOG — "Unreleased" section added with hardening notes
 - [x] Add performance benchmarks documentation — README "Performance" section (parser <100ms/100 vars, diff <50ms/500 vars, sub-second end-to-end; no leaks)
 - [x] Add security considerations documentation — README "Security" section (values never read/printed/written; name-only placeholders)
-- [x] Document `--no-verify` behavior — README section (local safeguard, CI enforcement recommended for hard guarantees)
+- [x] Document `--no-verify` behavior — README section (local safeguard, standard git bypass)
 
 ### 3.4 Feedback Collection — Partial
 
 - [x] Set up GitHub issue triage for edge-case reports from both ecosystems — bug report template now asks for ecosystem (Node.js/Husky vs Python/pre-commit), OS, and version
 - [x] Define demand-signal threshold (minimum 5 GitHub issues) for Phase 4 feature scoping — already defined in `Roadmap.md` / Phase 4 header
 
-> Removed (no deployment planned): download/count tracking (npm + PyPI) and the publish-dependent "Monitoring & Analytics" items (see that section).
-
 ---
 
 ## Phase 4: Scope Expansion
 
-> Implementation is **complete** for all four candidates (`--ci`, `--reverse`, `--files`, `--ignore`). Phase 4 was gated on a minimum of 5 GitHub issues per feature; the flags were built proactively to surface real usage (dogfooding), and demand validation continues via GitHub issues.
+> Implementation is **complete** for all three candidates (`--reverse`, `--files`, `--ignore`). Phase 4 was gated on a minimum of 5 GitHub issues per feature; the flags were built proactively to surface real usage (dogfooding), and demand validation continues via GitHub issues.
 
 ### 4.1 Reverse Drift Detection — Complete
 
@@ -440,18 +417,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Add prompt to remove unused variables from `.env.example` — "Remove unused variables from {template} now? (Y/n): "
 - [x] Update exit codes for reverse drift — same codes as forward (1 = declined, 2 = fixed); documented in README exit-code table
 
-### 4.2 CI Mode — Complete
-
-- [x] Add `--ci` flag for non-interactive mode
-- [x] Exit non-zero without prompt when variables missing — exits `1`; never prompts, edits, or requires git
-- [x] Add GitHub Action definition — `examples/github-actions.yml` (+ `.github/workflows/ci.yml` self-check job)
-- [x] Add GitLab CI template — `examples/gitlab-ci.yml`
-- [x] Add CircleCI config — `examples/circleci-config.yml`
-- [x] Add documentation for CI usage — README "CI mode" section linking all three templates
-- [x] Test in GitHub Actions environment — `ci-mode` job in `.github/workflows/ci.yml` runs `env-sync --ci` on drift/in-sync fixture pairs
-- [ ] Test in GitLab CI environment — not yet possible (no GitLab instance in dev environment; template mirrors GitHub Actions checks)
-
-### 4.3 Multi-file Support — Complete
+### 4.2 Multi-file Support — Complete
 
 - [x] Support `.env.local`, `.env.production`, etc. — `--files` + default candidates `.env.local`/`.env.production`
 - [x] Add config for which files to compare — via `--files` CLI flag (no config file; zero-config preserved)
@@ -461,7 +427,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Add tests for multi-file scenarios — `--files` coverage in `test/phase4-cli.test.ts` / `tests/test_phase4_cli.py`
 - [x] Handle case where some files don't exist — listed files skipped; exits `0` when none exist
 
-### 4.4 Ignore List — Complete
+### 4.3 Ignore List — Complete
 
 - [x] Add `.env-syncignore` or config option — `.env-syncignore` file
 - [x] Support glob patterns for variable names — `*` (any run) and `?` (single char), case-sensitive, anchored
@@ -470,8 +436,6 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Handle nested ignore patterns — `.env-syncignore` discovered from cwd upward (git-style), nearest-first
 - [x] Add `--ignore` CLI flag
 - [x] Document security implications of ignoring variables — README "Trade-off" warning
-
-> GitLab CI live testing is marked above as not yet possible; demand/adoption validation continues via GitHub issues.
 
 ---
 
@@ -484,15 +448,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [ ] Add `lefthook` support
 - [ ] Add `pre-commit` alternatives (Ruby, Go, etc.)
 
-### 5.2 CI/CD Integration
-
-- [x] GitLab CI template — shipped in Phase 4: `examples/gitlab-ci.yml`
-- [x] CircleCI config — shipped in Phase 4: `examples/circleci-config.yml`
-- [x] GitHub Action definition — shipped in Phase 4: `examples/github-actions.yml` (+ `.github/workflows/ci.yml` self-check)
-
-> Removed (no deployment planned): GitHub Action marketplace listing and CircleCI orb publishing (both require publishing to third-party registries).
-
-### 5.3 Editor Integration
+### 5.2 Editor Integration
 
 - [ ] VS Code extension
   - [ ] Real-time `.env` / `.env.example` sync checking
@@ -503,7 +459,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
   - [ ] Similar features to VS Code extension
   - [ ] Support for IntelliJ-based IDEs
 
-### 5.4 Optional Config File
+### 5.3 Optional Config File
 
 - [ ] Design `.env-sync.config.js` schema
 - [ ] Support custom file paths
@@ -516,7 +472,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [ ] Add tests for config loading
 - [ ] Handle invalid config gracefully
 
-### 5.5 Community
+### 5.4 Community
 
 - [ ] Contributor guidelines
 - [ ] Issue templates
@@ -538,8 +494,6 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [ ] Track % of blocked commits resolved via auto-fix vs manual/abandoned
 - [ ] Track bug reports by severity and ecosystem (Node vs Python)
 
-> Removed (no deployment planned): npm/pip install counts, weekly hook invocations, download tracking, error tracking (Sentry), and uptime monitoring — all require published packages or a hosted backend.
-
 ### Usage Tracking
 
 - [ ] Monitor GitHub issues and PRs
@@ -552,9 +506,3 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [ ] Track dependency vulnerabilities
 - [ ] Track performance benchmarks
 - [ ] Track bundle size (for the Node package)
-
----
-
-## Post-Release Activities
-
-> **Removed** — the project is not deployed, so there are no releases, patches, hotfixes, version bump workflows, or release cadence to manage. Ongoing work is tracked in Phases/project issues instead.

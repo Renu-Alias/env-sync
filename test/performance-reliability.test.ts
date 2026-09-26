@@ -56,12 +56,12 @@ afterAll(() => {
 
 describe("0.7.1 Benchmark execution time (sub-second)", () => {
   // Subprocess-based CLI benchmarks measure process spawn + git detection +
-  // readline + I/O, all of which vary with CI runner load. We assert a
+  // readline + I/O, all of which vary with machine load. We assert a
   // generous 5s budget that still catches pathological regressions (the real
-  // runtime is ~100-200ms) without flaking on shared runners. The strict
+  // runtime is ~100-200ms) without flaking on a busy machine. The strict
   // sub-second requirement is enforced by the deterministic in-process CPU
   // benchmarks below (parser <100ms, diff <50ms).
-  const CI_SAFE_SUBPROCESS_BUDGET_MS = 5000;
+  const SUBPROCESS_BUDGET_MS = 5000;
 
   it("CLI completes well within the sub-second budget with typical .env", () => {
     const vars = Array.from({ length: 20 }, (_, i) => `VAR_${i}=value${i}`);
@@ -73,7 +73,7 @@ describe("0.7.1 Benchmark execution time (sub-second)", () => {
     const elapsed = performance.now() - start;
 
     expect(status).toBe(1);
-    expect(elapsed).toBeLessThan(CI_SAFE_SUBPROCESS_BUDGET_MS);
+    expect(elapsed).toBeLessThan(SUBPROCESS_BUDGET_MS);
   });
 
   it("parser completes in under 100ms for 100 variables", () => {
@@ -122,7 +122,7 @@ describe("0.7.1 Benchmark execution time (sub-second)", () => {
     const elapsed = performance.now() - start;
 
     expect(status).toBe(1);
-    expect(elapsed).toBeLessThan(CI_SAFE_SUBPROCESS_BUDGET_MS);
+    expect(elapsed).toBeLessThan(SUBPROCESS_BUDGET_MS);
   });
 });
 

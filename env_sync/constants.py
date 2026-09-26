@@ -77,7 +77,6 @@ GIT_NOT_INSTALLED = "Error: Git is not installed or not found in PATH."
 NOT_IN_GIT_REPO = (
     "Error: Not inside a git repository. env-sync must run from within a git repo."
 )
-CI_DRIFT = "\u274c CI check failed \u2014 fix the drift shown above."
 
 
 def missing_option_value_message(flag: str) -> str:

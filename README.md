@@ -29,7 +29,7 @@ Commit proceeding...
 
 ## Installation
 
-env-sync is available for both Node.js (Husky) and Python (pre-commit) projects. It is **not published to npm or PyPI** — install it from a local checkout of this repository.
+env-sync is available for both Node.js (Husky) and Python (pre-commit) projects. Install it from a local checkout of this repository.
 
 ### Node.js projects (via Husky)
 
@@ -88,7 +88,6 @@ pre-commit install
 - Interactive y/n prompts instead of a silent failure
 - Handles comments, blank lines, and malformed lines gracefully
 - Lightweight — runs instantly, no server or infra required
-- `--ci` mode for non-interactive enforcement in CI pipelines
 - `--reverse` mode to detect stale variables in `.env.example`
 - `--files` mode to check multiple env files (`.env.local`, `.env.production`, …)
 - `--ignore` / `.env-syncignore` escape hatch for intentionally-untemplated variables
@@ -99,45 +98,16 @@ pre-commit install
 env-sync [options]
 ```
 
-| Flag              | Description                                                                             |
-| ----------------- | --------------------------------------------------------------------------------------- |
-| `--help`          | Show usage instructions                                                                 |
-| `--version`       | Show the installed version                                                              |
-| `--dry-run`       | Preview the changes that would be applied, without making them                          |
-| `--ci`            | Non-interactive check: report drift and exit `1` (no prompt, no changes, no git needed) |
-| `--reverse`       | Check `.env.example` for variables missing from `.env`, offering to remove them         |
-| `--files <list>`  | Comma-separated env files to check, each paired with `<file>.example`                   |
-| `--ignore <list>` | Comma-separated variable names/globs to exclude from the check                          |
+| Flag              | Description                                                                     |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `--help`          | Show usage instructions                                                         |
+| `--version`       | Show the installed version                                                      |
+| `--dry-run`       | Preview the changes that would be applied, without making them                  |
+| `--reverse`       | Check `.env.example` for variables missing from `.env`, offering to remove them |
+| `--files <list>`  | Comma-separated env files to check, each paired with `<file>.example`           |
+| `--ignore <list>` | Comma-separated variable names/globs to exclude from the check                  |
 
 Both `--flag value` and `--flag=value` forms are accepted for `--files` and `--ignore`.
-
-## CI mode
-
-`--ci` runs the same check non-interactively: it prints the drift report and exits `1` if anything is missing, or `0` if the files are in sync. It never prompts, never modifies files, and does not require git — so it works anywhere in a pipeline:
-
-```yaml
-# .github/workflows/env-sync.yml (run after npm ci in a repo that has env-sync installed)
-name: env-sync
-on: [push, pull_request]
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npx env-sync --ci
-```
-
-Combine with `--reverse`, `--files`, or `--ignore` as needed. This is the recommended way to get **hard enforcement** beyond local hooks — see [`--no-verify` behavior](#no-verify-behavior) below.
-
-Ready-to-copy template files for GitHub Actions, GitLab CI, and CircleCI are in the [`examples/`](examples/) directory:
-
-- [`examples/github-actions.yml`](examples/github-actions.yml)
-- [`examples/gitlab-ci.yml`](examples/gitlab-ci.yml)
-- [`examples/circleci-config.yml`](examples/circleci-config.yml)
 
 ## Reverse drift detection
 
@@ -231,7 +201,7 @@ Decline the prompt (`n`) and the commit stays blocked. Resolve the drift manuall
 
 - Checks variable names only, not values or formats — by design, for security
 - Only useful for teams already using the `.env` / `.env.example` convention
-- Runs locally as a git hook; it's not a CI or production safeguard (though it could be adapted into one)
+- Runs locally as a git hook; it is not a server-side or production safeguard
 - Multi-line quoted values: env-sync only needs variable names, so it works regardless of value format; it never needs to parse full `.env` value syntax
 - Duplicate keys: both occurrences are kept; drift detection is per name, matching the Node and Python implementations identically
 - Symlinks, special characters (e.g. `VAR_NAME-1`, `FOO.BAR`), and Unicode variable names are fully supported in both implementations
@@ -242,10 +212,10 @@ By default, when a commit is blocked because variables are missing from `.env.ex
 
 Why it's allowed:
 
-- env-sync is a **local safeguard**, not a CI gate. It exists to catch drift at commit time and offer a one-key fix.
+- env-sync is a **local safeguard** that exists to catch drift at commit time and offer a one-key fix.
 - Blocking tools that cannot be bypassed (`core.hooksPath`, wrapper scripts, etc.) are a policy decision teams make themselves — see the security notes below.
 
-When a team wants **hard enforcement**, the recommended approach is to run the check in CI (e.g. with `--dry-run` or the Python hook) so a `--no-verify` commit still gets caught at merge time. Teams choosing to forbid `--no-verify` can use git's server-side rules (branch protection, CI required checks).
+For a read-only audit of the current working tree, `env-sync --dry-run` reports what it would change without touching any files.
 
 ## Security
 
@@ -290,7 +260,7 @@ Both implementations share the same algorithm and produce identical output for t
 ### Node.js
 
 ```
-npm test          # 169 tests (vitest)
+npm test          # 165 tests (vitest)
 npm run lint      # ESLint
 npm run typecheck # TypeScript
 ```
@@ -298,7 +268,7 @@ npm run typecheck # TypeScript
 ### Python
 
 ```
-python -m pytest tests/          # 129 tests (pytest)
+python -m pytest tests/          # 125 tests (pytest)
 python -m ruff check env_sync tests  # linter
 python -m black --check env_sync tests  # formatter
 python -m mypy env_sync         # type checker

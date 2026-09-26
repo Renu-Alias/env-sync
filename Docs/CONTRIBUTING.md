@@ -58,9 +58,9 @@ The repository uses [Husky](https://typicode.github.io/husky/) and [lint-staged]
 - Run the full suite with `npm test`.
 - For new edge cases, prefer adding a fixture pair in `fixtures/` and a test in `test/parser.test.ts`, `test/diff.test.ts`, or `test/performance-reliability.test.ts`.
 
-## Verification (no deployment)
+## Verification
 
-env-sync is not published to npm or PyPI and has no release process. Before submitting a PR, verify locally:
+Before submitting a PR, verify locally:
 
 ```bash
 npm run build

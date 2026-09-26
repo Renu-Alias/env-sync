@@ -21,10 +21,6 @@
     "typecheck": "tsc --noEmit",
     "prepare": "husky && npm run build"
   },
-  "files": [
-    "dist",
-    "bin"
-  ],
   "keywords": [
     "env",
     "dotenv",
@@ -35,14 +31,6 @@
     "git",
     "husky"
   ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/user/env-sync.git"
-  },
-  "bugs": {
-    "url": "https://github.com/user/env-sync/issues"
-  },
-  "homepage": "https://github.com/user/env-sync#readme",
   "engines": {
     "node": ">=16.0.0"
   },

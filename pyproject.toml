@@ -27,11 +27,6 @@ classifiers = [
 ]
 dependencies = []
 
-[project.urls]
-Homepage = "https://github.com/user/env-sync"
-Repository = "https://github.com/user/env-sync"
-Issues = "https://github.com/user/env-sync/issues"
-
 [project.scripts]
 env-sync = "env_sync.cli:main"
 

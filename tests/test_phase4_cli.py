@@ -43,25 +43,17 @@ CLEANUP_FILES = [
 
 
 @pytest.fixture
-def dirs():
+def repo_dir():
     root = Path(tempfile.mkdtemp(prefix="env-sync-p4-"))
     repo = root / "repo"
-    non_repo = root / "non-repo"
     repo.mkdir()
-    non_repo.mkdir()
     subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
     subprocess.run(
         ["git", "config", "user.email", "test@example.com"], cwd=repo, check=True
     )
     subprocess.run(["git", "config", "user.name", "test"], cwd=repo, check=True)
-    yield repo, non_repo
+    yield repo
     shutil.rmtree(root, ignore_errors=True)
-
-
-@pytest.fixture
-def repo_dir(dirs):
-    repo, _ = dirs
-    return repo
 
 
 def write(file: str, content: str, base: Path):
@@ -89,40 +81,6 @@ def cleanup(repo_dir: Path):
     subprocess.run(["git", "reset", "-q"], cwd=repo_dir, capture_output=True)
     for f in CLEANUP_FILES:
         (repo_dir / f).unlink(missing_ok=True)
-
-
-class TestCiMode:
-    def test_exits_1_on_forward_drift_without_prompting_and_changes_nothing(
-        self, repo_dir: Path
-    ):
-        write(".env", "FOO=bar\nBAZ=qux", repo_dir)
-        write(".env.example", "FOO=", repo_dir)
-        result = run_cli(str(repo_dir), "\n", ["--ci"])
-        assert result["status"] == 1
-        assert "BAZ" in result["stderr"]
-        assert "CI check failed" in result["stderr"]
-        assert "Add missing variables" not in result["stdout"]
-        assert read(".env.example", repo_dir) == "FOO="
-
-    def test_exits_0_when_in_sync(self, repo_dir: Path):
-        write(".env", "FOO=bar", repo_dir)
-        write(".env.example", "FOO=", repo_dir)
-        result = run_cli(str(repo_dir), "\n", ["--ci"])
-        assert result["status"] == 0
-
-    def test_works_outside_a_git_repository(self, dirs):
-        repo, non_repo = dirs
-        write(".env", "FOO=bar\nBAZ=qux", non_repo)
-        write(".env.example", "FOO=", non_repo)
-        result = run_cli(str(non_repo), "\n", ["--ci"])
-        assert result["status"] == 1
-        assert "git repository" not in result["stderr"]
-
-    def test_exits_0_when_drift_is_ignored(self, repo_dir: Path):
-        write(".env", "FOO=bar\nLOCAL_X=1", repo_dir)
-        write(".env.example", "FOO=", repo_dir)
-        result = run_cli(str(repo_dir), "\n", ["--ci", "--ignore", "LOCAL_*"])
-        assert result["status"] == 0
 
 
 class TestReverseMode:
@@ -183,7 +141,7 @@ class TestFilesMode:
         write(".env", "FOO=1\nBAR=2", repo_dir)
         write(".env.local", "LOCAL_A=1", repo_dir)
         write(".env.example", "FOO=", repo_dir)
-        result = run_cli(str(repo_dir), "\n", ["--ci", "--files", ".env,.env.local"])
+        result = run_cli(str(repo_dir), "n\n", ["--files", ".env,.env.local"])
         assert result["status"] == 1
         assert "found in .env but missing from .env.example" in result["stderr"]
         assert (
@@ -207,16 +165,14 @@ class TestFilesMode:
         write(".env", "FOO=1", repo_dir)
         write(".env.example", "FOO=", repo_dir)
         write(".env.local", "LOCAL_A=1", repo_dir)
-        result = run_cli(str(repo_dir), "\n", ["--ci", "--files=.env,.env.local"])
+        result = run_cli(str(repo_dir), "n\n", ["--files=.env,.env.local"])
         assert result["status"] == 1
         assert "LOCAL_A" in result["stderr"]
 
     def test_skips_listed_files_that_do_not_exist(self, repo_dir: Path):
         write(".env", "FOO=1", repo_dir)
         write(".env.example", "FOO=", repo_dir)
-        result = run_cli(
-            str(repo_dir), "\n", ["--ci", "--files", ".env,.env.local,env.missing"]
-        )
+        result = run_cli(str(repo_dir), "", ["--files", ".env,.env.local,env.missing"])
         assert result["status"] == 0
 
     def test_exits_0_when_none_of_listed_files_exist(self, repo_dir: Path):
@@ -234,13 +190,13 @@ class TestIgnoreMode:
     def test_ignores_a_single_named_variable(self, repo_dir: Path):
         write(".env", "FOO=bar\nBAZ=qux", repo_dir)
         write(".env.example", "FOO=", repo_dir)
-        result = run_cli(str(repo_dir), "\n", ["--ci", "--ignore", "BAZ"])
+        result = run_cli(str(repo_dir), "", ["--ignore", "BAZ"])
         assert result["status"] == 0
 
     def test_ignores_glob_patterns(self, repo_dir: Path):
         write(".env", "FOO=bar\nLOCAL_ONE=1\nLOCAL_TWO=2", repo_dir)
         write(".env.example", "FOO=", repo_dir)
-        result = run_cli(str(repo_dir), "\n", ["--ci", "--ignore", "LOCAL_*"])
+        result = run_cli(str(repo_dir), "", ["--ignore", "LOCAL_*"])
         assert result["status"] == 0
 
     def test_reads_patterns_from_env_syncignore(self, repo_dir: Path):
@@ -256,11 +212,11 @@ class TestIgnoreMode:
     def test_mix_of_exact_and_glob_patterns(self, repo_dir: Path):
         write(".env", "FOO=1\nLOCKED=2\nLOCAL_DEBUG=3", repo_dir)
         write(".env.example", "FOO=", repo_dir)
-        result = run_cli(str(repo_dir), "\n", ["--ci", "--ignore", "LOCKED,LOCAL_*"])
+        result = run_cli(str(repo_dir), "", ["--ignore", "LOCKED,LOCAL_*"])
         assert result["status"] == 0
 
     def test_reports_missing_value_for_ignore(self, repo_dir: Path):
-        result = run_cli(str(repo_dir), "\n", ["--ci", "--ignore"])
+        result = run_cli(str(repo_dir), "", ["--ignore"])
         assert result["status"] == 1
         assert "--ignore requires a value" in result["stderr"]
 
@@ -269,7 +225,7 @@ class TestHelpText:
     def test_help_lists_the_new_flags(self, repo_dir: Path):
         result = run_cli(str(repo_dir), "", ["--help"])
         assert result["status"] == 0
-        for flag in ("--ci", "--reverse", "--files", "--ignore"):
+        for flag in ("--reverse", "--files", "--ignore"):
             assert flag in result["stdout"]
 
 

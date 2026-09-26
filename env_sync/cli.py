@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 from .constants import (
-    CI_DRIFT,
     COMMIT_PROCEEDING,
     DEFAULT_ENV_FILE,
     ENV_FILE_CANDIDATES,
@@ -135,7 +134,6 @@ def main() -> None:
         print("  --help            Show this help message")
         print("  --version         Show version number")
         print("  --dry-run         Preview changes without applying")
-        print("  --ci              Non-interactive check; exit 1 on drift")
         print("  --reverse         Check .env.example for vars missing from .env")
         print("  --files <list>    Comma-separated env files to check")
         print("                    (each paired with <file>.example)")
@@ -149,7 +147,6 @@ def main() -> None:
         sys.exit(ExitCode.OK)
 
     dry_run = "--dry-run" in args
-    ci_mode = "--ci" in args
     reverse = "--reverse" in args
 
     files_values, files_error = read_option(args, "--files")
@@ -162,15 +159,13 @@ def main() -> None:
         print(missing_option_value_message("--ignore"), file=sys.stderr)
         sys.exit(ExitCode.BLOCKED)
 
-    # CI mode never stages anything, so git is not required there.
-    if not ci_mode:
-        if not is_git_installed():
-            print(GIT_NOT_INSTALLED, file=sys.stderr)
-            sys.exit(ExitCode.GIT_ERROR)
+    if not is_git_installed():
+        print(GIT_NOT_INSTALLED, file=sys.stderr)
+        sys.exit(ExitCode.GIT_ERROR)
 
-        if not is_inside_git_repo():
-            print(NOT_IN_GIT_REPO, file=sys.stderr)
-            sys.exit(ExitCode.GIT_ERROR)
+    if not is_inside_git_repo():
+        print(NOT_IN_GIT_REPO, file=sys.stderr)
+        sys.exit(ExitCode.GIT_ERROR)
 
     pairs = resolve_file_pairs(files_values)
     existing_pairs = [p for p in pairs if Path(p.env_path).exists()]
@@ -205,11 +200,6 @@ def main() -> None:
 
     if not findings:
         sys.exit(ExitCode.OK)
-
-    if ci_mode:
-        print_drift_report(findings, reverse)
-        print(CI_DRIFT, file=sys.stderr)
-        sys.exit(ExitCode.BLOCKED)
 
     print_drift_report(findings, reverse)
 

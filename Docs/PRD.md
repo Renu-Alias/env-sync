@@ -23,7 +23,7 @@ Teams that follow the `.env` / `.env.example` convention depend on individual de
 ## 4. Non-Goals
 
 - Validating variable _values_ or formats (e.g., type checking, required-format checks like URL/number).
-- Acting as a CI or production safeguard (v1 is a local git hook only, though it's architecturally adaptable to CI later).
+- Acting as a server-side or production safeguard (v1 is a local git hook only).
 - Supporting projects that don't already use the `.env` / `.env.example` convention.
 - Two-way sync (e.g., flagging variables present in `.env.example` but missing from `.env`) — not described in scope; see Open Questions.
 
@@ -83,7 +83,8 @@ Commit proceeding...
 ### Node.js (primary, via Husky)
 
 ```
-npm install --save-dev env-sync husky
+npm install --save-dev husky
+npm install --save-dev /path/to/env-sync
 npx husky install
 npx husky add .husky/pre-commit "npx env-sync"
 ```
@@ -104,7 +105,7 @@ repos:
 ```
 
 ```
-pip install env-sync
+pip install /path/to/env-sync/dist-python/*.whl
 pre-commit install
 ```
 
@@ -116,7 +117,7 @@ Rationale:
 
 - **Reach:** the primary `.env`/`.env.example` audience skews JS/TS and full-stack web, where Husky is already the standard git-hook tool.
 - **Low friction:** many Node repos already have Husky installed (often for `lint-staged`), so adding env-sync is typically one extra line in an existing `.husky/pre-commit` file.
-- **Simple distribution:** `npm install --save-dev env-sync` fits directly into existing `package.json` / `devDependencies` workflows.
+- **Simple distribution:** `npm install --save-dev /path/to/env-sync` fits directly into existing `package.json` / `devDependencies` workflows.
 - **Stack-agnostic core logic:** parsing `.env` lines, diffing variable names, and prompting y/n is trivial in any language, so ecosystem fit — not technical capability — is the deciding factor.
 
 **Secondary/community-supported: Python + `pre-commit` framework**, built on the same core diffing logic, maintained for teams already standardized on that framework.
@@ -137,19 +138,18 @@ Rationale:
 ## 12. Success Metrics (proposed)
 
 - Reduction in "missing env variable" onboarding/setup issues reported by teams using the tool.
-- npm/pip install counts and active weekly hook invocations.
+- Active weekly hook invocations.
 - % of blocked commits that are resolved via the interactive auto-fix vs. abandoned/manually edited.
 
 ## 13. Risks & Limitations
 
 - Only checks variable **names**, not values or formats — a deliberate security tradeoff, but it means malformed or incorrect values won't be caught.
 - Only useful for teams that already follow the `.env`/`.env.example` convention.
-- As a local git hook, it can be bypassed (`git commit --no-verify`) and is not a substitute for a CI-level check — teams needing hard enforcement will need to adapt it into CI themselves.
+- As a local git hook, it can be bypassed (`git commit --no-verify`) and is not a substitute for a server-side check.
 
 ## 14. Open Questions
 
 - Should env-sync also flag variables present in `.env.example` but missing from `.env` (reverse drift), or is that explicitly out of scope?
-- Should there be an opt-in CI mode/flag for teams that want to enforce this beyond local hooks?
 - Should multiple `.env.*` files (e.g., `.env.local`, `.env.production`) be supported, or is scope limited to a single `.env` / `.env.example` pair?
 - Any planned configuration escape hatches (e.g., ignore list) despite the "zero-config" positioning, for edge cases like intentionally secret-only variables?
 - How does is correctly ignore values of variables in .env and read only the variable name?

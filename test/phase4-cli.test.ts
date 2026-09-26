@@ -9,7 +9,6 @@ const CLI = path.resolve("bin/env-sync");
 
 let tempRoot: string;
 let repoDir: string;
-let nonRepoDir: string;
 
 function runCli(
   cwd: string,
@@ -26,10 +25,6 @@ function runCli(
 
 function write(file: string, content: string): void {
   fs.writeFileSync(path.join(repoDir, file), content);
-}
-
-function writeIn(dir: string, file: string, content: string): void {
-  fs.writeFileSync(path.join(dir, file), content);
 }
 
 function read(file: string): string {
@@ -60,9 +55,7 @@ beforeAll(() => {
   }
   tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "env-sync-p4-"));
   repoDir = path.join(tempRoot, "repo");
-  nonRepoDir = path.join(tempRoot, "non-repo");
   fs.mkdirSync(repoDir, { recursive: true });
-  fs.mkdirSync(nonRepoDir, { recursive: true });
   execSync("git init -q", { cwd: repoDir });
   execSync("git config user.email test@example.com", { cwd: repoDir });
   execSync("git config user.name test", { cwd: repoDir });
@@ -78,40 +71,6 @@ afterEach(() => {
 
 afterAll(() => {
   fs.rmSync(tempRoot, { recursive: true, force: true });
-});
-
-describe("Phase 4 — --ci mode", () => {
-  it("exits 1 on forward drift without prompting and changes nothing", () => {
-    write(".env", "FOO=bar\nBAZ=qux");
-    write(".env.example", "FOO=");
-    const { status, stderr, stdout } = runCli(repoDir, "\n", ["--ci"]);
-    expect(status).toBe(1);
-    expect(stderr).toContain("BAZ");
-    expect(stderr).toContain("CI check failed");
-    expect(stdout).not.toContain("Add missing variables");
-    expect(read(".env.example")).toBe("FOO=");
-  });
-
-  it("exits 0 when in sync", () => {
-    write(".env", "FOO=bar");
-    write(".env.example", "FOO=");
-    const { status } = runCli(repoDir, "\n", ["--ci"]);
-    expect(status).toBe(0);
-  });
-
-  it("works outside a git repository (no staging needed)", () => {
-    writeIn(nonRepoDir, ".env", "FOO=bar\nBAZ=qux");
-    writeIn(nonRepoDir, ".env.example", "FOO=");
-    const { status } = runCli(nonRepoDir, "\n", ["--ci"]);
-    expect(status).toBe(1);
-  });
-
-  it("exits 0 when drift is ignored", () => {
-    write(".env", "FOO=bar\nLOCAL_X=1");
-    write(".env.example", "FOO=");
-    const { status } = runCli(repoDir, "\n", ["--ci", "--ignore", "LOCAL_*"]);
-    expect(status).toBe(0);
-  });
 });
 
 describe("Phase 4 — --reverse mode", () => {
@@ -190,8 +149,7 @@ describe("Phase 4 — --files mode", () => {
     write(".env", "FOO=1\nBAR=2");
     write(".env.local", "LOCAL_A=1");
     write(".env.example", "FOO=");
-    const { status, stderr } = runCli(repoDir, "\n", [
-      "--ci",
+    const { status, stderr } = runCli(repoDir, "n\n", [
       "--files",
       ".env,.env.local",
     ]);
@@ -222,8 +180,7 @@ describe("Phase 4 — --files mode", () => {
     write(".env", "FOO=1");
     write(".env.example", "FOO=");
     write(".env.local", "LOCAL_A=1");
-    const { status, stderr } = runCli(repoDir, "\n", [
-      "--ci",
+    const { status, stderr } = runCli(repoDir, "n\n", [
       "--files=.env,.env.local",
     ]);
     expect(status).toBe(1);
@@ -233,8 +190,7 @@ describe("Phase 4 — --files mode", () => {
   it("skips listed files that do not exist", () => {
     write(".env", "FOO=1");
     write(".env.example", "FOO=");
-    const { status } = runCli(repoDir, "\n", [
-      "--ci",
+    const { status } = runCli(repoDir, "", [
       "--files",
       ".env,.env.local,env.missing",
     ]);
@@ -261,14 +217,14 @@ describe("Phase 4 — --ignore mode", () => {
   it("ignores a single named variable", () => {
     write(".env", "FOO=bar\nBAZ=qux");
     write(".env.example", "FOO=");
-    const { status } = runCli(repoDir, "\n", ["--ci", "--ignore", "BAZ"]);
+    const { status } = runCli(repoDir, "", ["--ignore", "BAZ"]);
     expect(status).toBe(0);
   });
 
   it("ignores glob patterns", () => {
     write(".env", "FOO=bar\nLOCAL_ONE=1\nLOCAL_TWO=2");
     write(".env.example", "FOO=");
-    const { status } = runCli(repoDir, "\n", ["--ci", "--ignore", "LOCAL_*"]);
+    const { status } = runCli(repoDir, "", ["--ignore", "LOCAL_*"]);
     expect(status).toBe(0);
   });
 
@@ -285,16 +241,12 @@ describe("Phase 4 — --ignore mode", () => {
   it("mix of exact and glob patterns is honoured", () => {
     write(".env", "FOO=1\nLOCKED=2\nLOCAL_DEBUG=3");
     write(".env.example", "FOO=");
-    const { status } = runCli(repoDir, "\n", [
-      "--ci",
-      "--ignore",
-      "LOCKED,LOCAL_*",
-    ]);
+    const { status } = runCli(repoDir, "", ["--ignore", "LOCKED,LOCAL_*"]);
     expect(status).toBe(0);
   });
 
   it("reports a missing value for --ignore", () => {
-    const { status, stderr } = runCli(repoDir, "\n", ["--ci", "--ignore"]);
+    const { status, stderr } = runCli(repoDir, "", ["--ignore"]);
     expect(status).toBe(1);
     expect(stderr).toContain("--ignore requires a value");
   });
@@ -304,7 +256,6 @@ describe("Phase 4 — help text", () => {
   it("--help lists the new flags", () => {
     const { status, stdout } = runCli(repoDir, "", ["--help"]);
     expect(status).toBe(0);
-    expect(stdout).toContain("--ci");
     expect(stdout).toContain("--reverse");
     expect(stdout).toContain("--files");
     expect(stdout).toContain("--ignore");

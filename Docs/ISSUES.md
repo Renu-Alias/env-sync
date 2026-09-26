@@ -75,7 +75,7 @@ For functions that shell out to `git` (or anything cwd-dependent), accept an opt
 ## Issue 3: CLI wasn't runnable — `bin/env-sync` imported TypeScript and `dist/cli.js` never invoked `main()`
 
 **Status:** Resolved
-**Area:** `bin/env-sync`, `src/cli.ts`, package publishing
+**Area:** `bin/env-sync`, `src/cli.ts`
 
 ### Symptom
 
@@ -91,14 +91,14 @@ Separately, running the compiled output `node dist/cli.js` produced **no output*
 
 Two problems:
 
-1. `bin/env-sync` imported `../src/cli.js` — the TypeScript **source** file. Node cannot execute TypeScript files directly, and `src/` is not shipped in the published package anyway (`files: ["dist", "bin"]`).
+1. `bin/env-sync` imported `../src/cli.js` — the TypeScript **source** file. Node cannot execute TypeScript files directly; only the compiled `dist/` output is runnable.
 2. `src/cli.ts` defined `main()` but **nothing ever called it**. The compiled `dist/cli.js` merely defined the function, so executing it did nothing.
 
 This surfaced as Issue 5 below: the "not in a git repo" CLI test returned `0` (do-nothing exit) instead of the expected git error exit code `3`.
 
 ### Resolution
 
-- Updated `bin/env-sync` to import and call `main` from `../dist/cli.js` (the compiled output that is actually shipped).
+- Updated `bin/env-sync` to import and call `main` from `../dist/cli.js` (the compiled output the bin script actually runs).
 - Added a self-invocation guard to `src/cli.ts` so the compiled `dist/cli.js` also works when run directly (`node dist/cli.js`):
   ```ts
   const isMain = import.meta.url === pathToFileURL(process.argv[1] ?? "").href;
@@ -110,7 +110,7 @@ This surfaced as Issue 5 below: the "not in a git repo" CLI test returned `0` (d
 
 ### Lesson
 
-For a `bin` script shipped with compiled output, point the bin wrapper at the **compiled** file, and make the compiled entry point self-executable via an `import.meta.url === process.argv[1]` guard. Verify the compiled output actually runs end-to-end, not just the source.
+For a `bin` script that runs compiled output, point the bin wrapper at the **compiled** file, and make the compiled entry point self-executable via an `import.meta.url === process.argv[1]` guard. Verify the compiled output actually runs end-to-end, not just the source.
 
 ---
 
@@ -202,12 +202,9 @@ The pre-commit hook invoked the tool through `npx` as a **package name**:
 npx --no-install env-sync
 ```
 
-`npx --no-install` resolves `env-sync` from the **local** `node_modules/.bin` and refuses to download anything. Two failure modes result:
+`npx --no-install` resolves `env-sync` from the **local** `node_modules/.bin` and refuses to download anything. `env-sync` is this project's own binary, and its `bin` is **not** linked into `node_modules/.bin` (a package does not link its own `bin` into its own `node_modules`). Whenever `env-sync` couldn't resolve locally — fresh clone, monorepo, or any directory where the package isn't installed — `npx --no-install` cancelled with the error above and **blocked the commit**.
 
-1. **Blocked commits.** `env-sync` is this project's own binary, and its `bin` is **not** linked into `node_modules/.bin` (a package does not link its own `bin` into its own `node_modules`). Whenever `env-sync` couldn't resolve locally — fresh clone, CI, monorepo, or any directory where the package isn't installed — `npx --no-install` cancelled with the error above and **blocked the commit**.
-2. **Wrong package risk.** Plain `npx env-sync` (without `--no-install`) would try to download a **different, unrelated** package from the npm registry (`env-sync@1.0.1`), not this project's tool.
-
-So resolving the project's own CLI by npm package name via `npx` was inherently fragile and unsafe.
+So resolving the project's own CLI by npm package name via `npx` was inherently fragile.
 
 ### Resolution
 
@@ -221,7 +218,7 @@ node bin/env-sync
 
 ### Lesson
 
-When a hook needs to run the project's **own** binary, prefer invoking the bin script directly (`node <path-to-bin>`) over `npx <package-name>`. `npx` resolves by package name and can either fail to find a self-published/not-installed package (blocking the commit) or, worse, silently fetch an unrelated package from the registry. Reserve `npx` for genuine third-party CLI dependencies that are actually installed and linked in `node_modules/.bin` (e.g. `lint-staged`).
+When a hook needs to run the project's **own** binary, prefer invoking the bin script directly (`node <path-to-bin>`) over `npx <package-name>`. `npx` resolves by package name and fails whenever that name isn't linked in `node_modules/.bin`. Reserve `npx` for genuine third-party CLI dependencies that are actually installed and linked (e.g. `lint-staged`).
 
 ---
 
@@ -265,21 +262,18 @@ Now `npm install` → `prepare` → `husky` (install hooks) → `npm run build` 
 
 ### Lesson
 
-When a project ships a `bin` script that imports from `dist/`, the `prepare` script must also build the project — not just set up tooling. Otherwise every fresh clone is broken out of the box. If `dist/` is gitignored (which it should be), the build is a hard prerequisite for the pre-commit hook to function.
+When a project's `bin` script imports from `dist/`, the `prepare` script must also build the project — not just set up tooling. Otherwise every fresh clone is broken out of the box. If `dist/` is gitignored (which it should be), the build is a hard prerequisite for the pre-commit hook to function.
 
 ---
 
 ## Issue 8: `dist/` collision between Node.js and Python builds
 
 **Status:** Resolved
-**Area:** `dist/` directory, `python -m build`, `npm pack`
+**Area:** `dist/` directory, `python -m build`, `tsc`
 
 ### Symptom
 
-Two distinct problems caused by both ecosystems writing to the same `dist/` directory:
-
-1. **Python artifacts leaked into the npm package.** `python -m build` outputs its wheel and sdist into `dist/` by default — the same directory `tsc` uses for the compiled TypeScript. `package.json` ships `dist/` (`"files": ["dist", "bin"]`), so `npm pack --dry-run` included `env_sync-1.0.0-py3-none-any.whl` and `env_sync-1.0.0.tar.gz` (npm package grew from 43 kB to ~145 kB of leaked Python payload).
-2. **`python -m build` wiped the Node.js build.** Running the Python build as a release-prep step removed `dist/cli.js`, so the pre-commit hook (`node bin/env-sync`, which imports `../dist/cli.js`) crashed on the next commit — the same failure surface as Issue 7.
+Both ecosystems write to the same `dist/` directory. Running the Python build removed `dist/cli.js`, so the pre-commit hook (`node bin/env-sync`, which imports `../dist/cli.js`) crashed on the next commit — the same failure surface as Issue 7.
 
 ### Root Cause
 
@@ -292,9 +286,7 @@ Both toolchains default to `dist/` as their build output directory. Nothing kept
   python -m build --outdir dist-python
   ```
   Node.js output (`dist/`, produced by `tsc`) is untouched. `dist-python/` and `build/` added to `.gitignore`.
-- `twine check` runs against `dist-python/*`.
-- Verified: `npm pack --dry-run` no longer contains any `.whl`/`.tar.gz`; both packages still pass fresh-install verification.
 
 ### Lesson
 
-When a single repository builds packages for multiple ecosystems, each toolchain's default output directory must be disambiguated explicitly. TypeScript (`dist/`) and setuptools/build (`dist/`) both default to `dist/`; pick one owning `dist/` and redirect the others with explicit flags, then verify the published artifact contents (`npm pack --dry-run`, `twine check`) as part of the release checklist.
+When a single repository builds for multiple ecosystems, each toolchain's default output directory must be disambiguated explicitly. TypeScript (`dist/`) and setuptools/build (`dist/`) both default to `dist/`; pick one owning `dist/` and redirect the others with explicit flags.

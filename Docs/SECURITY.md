@@ -35,4 +35,4 @@ Specifically:
 ## Scope
 
 - This policy covers the `env-sync` source in this repository (Node.js and Python implementations, plus the CLI launchers under `bin/`).
-- The tool is not published to npm or PyPI; the policy applies equally to local installs and CI usage.
+- The policy applies equally to local installs and scripted usage.
