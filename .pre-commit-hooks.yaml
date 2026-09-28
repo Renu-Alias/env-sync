@@ -3,5 +3,6 @@
   description: Keep .env and .env.example in sync
   entry: env-sync
   language: python
-  types: [env]
+  always_run: true
+  pass_filenames: false
   require_serial: true
