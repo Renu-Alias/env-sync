@@ -290,3 +290,63 @@ Both toolchains default to `dist/` as their build output directory. Nothing kept
 ### Lesson
 
 When a single repository builds for multiple ecosystems, each toolchain's default output directory must be disambiguated explicitly. TypeScript (`dist/`) and setuptools/build (`dist/`) both default to `dist/`; pick one owning `dist/` and redirect the others with explicit flags.
+
+---
+
+## Issue 9: A successful commit looks like a failed commit in PowerShell
+
+**Status:** Not a bug — a shell rendering artifact
+**Area:** `.husky/pre-commit`, `lint-staged`, PowerShell
+
+### Symptom
+
+`git commit` appears to fail. The terminal fills with red output:
+
+```
+git : [STARTED] Backing up original state...
+At line:1 char:1
++ git commit -m "..."
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (git : [ST...String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+```
+
+followed by lint-staged's `[STARTED]` / `[COMPLETED]` progress lines and `.env file not found — nothing to check.`
+
+### Root Cause
+
+PowerShell treats **any** stderr output from a native command as an error record (`NativeCommandError`) and renders it in red — regardless of the command's exit code. Both hook steps log to stderr:
+
+- `npx --no-install lint-staged` reports every task as `[STARTED]` / `[COMPLETED]` on stderr.
+- `node bin/env-sync` prints its result to stderr in some paths.
+
+So a fully successful commit produces a wall of red text. Check the real result with `git log --oneline -1`, or suppress stderr:
+
+```powershell
+git commit -m "..." 2>$null
+```
+
+### Related: `sh` is not on the interactive PATH
+
+Running the hook by hand from PowerShell fails:
+
+```
+sh : The term 'sh' is not recognized as the name of a cmdlet, function, script file, or operable program.
+```
+
+This does **not** affect `git commit`. Git for Windows ships `C:\Program Files\Git\usr\bin\sh.exe` and prepends it to `PATH` when it executes hooks, so husky's `sh -e .husky/pre-commit` always resolves. `sh` is absent only from an interactive shell's `PATH`.
+
+### Genuine blockages
+
+These do actually prevent a commit — match the message against the table before assuming a shell artifact:
+
+| Symptom                                                                   | Cause                                                | Fix                                          |
+| ------------------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------- |
+| `husky - pre-commit script failed (code 127)` + `command not found`       | `sh` unavailable — Git for Windows missing or broken | Reinstall Git for Windows                    |
+| `npx canceled due to missing packages and no YES option: ["lint-staged"]` | `node_modules` not installed (see Issue 6)           | `npm install`                                |
+| `Cannot find module '...\dist\cli.js'`                                    | `dist/` not built (see Issue 7)                      | `npm run build`                              |
+| `husky - pre-commit script failed (code 1)` + a diff report               | eslint/prettier found a genuinely fixable issue      | Fix the reported issue, or `npx lint-staged` |
+
+### Lesson
+
+On Windows, a red PowerShell block around a native command says nothing about success or failure. Confirm the outcome with `git log --oneline -1` (or `$LASTEXITCODE`) instead of reading the color, and use the table above to tell a rendering artifact apart from a real hook failure.
