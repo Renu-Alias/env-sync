@@ -96,6 +96,24 @@ class TestCli:
         example = (repo_dir / ".env.example").read_text(encoding="utf-8")
         assert "BAZ=" not in example
 
+    def test_yes_applies_fix_without_prompting(self, repo_dir: Path):
+        write(".env", "FOO=bar\nBAZ=qux", repo_dir)
+        write(".env.example", "FOO=", repo_dir)
+        result = run_cli(str(repo_dir), "", ["--yes"])
+        assert result["status"] == 2
+        example = (repo_dir / ".env.example").read_text(encoding="utf-8")
+        assert "BAZ=" in example
+
+    def test_declines_cleanly_when_stdin_is_closed(self, repo_dir: Path):
+        write(".env", "FOO=bar\nEOFVAR=qux", repo_dir)
+        write(".env.example", "FOO=", repo_dir)
+        result = run_cli(str(repo_dir), "")
+        assert result["status"] == 1
+        assert "Traceback" not in result["stderr"]
+        assert "No interactive terminal" in result["stderr"]
+        example = (repo_dir / ".env.example").read_text(encoding="utf-8")
+        assert "EOFVAR=" not in example
+
     def test_exits_with_git_error_when_not_in_a_git_repo(self, repo_dir: Path):
         non_repo = repo_dir.parent
         result = run_cli(str(non_repo), "\n")

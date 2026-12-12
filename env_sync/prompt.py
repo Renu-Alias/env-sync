@@ -5,7 +5,11 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass
 
-from .constants import extra_variables_message, missing_variables_message
+from .constants import (
+    NON_INTERACTIVE,
+    extra_variables_message,
+    missing_variables_message,
+)
 
 
 @dataclass
@@ -50,4 +54,12 @@ def print_drift_report(findings: list[DriftFinding], reverse: bool) -> None:
 
 
 def prompt_confirm(question: str) -> str:
-    return normalize_answer(input(question))
+    try:
+        return normalize_answer(input(question))
+    except (EOFError, OSError):
+        # stdin can be closed before an answer is given (e.g. under pre-commit
+        # or CI, which run hooks without a terminal). Decline instead of
+        # crashing with a traceback.
+        print(file=sys.stderr)
+        print(NON_INTERACTIVE, file=sys.stderr)
+        return "no"

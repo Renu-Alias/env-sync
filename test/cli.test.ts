@@ -99,6 +99,32 @@ describe("cli", () => {
     expect(example).not.toContain("BAZ=");
   });
 
+  it("--yes applies fix without prompting", () => {
+    write(".env", "FOO=bar\nBAZ=qux");
+    write(".env.example", "FOO=");
+    const { status, stdout } = runCli(repoDir, "", ["--yes"]);
+    expect(status).toBe(2);
+    expect(stdout).toContain(".env.example");
+    const example = fs.readFileSync(
+      path.join(repoDir, ".env.example"),
+      "utf-8",
+    );
+    expect(example).toContain("BAZ=");
+  });
+
+  it("declines cleanly when stdin is closed", () => {
+    write(".env", "FOO=bar\nEOFVAR=qux");
+    write(".env.example", "FOO=");
+    const { status, stderr } = runCli(repoDir, "");
+    expect(status).toBe(1);
+    expect(stderr).toContain("No interactive terminal");
+    const example = fs.readFileSync(
+      path.join(repoDir, ".env.example"),
+      "utf-8",
+    );
+    expect(example).not.toContain("EOFVAR=");
+  });
+
   it("exits with git error when not in a git repo", () => {
     const { status, stderr } = runCli(tempRoot, "\n");
     expect(status).toBe(3);

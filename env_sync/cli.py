@@ -138,6 +138,7 @@ def main() -> None:
         print("  --files <list>    Comma-separated env files to check")
         print("                    (each paired with <file>.example)")
         print("  --ignore <list>   Comma-separated variable names/globs to ignore")
+        print("  --yes, -y         Apply the fix without prompting (non-interactive)")
         sys.exit(ExitCode.OK)
 
     if "--version" in args or "-v" in args:
@@ -148,6 +149,7 @@ def main() -> None:
 
     dry_run = "--dry-run" in args
     reverse = "--reverse" in args
+    assume_yes = "--yes" in args or "-y" in args
 
     files_values, files_error = read_option(args, "--files")
     if files_error:
@@ -212,7 +214,7 @@ def main() -> None:
     else:
         question = multi_prompt_message(reverse)
 
-    response = prompt_confirm(question)
+    response = "yes" if assume_yes else prompt_confirm(question)
 
     if response == "no":
         sys.exit(ExitCode.BLOCKED)

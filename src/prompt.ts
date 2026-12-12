@@ -64,9 +64,22 @@ export function promptConfirm(question: string): Promise<PromptResponse> {
       output: process.stderr,
     });
 
+    let answered = false;
+
     rl.question(question, (answer) => {
+      answered = true;
       rl.close();
       resolve(normalizeAnswer(answer));
+    });
+
+    // stdin can be closed before an answer is given (e.g. under pre-commit or
+    // CI, which run hooks with stdin redirected from /dev/null). Decline
+    // instead of hanging forever.
+    rl.once("close", () => {
+      if (!answered) {
+        console.error(`\n${MESSAGES.nonInteractive}`);
+        resolve("no");
+      }
     });
   });
 }

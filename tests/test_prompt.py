@@ -1,6 +1,6 @@
 """Tests for env_sync.prompt — mirrors test/prompt.test.ts."""
 
-from env_sync.prompt import normalize_answer
+from env_sync.prompt import normalize_answer, prompt_confirm
 
 
 class TestNormalizeAnswer:
@@ -33,3 +33,21 @@ class TestNormalizeAnswer:
 
     def test_treats_any_other_input_as_yes(self):
         assert normalize_answer("random") == "yes"
+
+
+class TestPromptConfirm:
+    def test_returns_no_on_eof(self, monkeypatch, capsys):
+        def raise_eof(_prompt=""):
+            raise EOFError
+
+        monkeypatch.setattr("builtins.input", raise_eof)
+        assert prompt_confirm("Continue? (Y/n): ") == "no"
+        assert "No interactive terminal" in capsys.readouterr().err
+
+    def test_returns_no_on_closed_stream(self, monkeypatch, capsys):
+        def raise_os_error(_prompt=""):
+            raise OSError("bad file descriptor")
+
+        monkeypatch.setattr("builtins.input", raise_os_error)
+        assert prompt_confirm("Continue? (Y/n): ") == "no"
+        assert "No interactive terminal" in capsys.readouterr().err

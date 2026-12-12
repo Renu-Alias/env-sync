@@ -51,4 +51,6 @@ export const MESSAGES = {
     "Error: Not inside a git repository. env-sync must run from within a git repo.",
   missingOptionValue: (flag: string): string =>
     `Error: ${flag} requires a value.`,
+  nonInteractive:
+    "No interactive terminal available \u2014 run env-sync again manually to apply the fix.",
 } as const;

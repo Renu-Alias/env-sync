@@ -81,3 +81,9 @@ NOT_IN_GIT_REPO = (
 
 def missing_option_value_message(flag: str) -> str:
     return f"Error: {flag} requires a value."
+
+
+NON_INTERACTIVE = (
+    "No interactive terminal available \u2014 run env-sync again manually "
+    "to apply the fix."
+)

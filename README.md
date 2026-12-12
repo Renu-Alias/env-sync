@@ -64,6 +64,7 @@ repos:
         name: env-sync
         entry: env-sync
         language: python
+        args: [--yes]
         pass_filenames: false
 ```
 
@@ -72,6 +73,8 @@ Then run:
 ```
 pre-commit install
 ```
+
+> The `pre-commit` framework runs hooks without an interactive terminal, so the documented hook passes `--yes` to apply the fix non-interactively. Without `--yes`, env-sync reports the drift, declines the fix cleanly, and blocks the commit.
 
 ## How it works
 
@@ -91,6 +94,7 @@ pre-commit install
 - `--reverse` mode to detect stale variables in `.env.example`
 - `--files` mode to check multiple env files (`.env.local`, `.env.production`, …)
 - `--ignore` / `.env-syncignore` escape hatch for intentionally-untemplated variables
+- `--yes` non-interactive auto-fix for CI and `pre-commit` hooks
 
 ## CLI
 
@@ -106,8 +110,11 @@ env-sync [options]
 | `--reverse`       | Check `.env.example` for variables missing from `.env`, offering to remove them |
 | `--files <list>`  | Comma-separated env files to check, each paired with `<file>.example`           |
 | `--ignore <list>` | Comma-separated variable names/globs to exclude from the check                  |
+| `--yes`, `-y`     | Apply the fix without prompting (for non-interactive use)                       |
 
 Both `--flag value` and `--flag=value` forms are accepted for `--files` and `--ignore`.
+
+When stdin is not available (CI, `pre-commit`, or a closed pipe), env-sync reports the drift, declines the fix with a hint instead of crashing, and exits `1`. Pass `--yes` to apply the fix without prompting.
 
 ## Reverse drift detection
 

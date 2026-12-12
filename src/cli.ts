@@ -36,6 +36,7 @@ export async function main(): Promise<void> {
 
   const dryRun = args.includes("--dry-run");
   const reverse = args.includes("--reverse");
+  const assumeYes = args.includes("--yes") || args.includes("-y");
 
   const filesOption = readOption(args, "--files");
   if (filesOption.error) {
@@ -113,7 +114,7 @@ export async function main(): Promise<void> {
         : MESSAGES.prompt(findings[0].pair.templateDisplay)
       : MESSAGES.multiPrompt(reverse);
 
-  const response = await promptConfirm(question);
+  const response = assumeYes ? "yes" : await promptConfirm(question);
 
   if (response === "no") {
     process.exit(EXIT_CODES.BLOCKED);
@@ -172,6 +173,9 @@ function printHelp(): void {
   console.log("                    (each paired with <file>.example)");
   console.log(
     "  --ignore <list>   Comma-separated variable names/globs to ignore",
+  );
+  console.log(
+    "  --yes, -y         Apply the fix without prompting (non-interactive)",
   );
 }
 
