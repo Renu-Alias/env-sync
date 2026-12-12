@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.2.0] - 2026-12-12
+
+### Added — Ecosystem breadth (Phase 5)
+
+- Optional `env-sync.config.json` with `files` and `ignore` keys, discovered from the current directory upward. Zero-config remains the default; `{}` behaves like no config file.
+- Config `files` overrides the default `.env` candidate list, and `ignore` patterns are merged with `.env-syncignore` and `--ignore`. `--files` on the command line overrides config `files`.
+- Lefthook documentation and a complete `examples/lefthook` project (`npx env-sync --yes`), plus framework-agnostic runner guidance for Ruby/Go projects, plain git hooks, and CI scripts.
+- Example projects: `examples/node-husky`, `examples/python-pre-commit`, and `examples/lefthook`.
+- Strict config validation with a dedicated exit code `4` for invalid JSON, unknown options, and wrong value types.
+
+### Changed
+
+- Both CLIs mention the optional config filename in `--help`.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added — Scope expansion (Phase 4)

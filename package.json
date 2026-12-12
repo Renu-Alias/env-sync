@@ -1,6 +1,6 @@
 {
   "name": "env-sync",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Zero-config dotenv checker — a git pre-commit hook that keeps your .env and .env.example in sync",
   "type": "module",
   "main": "./dist/cli.js",

@@ -69,7 +69,7 @@ Commit proceeding...
 | FR8  | On decline, leave the commit blocked and exit non-zero.                                                                                                                |
 | FR9  | Never read, print, log, or otherwise expose the value portion of any `.env` line.                                                                                      |
 | FR10 | Handle malformed lines (no `=`, stray whitespace, etc.) without crashing — skip or warn gracefully.                                                                    |
-| FR11 | Require no configuration file or setup step beyond installation.                                                                                                       |
+| FR11 | Require no configuration file or setup step beyond installation. An optional `env-sync.config.json` exists for teams that need it, but it is never required.           |
 
 ## 8. Non-Functional Requirements
 
@@ -101,6 +101,7 @@ repos:
         name: env-sync
         entry: env-sync
         language: python
+        args: [--yes]
         pass_filenames: false
 ```
 
@@ -108,6 +109,20 @@ repos:
 pip install /path/to/env-sync/dist-python/*.whl
 pre-commit install
 ```
+
+### Other git hook runners (Lefthook, etc.)
+
+env-sync is a plain CLI, so any runner that can execute a shell command can call it:
+
+```yaml
+# lefthook.yml
+pre-commit:
+  commands:
+    env-sync:
+      run: npx env-sync --yes
+```
+
+Use `--yes` because hook runners execute without an interactive terminal. See `examples/` for complete Husky, pre-commit, and Lefthook projects.
 
 ## 10. Tech Stack & Rationale
 
@@ -121,6 +136,8 @@ Rationale:
 - **Stack-agnostic core logic:** parsing `.env` lines, diffing variable names, and prompting y/n is trivial in any language, so ecosystem fit — not technical capability — is the deciding factor.
 
 **Secondary/community-supported: Python + `pre-commit` framework**, built on the same core diffing logic, maintained for teams already standardized on that framework.
+
+**Framework-agnostic CLI:** because env-sync never depends on a specific hook manager, other runners (Lefthook, plain `.git/hooks/pre-commit`, CI scripts) call the same Node or Python binary with no integration code.
 
 ## 11. Testing Plan
 

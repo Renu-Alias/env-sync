@@ -2,7 +2,7 @@
 
 ## Current State
 
-Phases 0–4 complete. Phases 1–4 delivered the Node.js + Husky and Python + pre-commit implementations, Phase 3 hardening, and the full Phase 4 scope expansion (`--reverse`, `--files`, `--ignore` + `.env-syncignore`, multi-file pairs). Now at Phase 5 (Ecosystem Breadth) — explicitly exploratory and gated on strong sustained adoption from Phases 1–4. Phase 4's demand-gate (min. 5 GitHub issues per feature) still applies to any future candidates; adoption validation continues via GitHub issues. Install and use env-sync from a local checkout. Pre-commit integration is verified end-to-end with pre-commit 3.8.0 and 4.7.0; the bundled hook passes `--yes` because hook frameworks run without a terminal. Both implementations are verified on Windows (cmd/PowerShell/Git Bash) and Linux (WSL2 Ubuntu).
+Phases 0–5 (in-repo scope) complete and released as v1.2.0. Phases 1–4 delivered the Node.js + Husky and Python + pre-commit implementations, Phase 3 hardening, and the full Phase 4 scope expansion (`--reverse`, `--files`, `--ignore` + `.env-syncignore`, multi-file pairs). Phase 5 added the optional JSON config file (`env-sync.config.json`), Lefthook/framework-agnostic runner docs, and example projects; editor integrations and community outreach remain out of scope for this repository. Install and use env-sync from a local checkout. Pre-commit integration is verified end-to-end with pre-commit 3.8.0 and 4.7.0; the bundled hook passes `--yes` because hook frameworks run without a terminal. Both implementations are verified on Windows (cmd/PowerShell/Git Bash) and Linux (WSL2 Ubuntu).
 
 ## Key Documentation
 
@@ -19,7 +19,7 @@ Phases 0–4 complete. Phases 1–4 delivered the Node.js + Husky and Python + p
 
 ```bash
 npm run build          # TypeScript → dist/
-npm test               # vitest run (167 tests)
+npm test               # vitest run (185 tests)
 npm run lint           # eslint .
 npm run typecheck      # tsc --noEmit
 ```
@@ -27,7 +27,7 @@ npm run typecheck      # tsc --noEmit
 ### Python
 
 ```bash
-python -m pytest tests/                        # 129 tests
+python -m pytest tests/                        # 147 tests
 python -m ruff check env_sync tests            # linter
 python -m black --check env_sync tests         # formatter
 python -m mypy env_sync                        # type checker
@@ -46,6 +46,8 @@ env_sync/              # Python package (src)
   cli.py               # CLI entry point
   git.py               # git operations
   prompt.py            # interactive prompt
+  ignore.py            # ignore-pattern loading and glob matching
+  config.py            # optional env-sync.config.json loading/validation
   utils.py             # appendVariablesToEnvExample
   errors.py            # custom exception classes
   constants.py         # exit codes, messages, defaults
@@ -54,6 +56,7 @@ env_sync/              # Python package (src)
 src/                   # TypeScript source (Node.js)
 tests/                 # Python tests (pytest)
 test/                  # TypeScript tests (vitest)
+examples/              # Husky, pre-commit, and Lefthook example projects
 
 pyproject.toml         # Python project config
 tox.ini                # multi-version testing
@@ -67,5 +70,6 @@ tox.ini                # multi-version testing
 - Windows: CLI handles cp1252 encoding via UTF-8 reconfiguration in `main()`
 - Both implementations use identical algorithm and produce identical behavior
 - Closed stdin (pre-commit, CI, closed pipe) declines the fix cleanly and exits 1; `--yes`/`-y` applies it non-interactively (used by `.pre-commit-hooks.yaml`)
+- `env-sync.config.json` is optional and discovered upward; supports only `files` and `ignore`; invalid config exits `4`. Both language implementations validate identically
 - `appendVariablesToEnvExample` / `append_variables_to_env_example` return whether the file was created (drives the first-run "created" message)
 - README documents `--no-verify` behavior, security notes, performance benchmarks, and known limitations

@@ -2,6 +2,8 @@
 
 Comprehensive task list for building env-sync from scratch.
 
+> **Status:** the defined product scope (Phases 0–5 in-repo) is complete as of v1.1.0/v1.2.0. The only unchecked items left are external: macOS/zsh/fish/git-3.x testing, editor integrations (separate projects), community accounts/outreach, and adoption metrics.
+
 ---
 
 ## Phase 0: Project Setup & Foundations
@@ -131,7 +133,7 @@ Comprehensive task list for building env-sync from scratch.
 - [x] Test: git add fails → graceful handling
 - [x] Test: multiple `.env` files → correct one selected
 
-> Note: pending-missing tests are covered by the actual test files. `test/prompt.test.ts` (10), `test/cli.test.ts` (10), `test/git.test.ts` (5), `test/performance-reliability.test.ts` (42), `test/fix-flow.test.ts` (19), `test/phase4-cli.test.ts` (27), plus parser/diff/ignore/integration suites, are fully implemented and passing (167 tests total).
+> Note: pending-missing tests are covered by the actual test files. `test/prompt.test.ts` (10), `test/cli.test.ts` (10), `test/git.test.ts` (5), `test/performance-reliability.test.ts` (42), `test/fix-flow.test.ts` (19), `test/phase4-cli.test.ts` (27), `test/config.test.ts` (12), `test/config-cli.test.ts` (6), plus parser/diff/ignore/integration suites, are fully implemented and passing (185 tests total).
 
 ### 0.6 Cross-Platform Verification
 
@@ -139,7 +141,7 @@ Comprehensive task list for building env-sync from scratch.
 - [x] Test on Windows (PowerShell) — verified (default shell)
 - [x] Test on Windows (Git Bash) — verified: full Node test suite, CLI prompt/exit codes, and `sh -e .husky/pre-commit`
 - [ ] Test on macOS
-- [x] Test on Linux (Ubuntu, Debian, etc.) — verified in WSL2 Ubuntu with Node 22.24.0 and Python 3.14.4: full suites (167 Node, 129 Python), CLI exit codes/staging/reverse/`--yes`/closed stdin, and the pre-commit framework hook
+- [x] Test on Linux (Ubuntu, Debian, etc.) — verified in WSL2 Ubuntu with Node 22.24.0 and Python 3.14.4: full suites (185 Node, 147 Python), CLI exit codes/staging/reverse/`--yes`/closed stdin, and the pre-commit framework hook
 - [x] Verify line ending handling (CRLF vs LF) — covered by parser tests
 - [x] Verify file path handling (backslash vs forward slash) — uses `node:path`
 - [ ] Verify git hook execution on all platforms — Husky verified on Windows (cmd/PowerShell/Git Bash); pre-commit verified on Windows and Linux
@@ -349,7 +351,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 > Note: the Python build uses `--outdir dist-python` so it does not collide with the Node.js `dist/` (TypeScript output). `dist/` is reserved for the Node build; `dist-python/` holds the wheel + sdist used for local installs.
 
-- [x] Run full Python test suite — 129 tests passing
+- [x] Run full Python test suite — 147 tests passing
 - [x] Run Python linter and fix any issues — ruff clean
 - [x] Run Python formatter — black clean
 - [x] Build Python package — `python -m build --outdir dist-python` verified (wheel + sdist)
@@ -441,16 +443,18 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 ---
 
-## Phase 5: Ecosystem Breadth (Exploratory)
+## Phase 5: Ecosystem Breadth — In-repo scope complete
 
-> Only pursue if Phases 1–4 show strong adoption.
+> In-repo scope completed in v1.2.0. Editor integrations and community outreach remain deferred (separate toolchains/accounts).
 
 ### 5.1 Additional Hook Frameworks
 
-- [ ] Add `lefthook` support
-- [ ] Add `pre-commit` alternatives (Ruby, Go, etc.)
+- [x] Add `lefthook` support — `lefthook.yml` example + docs (`npx env-sync --yes`), verified configuration shape in `examples/lefthook`
+- [x] Add `pre-commit` alternatives (Ruby, Go, etc.) — the CLI is framework-agnostic; any runner can call `npx env-sync --yes` or `env-sync --yes` (documented in README and PRD)
 
 ### 5.2 Editor Integration
+
+> Deferred: editor integrations are separate projects/toolchains, outside this repository.
 
 - [ ] VS Code extension
   - [ ] Real-time `.env` / `.env.example` sync checking
@@ -463,16 +467,17 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 ### 5.3 Optional Config File
 
-- [ ] Design `.env-sync.config.js` schema
-- [ ] Support custom file paths
-- [ ] Support custom ignore patterns
-- [ ] Maintain zero-config as default
-- [ ] Support JSON config format
-- [ ] Support YAML config format
-- [ ] Add config validation
-- [ ] Document all config options
-- [ ] Add tests for config loading
-- [ ] Handle invalid config gracefully
+- [x] Design `env-sync.config.json` schema — `files` (string[]) and `ignore` (string[])
+- [x] Support custom file paths — `files` list, each paired with `<file>.example`; CLI `--files` overrides
+- [x] Support custom ignore patterns — `ignore` merged with `.env-syncignore` and `--ignore`
+- [x] Maintain zero-config as default — missing or `{}` config behaves exactly as before
+- [x] Support JSON config format — dependency-free `JSON.parse` / `json.loads`
+- [x] Add config validation — unknown keys, wrong types, and empty strings rejected
+- [x] Document all config options — README "Optional config file" section
+- [x] Add tests for config loading — `test/config.test.ts` + `test/config-cli.test.ts` / `tests/test_config.py`
+- [x] Handle invalid config gracefully — clear message and exit code `4`, no file changes
+
+> YAML config was intentionally not implemented: it would add a parser dependency to both implementations. JSON covers the use case while keeping env-sync dependency-free.
 
 ### 5.4 Community
 
@@ -482,7 +487,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Code of conduct
 - [ ] Set up Discord/Slack community
 - [ ] Set up GitHub Discussions
-- [ ] Create example projects using env-sync
+- [x] Create example projects using env-sync — `examples/node-husky`, `examples/python-pre-commit`, `examples/lefthook`
 - [ ] Write blog posts about the tool
 - [ ] Present at meetups/conferences
 

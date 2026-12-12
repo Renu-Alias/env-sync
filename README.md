@@ -4,6 +4,8 @@
 
 Zero-config dotenv checker — a git pre-commit hook that keeps your `.env` and `.env.example` in sync, automatically.
 
+> **Status:** feature-complete as of v1.2.0. The defined scope (Node/Husky, Python/pre-commit, Lefthook, multi-file, ignore rules, optional JSON config) is implemented and tested on Windows and Linux.
+
 ## What it does
 
 env-sync runs as a git pre-commit hook. Every time you commit, it compares the variable names in your local `.env` file against your `.env.example` template. If you've added a new variable locally but forgot to add a placeholder to `.env.example`, it blocks the commit and offers to fix it for you — interactively, right in your terminal.
@@ -29,7 +31,7 @@ Commit proceeding...
 
 ## Installation
 
-env-sync is available for both Node.js (Husky) and Python (pre-commit) projects. Install it from a local checkout of this repository.
+env-sync is a plain CLI, so it works with any git hook runner. Installation is documented for Node.js (Husky), Python (pre-commit), and Lefthook; see [`examples/`](examples) for complete example projects. Install it from a local checkout of this repository.
 
 ### Node.js projects (via Husky)
 
@@ -83,6 +85,23 @@ pre-commit install
 
 > The `pre-commit` framework runs hooks without an interactive terminal, so the documented hook passes `--yes` to apply the fix non-interactively. Without `--yes`, env-sync reports the drift, declines the fix cleanly, and blocks the commit.
 
+### Lefthook projects
+
+Add env-sync to `lefthook.yml`:
+
+```yaml
+pre-commit:
+  commands:
+    env-sync:
+      run: npx env-sync --yes
+```
+
+Then run `lefthook install`. Lefthook also runs hook commands without a terminal, so pass `--yes`. Use `env-sync --yes` instead of `npx env-sync --yes` if env-sync is installed globally or with pip.
+
+### Any other hook runner
+
+env-sync is framework-agnostic: configure your runner to execute `npx env-sync --yes` (Node install) or `env-sync --yes` (global/Python install). See [`examples/`](examples) for Husky, pre-commit, and Lefthook projects.
+
 ## How it works
 
 - Reads `.env` and `.env.example`, ignoring blank lines and `#` comments
@@ -101,6 +120,7 @@ pre-commit install
 - `--reverse` mode to detect stale variables in `.env.example`
 - `--files` mode to check multiple env files (`.env.local`, `.env.production`, …)
 - `--ignore` / `.env-syncignore` escape hatch for intentionally-untemplated variables
+- Optional `env-sync.config.json` for custom file pairs and ignore patterns, with zero-config as the default
 - `--yes` non-interactive auto-fix for CI and `pre-commit` hooks
 
 ## CLI
@@ -122,6 +142,8 @@ env-sync [options]
 Both `--flag value` and `--flag=value` forms are accepted for `--files` and `--ignore`.
 
 When stdin is not available (CI, `pre-commit`, or a closed pipe), env-sync reports the drift, declines the fix with a hint instead of crashing, and exits `1`. Pass `--yes` to apply the fix without prompting.
+
+Settings normally supplied as flags can also live in an optional [`env-sync.config.json`](#optional-config-file). Command-line flags always take precedence.
 
 ## Reverse drift detection
 
@@ -181,6 +203,24 @@ As with git's `.gitignore`, `.env-syncignore` files are discovered from the curr
 
 **Trade-off:** ignoring a variable means teammates will never see it in `.env.example` — use this only for variables that are genuinely local/optional, not for shared configuration. An ignored variable that _is_ needed on other machines will silently fail their setup.
 
+## Optional config file
+
+Zero configuration remains the default. Teams that need stable multi-file or ignore settings can commit an `env-sync.config.json` at the project root (it is discovered from the current directory upward, nearest file wins):
+
+```json
+{
+  "files": [".env", ".env.local"],
+  "ignore": ["LOCAL_*", "TEMP_?"]
+}
+```
+
+| Key      | Type       | Meaning                                                                         |
+| -------- | ---------- | ------------------------------------------------------------------------------- |
+| `files`  | `string[]` | Env files to check, each paired with `<file>.example`.                          |
+| `ignore` | `string[]` | Variable names/globs to exclude (merged with `.env-syncignore` and `--ignore`). |
+
+Both keys are optional; `{}` behaves exactly like no config file. Unknown keys and wrong types are rejected with exit code `4` instead of being silently ignored. If both the config and a CLI flag set `files`, the CLI flag wins; ignore patterns from the config, `.env-syncignore`, and `--ignore` are merged.
+
 ## Exit Codes
 
 | Code | Meaning                                                                              |
@@ -189,10 +229,11 @@ As with git's `.gitignore`, `.env-syncignore` files are discovered from the curr
 | `1`  | Missing variables found and the user declined to fix (commit is blocked)             |
 | `2`  | Missing variables found and the fix was applied / dry-run previewed (commit allowed) |
 | `3`  | A git error occurred (git not installed, not in a git repo, or staging failed)       |
+| `4`  | `env-sync.config.json` is invalid (bad JSON, unknown key, or wrong type)             |
 
 ## Files checked
 
-env-sync looks for the first existing file in this order: `.env`, `.env.local`, `.env.production`. It always compares against `.env.example`. If `.env` doesn't exist, it exits `0` (nothing to check). If `.env.example` doesn't exist, missing variables are appended to a newly created file.
+By default env-sync looks for the first existing file in this order: `.env`, `.env.local`, `.env.production`, and compares it against `.env.example`. The multi-file table above shows how `--files` or a config `files` list changes that pairing. If `.env` doesn't exist, it exits `0` (nothing to check). If the template doesn't exist, missing variables are appended to a newly created file.
 
 ## Troubleshooting
 
@@ -204,6 +245,9 @@ env-sync must be run from within a git working tree (where `.git` exists). Run i
 
 **"Failed to write file: ..."**
 The `.env.example` (or its directory) is read-only. Make it writable, then re-run.
+
+**"Invalid env-sync config: ..."**
+`env-sync.config.json` contains invalid JSON, an unknown key, or a value of the wrong type. Fix the file — see [Optional config file](#optional-config-file) — or delete it to return to zero-config behavior.
 
 **The hook never runs.**
 Confirm env-sync is registered in your `.husky/pre-commit` (or equivalent) and that Husky is installed/initialized. On Windows, ensure the hook file is UTF-8 **without** a BOM so the shell can parse it.
@@ -260,6 +304,7 @@ env-sync ships implementations for two ecosystems:
 - The primary audience for `.env`/`.env.example` conventions skews heavily toward JS/TS and full-stack web projects, where Husky is already the de facto standard for git hooks.
 - Many Node repos already have Husky installed (often for `lint-staged`), so adding env-sync is typically a single extra line in an existing `.husky/pre-commit` file.
 - Installing from a local checkout slots directly into an existing `package.json` and `devDependencies` workflow.
+- The CLI is runner-agnostic, so Lefthook and other Node-friendly hook managers can call `npx env-sync --yes` without extra integration code.
 
 **Python + pre-commit** (secondary):
 
@@ -274,7 +319,7 @@ Both implementations share the same algorithm and produce identical output for t
 ### Node.js
 
 ```
-npm test          # 167 tests (vitest)
+npm test          # 185 tests (vitest)
 npm run lint      # ESLint
 npm run typecheck # TypeScript
 ```
@@ -282,7 +327,7 @@ npm run typecheck # TypeScript
 ### Python
 
 ```
-python -m pytest tests/          # 129 tests (pytest)
+python -m pytest tests/          # 147 tests (pytest)
 python -m ruff check env_sync tests  # linter
 python -m black --check env_sync tests  # formatter
 python -m mypy env_sync         # type checker

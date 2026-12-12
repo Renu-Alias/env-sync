@@ -2,7 +2,9 @@
 
 This roadmap sequences env-sync from MVP through broader ecosystem support, informed by the PRD's goals, non-goals, and open questions.
 
-**Last Updated:** September 2026
+**Status:** feature-complete (v1.2.0). Phases 0–5 (in-repo scope) are done. Remaining work is external or adoption-dependent: editor integrations, community outreach, publishing, and hardware/OS-specific testing.
+
+**Last Updated:** December 2026
 
 ## Guiding principle
 
@@ -85,29 +87,36 @@ All three candidate features were implemented and shipped (dogfooded in this rep
 
 ---
 
-## Phase 5 — Ecosystem Breadth (Longer-term, exploratory)
+## Phase 5 — Ecosystem Breadth — In-repo scope complete
 
-Goal: only pursue if Phases 1–4 show strong sustained adoption.
+Goal: broaden integrations without compromising the zero-config default.
 
-- Additional hook framework support (e.g., `lefthook`, `pre-commit`-alternatives in other languages) as community demand warrants.
-- Editor/IDE integration (e.g., VS Code extension) to surface drift before commit time, not just at commit time.
-- Optional lightweight config file for teams that outgrow pure zero-config (e.g., custom file paths, ignore patterns) — only if Phase 4 demand justifies moving away from "zero configuration."
-- Community contribution guidelines and contributor onboarding documentation.
+Implemented in this repository (v1.2.0):
 
-**Exit criteria:** N/A — this phase is speculative and re-evaluated based on Phase 1–4 traction, not scheduled by default.
+- **Additional hook runners:** documented Lefthook support (`lefthook.yml` + `--yes`) and a framework-agnostic CLI path. Ruby/Go or other language projects use the same Node or Python binary; no per-runner integration code is needed.
+- **Optional JSON config file:** `env-sync.config.json` supports `files` and `ignore`, is discovered git-style from the cwd upward, validates strictly (exit code `4` on errors), and is never required. Zero config remains the default.
+- **Example projects:** complete Husky, pre-commit, and Lefthook examples under `examples/`.
+- **Community contribution guidelines:** `CONTRIBUTING.md`, issue/PR templates, and `CODE_OF_CONDUCT.md` (completed earlier).
+
+Deferred (separate toolchains or accounts, out of scope for this repository):
+
+- Editor/IDE integrations (VS Code extension, IntelliJ plugin) — separate extension projects.
+- Discord/Slack, GitHub Discussions, blog posts, talks, and adoption metrics — require real users/accounts rather than code.
+
+**Exit criteria:** N/A — the in-repo scope is complete; further ecosystem work is community-driven and not scheduled by default.
 
 ---
 
 ## Sequencing Summary
 
-| Phase | Focus       | Status | Primary Deliverable                                                               |
-| ----- | ----------- | ------ | --------------------------------------------------------------------------------- |
-| 0     | Foundations | ✅     | Tested core diff engine + CLI (cross-platform, performance, reliability verified) |
-| 1     | MVP         | ✅     | Node.js + Husky package (v1.0.0) with proper error handling and exit codes        |
-| 2     | Reach       | ✅     | Python + pre-commit package (shared core logic, thin wrapper)                     |
-| 3     | Hardening   | ✅     | Bug fixes, edge-case coverage, encoding handling, docs                            |
-| 4     | Scope       | ✅     | Reverse drift, multi-file, ignore list (all shipped, parity-tested)               |
-| 5     | Breadth     | ⏸️     | Other hook frameworks, editor integration, optional config (exploratory)          |
+| Phase | Focus       | Status       | Primary Deliverable                                                                 |
+| ----- | ----------- | ------------ | ----------------------------------------------------------------------------------- |
+| 0     | Foundations | ✅           | Tested core diff engine + CLI (cross-platform, performance, reliability verified)   |
+| 1     | MVP         | ✅           | Node.js + Husky package (v1.0.0) with proper error handling and exit codes          |
+| 2     | Reach       | ✅           | Python + pre-commit package (shared core logic, thin wrapper)                       |
+| 3     | Hardening   | ✅           | Bug fixes, edge-case coverage, encoding handling, docs                              |
+| 4     | Scope       | ✅           | Reverse drift, multi-file, ignore list (all shipped, parity-tested)                 |
+| 5     | Breadth     | ✅ (in-repo) | Lefthook support, optional JSON config, example projects; editor/community deferred |
 
 **Explicitly deferred/out of scope for the foreseeable roadmap:** value/format validation of environment variables (a deliberate security-driven non-goal per the PRD) and becoming a full server-side/production safeguard by default (remains an opt-in extension, not core behavior).
 
