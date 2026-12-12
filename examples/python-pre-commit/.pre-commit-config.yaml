@@ -1,0 +1,5 @@
+repos:
+  - repo: https://github.com/Renu-Alias/env-sync
+    rev: v1.2.0
+    hooks:
+      - id: env-sync

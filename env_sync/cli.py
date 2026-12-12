@@ -6,6 +6,7 @@ import io
 import sys
 from pathlib import Path
 
+from .config import load_config
 from .constants import (
     COMMIT_PROCEEDING,
     DEFAULT_ENV_FILE,
@@ -139,6 +140,8 @@ def main() -> None:
         print("                    (each paired with <file>.example)")
         print("  --ignore <list>   Comma-separated variable names/globs to ignore")
         print("  --yes, -y         Apply the fix without prompting (non-interactive)")
+        print()
+        print("Optional config: env-sync.config.json (files, ignore)")
         sys.exit(ExitCode.OK)
 
     if "--version" in args or "-v" in args:
@@ -161,6 +164,12 @@ def main() -> None:
         print(missing_option_value_message("--ignore"), file=sys.stderr)
         sys.exit(ExitCode.BLOCKED)
 
+    try:
+        config = load_config()
+    except Exception as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(ExitCode.CONFIG_ERROR)
+
     if not is_git_installed():
         print(GIT_NOT_INSTALLED, file=sys.stderr)
         sys.exit(ExitCode.GIT_ERROR)
@@ -169,7 +178,9 @@ def main() -> None:
         print(NOT_IN_GIT_REPO, file=sys.stderr)
         sys.exit(ExitCode.GIT_ERROR)
 
-    pairs = resolve_file_pairs(files_values)
+    configured_files = config.files if config else []
+    configured_ignore = config.ignore if config else []
+    pairs = resolve_file_pairs(files_values if files_values else configured_files)
     existing_pairs = [p for p in pairs if Path(p.env_path).exists()]
 
     if not existing_pairs:
@@ -177,7 +188,7 @@ def main() -> None:
         sys.exit(ExitCode.OK)
 
     cli_ignore = split_names(ignore_values)
-    ignore_patterns = load_ignore_patterns(cli_ignore)
+    ignore_patterns = load_ignore_patterns([*configured_ignore, *cli_ignore])
 
     findings: list[DriftFinding] = []
 

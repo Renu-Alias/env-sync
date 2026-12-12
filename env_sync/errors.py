@@ -52,3 +52,12 @@ class GitNotInstalledError(EnvSyncError):
     def __init__(self) -> None:
         super().__init__("Git is not installed or not found in PATH.")
         self.name = "GitNotInstalledError"
+
+
+class ConfigError(EnvSyncError):
+    """Raised when env-sync.config.json is unreadable or invalid."""
+
+    def __init__(self, config_path: str, detail: str) -> None:
+        super().__init__(f"Invalid env-sync config: {config_path} ({detail})")
+        self.name = "ConfigError"
+        self.config_path = config_path

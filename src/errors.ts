@@ -42,3 +42,10 @@ export class GitNotInstalledError extends EnvSyncError {
     this.name = "GitNotInstalledError";
   }
 }
+
+export class ConfigError extends EnvSyncError {
+  constructor(configPath: string, detail: string) {
+    super(`Invalid env-sync config: ${configPath} (${detail})`);
+    this.name = "ConfigError";
+  }
+}

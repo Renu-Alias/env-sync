@@ -1,0 +1,12 @@
+{
+  "name": "env-sync-node-husky-example",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "env-sync": "file:../..",
+    "husky": "^9.0.0"
+  }
+}

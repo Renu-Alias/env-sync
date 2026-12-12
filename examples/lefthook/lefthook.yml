@@ -1,0 +1,4 @@
+pre-commit:
+  commands:
+    env-sync:
+      run: npx env-sync --yes

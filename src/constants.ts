@@ -3,12 +3,14 @@ export const EXIT_CODES = {
   BLOCKED: 1,
   FIXED: 2,
   GIT_ERROR: 3,
+  CONFIG_ERROR: 4,
 } as const;
 
 export const DEFAULT_ENV_FILE = ".env";
 export const DEFAULT_ENV_EXAMPLE_FILE = ".env.example";
 export const ENV_FILE_CANDIDATES = [".env", ".env.local", ".env.production"];
 export const IGNORE_FILE = ".env-syncignore";
+export const CONFIG_FILE = "env-sync.config.json";
 
 export const MESSAGES = {
   missingVariables: (

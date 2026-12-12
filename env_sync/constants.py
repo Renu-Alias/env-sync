@@ -6,6 +6,7 @@ DEFAULT_ENV_FILE = ".env"
 DEFAULT_ENV_EXAMPLE_FILE = ".env.example"
 ENV_FILE_CANDIDATES = [".env", ".env.local", ".env.production"]
 IGNORE_FILE = ".env-syncignore"
+CONFIG_FILE = "env-sync.config.json"
 
 
 class ExitCode:
@@ -13,6 +14,7 @@ class ExitCode:
     BLOCKED = 1
     FIXED = 2
     GIT_ERROR = 3
+    CONFIG_ERROR = 4
 
 
 def missing_variables_message(

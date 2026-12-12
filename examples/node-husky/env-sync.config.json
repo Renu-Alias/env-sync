@@ -1,0 +1,4 @@
+{
+  "files": [".env", ".env.local"],
+  "ignore": ["LOCAL_*"]
+}

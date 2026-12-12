@@ -16,6 +16,7 @@ import {
   removeVariablesFromEnvExample,
 } from "./utils.js";
 import { filterIgnoredNames, loadIgnorePatterns } from "./ignore.js";
+import { loadConfig } from "./config.js";
 import type { DriftFinding, EnvFilePair, EnvVariable } from "./types.js";
 
 export async function main(): Promise<void> {
@@ -49,6 +50,14 @@ export async function main(): Promise<void> {
     process.exit(EXIT_CODES.BLOCKED);
   }
 
+  let config;
+  try {
+    config = loadConfig();
+  } catch (err) {
+    console.error((err as Error).message);
+    process.exit(EXIT_CODES.CONFIG_ERROR);
+  }
+
   if (!isGitInstalled()) {
     console.error(MESSAGES.gitNotInstalled);
     process.exit(EXIT_CODES.GIT_ERROR);
@@ -59,7 +68,11 @@ export async function main(): Promise<void> {
     process.exit(EXIT_CODES.GIT_ERROR);
   }
 
-  const pairs = resolveFilePairs(filesOption.values);
+  const configuredFiles = config?.files ?? [];
+  const configuredIgnore = config?.ignore ?? [];
+  const pairs = resolveFilePairs(
+    filesOption.values.length > 0 ? filesOption.values : configuredFiles,
+  );
   const existingPairs = pairs.filter((pair) => fs.existsSync(pair.envPath));
 
   if (existingPairs.length === 0) {
@@ -71,7 +84,10 @@ export async function main(): Promise<void> {
     .flatMap((value) => value.split(","))
     .map((value) => value.trim())
     .filter((value) => value.length > 0);
-  const ignorePatterns = loadIgnorePatterns(cliIgnorePatterns);
+  const ignorePatterns = loadIgnorePatterns([
+    ...configuredIgnore,
+    ...cliIgnorePatterns,
+  ]);
 
   const findings: DriftFinding[] = [];
 
@@ -177,6 +193,8 @@ function printHelp(): void {
   console.log(
     "  --yes, -y         Apply the fix without prompting (non-interactive)",
   );
+  console.log();
+  console.log("Optional config: env-sync.config.json (files, ignore)");
 }
 
 interface OptionResult {
