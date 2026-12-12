@@ -8,7 +8,7 @@ Phases 0–5 (in-repo scope) complete and released as v1.2.0. Phases 1–4 deliv
 
 - `README.md` — project overview, installation, features
 - `Docs/PRD.md` — requirements, functional/non-functional specs, user stories
-- `Docs/Roadmap.md` — phased development plan (Phases 0–4 complete)
+- `Docs/Roadmap.md` — phased development plan (Phases 0–5 in-repo complete)
 - `Docs/Tech Stack.md` — rationale for Node.js + Husky + Python + pre-commit
 - `Docs/TODO.md` — comprehensive task list with checkoff status
 - `Docs/ISSUES.md` — documented development issues and resolutions

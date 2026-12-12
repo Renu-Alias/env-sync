@@ -51,10 +51,12 @@ npx env-sync
 
 ### Python projects (via pre-commit framework)
 
-Install the Python package from a local checkout:
+Build and install the Python package from a local checkout:
 
 ```
-pip install /path/to/env-sync/dist-python/*.whl
+cd /path/to/env-sync
+python -m build --outdir dist-python
+pip install dist-python/*.whl
 ```
 
 Or install editable for development:
@@ -233,7 +235,7 @@ Both keys are optional; `{}` behaves exactly like no config file. Unknown keys a
 
 ## Files checked
 
-By default env-sync looks for the first existing file in this order: `.env`, `.env.local`, `.env.production`, and compares it against `.env.example`. The multi-file table above shows how `--files` or a config `files` list changes that pairing. If `.env` doesn't exist, it exits `0` (nothing to check). If the template doesn't exist, missing variables are appended to a newly created file.
+By default env-sync looks for the first existing file in this order: `.env`, `.env.local`, `.env.production`, and compares it against `.env.example`. The multi-file table above shows how `--files` or a config `files` list changes that pairing. If the selected env file doesn't exist, it exits `0` (nothing to check). If the template doesn't exist, missing variables are appended to a newly created file.
 
 ## Troubleshooting
 
@@ -280,7 +282,7 @@ For a read-only audit of the current working tree, `env-sync --dry-run` reports 
 - env-sync **never** reads, stores, prints, or logs secret _values_ — only variable names are parsed and compared.
 - The interactive fix appends just `VAR=` placeholders (name only) to `.env.example`; values are never written.
 - The `.env.example` file it creates may contain placeholders only because values come from variable names, not from `.env`.
-- Issues should be reported per [`SECURITY.md`](SECURITY.md).
+- Issues should be reported per [`SECURITY.md`](Docs/SECURITY.md).
 
 ## Performance
 
@@ -293,7 +295,7 @@ Verified benchmarks (both Node.js and Python implementations):
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Security issues should be reported per [`SECURITY.md`](SECURITY.md). See [`CHANGELOG.md`](CHANGELOG.md) for the change log.
+See [`CONTRIBUTING.md`](Docs/CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](Docs/CODE_OF_CONDUCT.md). Security issues should be reported per [`SECURITY.md`](Docs/SECURITY.md). See [`CHANGELOG.md`](Docs/CHANGELOG.md) for the change log.
 
 ## Tech stack
 

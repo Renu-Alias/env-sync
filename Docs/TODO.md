@@ -2,7 +2,7 @@
 
 Comprehensive task list for building env-sync from scratch.
 
-> **Status:** the defined product scope (Phases 0–5 in-repo) is complete as of v1.1.0/v1.2.0. The only unchecked items left are external: macOS/zsh/fish/git-3.x testing, editor integrations (separate projects), community accounts/outreach, and adoption metrics.
+> **Status:** the defined product scope (Phases 0–5 in-repo) is complete as of v1.2.0. The only unchecked items left are external: macOS/zsh/fish/git-3.x testing, editor integrations (separate projects), community accounts/outreach, and adoption metrics.
 
 ---
 
@@ -362,7 +362,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Update README with Python installation instructions
 - [x] Update CHANGELOG with Python release notes
 
-> Pre-commit hook install verified in fresh scratch repositories with pre-commit 3.8.0 and 4.7.0 (see 2.3).
+> Pre-commit hook install verified in fresh scratch repositories with pre-commit 3.8.0 and 4.7.0 (see 2.3), including the published `rev: v1.2.0` GitHub reference used by `examples/python-pre-commit`.
 
 ---
 
@@ -424,7 +424,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 ### 4.2 Multi-file Support — Complete
 
 - [x] Support `.env.local`, `.env.production`, etc. — `--files` + default candidates `.env.local`/`.env.production`
-- [x] Add config for which files to compare — via `--files` CLI flag (no config file; zero-config preserved)
+- [x] Add config for which files to compare — via `--files` CLI flag, later also `env-sync.config.json` `files` (zero-config remains the default)
 - [x] Handle multiple file pairs — each listed file paired with `<file>.example`
 - [x] Add priority rules for conflicting variables — by design: no cross-file merging, so conflicts between pairs are impossible; documented in README "Multiple env files"
 - [x] Document file precedence order — README: first existing of `.env`, `.env.local`, `.env.production` when no `--files`

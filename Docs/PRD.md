@@ -164,9 +164,9 @@ Rationale:
 - Only useful for teams that already follow the `.env`/`.env.example` convention.
 - As a local git hook, it can be bypassed (`git commit --no-verify`) and is not a substitute for a server-side check.
 
-## 14. Open Questions
+## 14. Resolved Questions
 
-- Should env-sync also flag variables present in `.env.example` but missing from `.env` (reverse drift), or is that explicitly out of scope?
-- Should multiple `.env.*` files (e.g., `.env.local`, `.env.production`) be supported, or is scope limited to a single `.env` / `.env.example` pair?
-- Any planned configuration escape hatches (e.g., ignore list) despite the "zero-config" positioning, for edge cases like intentionally secret-only variables?
-- How does is correctly ignore values of variables in .env and read only the variable name?
+- **Reverse drift?** Yes — `--reverse` detects template variables missing from `.env` and offers to remove them.
+- **Multiple `.env.*` files?** Yes — the default candidate list covers `.env`, `.env.local`, and `.env.production`; `--files` (or config `files`) checks several pairs in one run.
+- **Configuration escape hatches despite zero-config?** Yes — `.env-syncignore` and `--ignore` handle intentionally untemplated variables, and an optional `env-sync.config.json` covers stable file/ignore settings. Zero-config remains the default.
+- **How are secret values kept out of the comparison?** Only variable names (the text before `=`) are extracted and compared; values are never stored, printed, or written by env-sync.
