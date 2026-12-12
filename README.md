@@ -36,9 +36,16 @@ env-sync is available for both Node.js (Husky) and Python (pre-commit) projects.
 ```
 npm install --save-dev husky
 npm install --save-dev /path/to/env-sync
-npx husky install
-npx husky add .husky/pre-commit "npx env-sync"
+npx husky init
 ```
+
+Then add this line to the generated `.husky/pre-commit` file (replacing its sample contents):
+
+```
+npx env-sync
+```
+
+> Husky v9 removed `husky add`; `husky init` creates the hook file. On Windows, keep the hook file UTF-8 **without** a BOM.
 
 ### Python projects (via pre-commit framework)
 

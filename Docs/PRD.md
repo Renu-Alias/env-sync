@@ -85,8 +85,8 @@ Commit proceeding...
 ```
 npm install --save-dev husky
 npm install --save-dev /path/to/env-sync
-npx husky install
-npx husky add .husky/pre-commit "npx env-sync"
+npx husky init
+# then add "npx env-sync" to .husky/pre-commit
 ```
 
 ### Python (secondary, via the `pre-commit` framework)

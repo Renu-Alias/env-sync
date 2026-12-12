@@ -32,7 +32,7 @@ Goal: prove the core diffing + prompt loop works reliably before wiring it into 
 Goal: ship the primary, recommended path described in the PRD.
 
 - Package as a Node module installable from a local checkout (`npm install --save-dev /path/to/env-sync`).
-- Husky integration path documented and tested (`npx husky add .husky/pre-commit "npx env-sync"`).
+- Husky integration path documented and tested (`npx husky init` + `npx env-sync` in `.husky/pre-commit`).
 - Interactive fix flow: on confirmation, append missing variable names (no values) to `.env.example`, `git add` it, allow commit to proceed.
 - Handle edge cases: clear error messages when `.env` or `.env.example` don't exist yet.
 - Document exit codes: non-zero = commit blocked, zero = commit allowed to proceed.

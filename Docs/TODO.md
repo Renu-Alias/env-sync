@@ -144,7 +144,7 @@ Comprehensive task list for building env-sync from scratch.
 - [x] Verify file path handling (backslash vs forward slash) — uses `node:path`
 - [ ] Verify git hook execution on all platforms — Husky verified on Windows (cmd/PowerShell/Git Bash); pre-commit verified on Windows and Linux
 - [x] Verify interactive prompt works on all platforms — verified on Windows (cmd/PowerShell/Git Bash) and Linux (piped input)
-- [ ] Verify file permissions handled correctly on Unix-like systems
+- [x] Verify file permissions handled correctly on Unix-like systems — verified in WSL2 Linux as non-root: read-only `.env.example` and read-only directory both exit `3` gracefully, with no corruption or traceback
 - [ ] Test with different git versions (2.x, 3.x)
 - [ ] Test with different shell environments (bash, zsh, fish) — bash verified via Git Bash and Linux; zsh/fish unavailable
 
@@ -161,7 +161,7 @@ Comprehensive task list for building env-sync from scratch.
 - [x] Test with files containing mixed line endings — LF/CRLF/lone-CR mixes with correct line numbers (parser updated to split on `\r\n|\r|\n`)
 - [x] Verify no memory leaks during execution — heap stays flat over 500 parse / 200 diff / 100 write cycles
 - [x] Verify no file descriptor leaks — no handle growth over 100 parse / 50 write cycles
-- [x] Test with read-only filesystem (graceful failure) — `FileWriteError` thrown via `icacls` deny (Windows); error name/message/cause verified; file not corrupted
+- [x] Test with read-only filesystem (graceful failure) — `FileWriteError` thrown via `icacls` deny (Windows); error name/message/cause verified; file not corrupted. Linux read-only file and read-only directory verified in WSL2 (exit 3, no corruption)
 
 > Note: `--version` bug fixed — `src/cli.ts` now resolves `package.json` relative to the module via `fileURLToPath(import.meta.url)` instead of cwd. Results in `test/performance-reliability.test.ts` (42 tests).
 
@@ -206,6 +206,7 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 - [x] Verify hook runs on `git commit` — prompt/messaging confirmed during a real commit
 - [x] Verify hook can be bypassed with `git commit --no-verify` (standard git behavior)
 - [x] Test with Husky v9.x — confirmed v9's `husky add` command is deprecated; hooks set up manually
+- [x] Document Husky v9 setup (`npx husky init`) in README, PRD, and Roadmap
 - [x] Test with `.husky/` in project root — default location verified
 - [x] Dogfooding: `env-sync` added to this repo's own `.husky/pre-commit`
 
