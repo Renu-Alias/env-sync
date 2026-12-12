@@ -51,8 +51,8 @@ Comprehensive task list for building env-sync from scratch.
 - [x] Add pre-commit hook to prevent committing `.env` files
 - [x] Verify no secrets are committed to repository
 - [x] Set up license checking (license-checker or similar) — `LICENSE` file added
-- [ ] Document that tool never exposes secret values
-- [ ] Document security policy (SECURITY.md)
+- [x] Document that tool never exposes secret values
+- [x] Document security policy (SECURITY.md)
 
 ### 0.3 Core Diff Engine
 
@@ -131,22 +131,24 @@ Comprehensive task list for building env-sync from scratch.
 - [x] Test: git add fails → graceful handling
 - [x] Test: multiple `.env` files → correct one selected
 
-> Note: pending-missing tests are covered by the actual test files. `test/prompt.test.ts` (10), `test/cli.test.ts` (8), `test/git.test.ts` (5), `test/performance-reliability.test.ts` (42), `test/fix-flow.test.ts` (19) are fully implemented and passing (107 tests total).
+> Note: pending-missing tests are covered by the actual test files. `test/prompt.test.ts` (10), `test/cli.test.ts` (10), `test/git.test.ts` (5), `test/performance-reliability.test.ts` (42), `test/fix-flow.test.ts` (19), `test/phase4-cli.test.ts` (27), plus parser/diff/ignore/integration suites, are fully implemented and passing (167 tests total).
 
 ### 0.6 Cross-Platform Verification
 
 - [x] Test on Windows (cmd) — verified
 - [x] Test on Windows (PowerShell) — verified (default shell)
-- [ ] Test on Windows (Git Bash) — not installed in this environment
+- [x] Test on Windows (Git Bash) — verified: full Node test suite, CLI prompt/exit codes, and `sh -e .husky/pre-commit`
 - [ ] Test on macOS
-- [ ] Test on Linux (Ubuntu, Debian, etc.)
+- [x] Test on Linux (Ubuntu, Debian, etc.) — verified in WSL2 Ubuntu with Node 22.24.0 and Python 3.14.4: full suites (167 Node, 129 Python), CLI exit codes/staging/reverse/`--yes`/closed stdin, and the pre-commit framework hook
 - [x] Verify line ending handling (CRLF vs LF) — covered by parser tests
 - [x] Verify file path handling (backslash vs forward slash) — uses `node:path`
-- [ ] Verify git hook execution on all platforms — verified on Windows only
-- [x] Verify interactive prompt works on all platforms — verified on Windows (cmd/PowerShell)
+- [ ] Verify git hook execution on all platforms — Husky verified on Windows (cmd/PowerShell/Git Bash); pre-commit verified on Windows and Linux
+- [x] Verify interactive prompt works on all platforms — verified on Windows (cmd/PowerShell/Git Bash) and Linux (piped input)
 - [ ] Verify file permissions handled correctly on Unix-like systems
 - [ ] Test with different git versions (2.x, 3.x)
-- [ ] Test with different shell environments (bash, zsh, fish)
+- [ ] Test with different shell environments (bash, zsh, fish) — bash verified via Git Bash and Linux; zsh/fish unavailable
+
+> Verified on Windows cmd, PowerShell, Git Bash (MSYS2), and Linux (WSL2 Ubuntu, Node 22.24.0 + Python 3.14.4). macOS is unavailable in this environment, so those checks remain open.
 
 ### 0.7 Performance & Reliability
 
@@ -300,18 +302,16 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Set up Python type checking (mypy or pyright)
 - [x] Set up Python testing (pytest)
 - [x] Set up Python coverage (coverage.py or pytest-cov)
-- [ ] Test on Python 3.8 (minimum supported)
-- [ ] Test on Python 3.9
 - [x] Test on Python 3.10
 - [x] Test on Python 3.11
 - [x] Test on Python 3.12
 - [x] Test on Python 3.13 (if released)
 - [x] Test on Python 3.14
 - [x] Set up `tox` or `nox` for multi-version testing
-- [ ] Set up `.python-version` for pyenv users
+- [x] Set up `.python-version` for pyenv users
 - [x] Add `py.typed` marker for PEP 561 compliance
 
-> Notes: `requires-python >= 3.10` (mypy requires 3.10+). Multi-version testing via tox configured but not run locally (only Python 3.14 available). `.python-version` and older Python testing are deferred.
+> Notes: `requires-python >= 3.10` (mypy requires 3.10+); Python 3.8/3.9 are unsupported. Multi-version testing via tox configured but not run locally (only Python 3.14 available).
 
 ### 2.3 pre-commit Integration — Complete
 
@@ -320,12 +320,13 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Test hook setup: `pre-commit install`
 - [x] Verify hook runs on `git commit`
 - [x] Verify identical behavior to Node version
-- [ ] Test with `pre-commit` framework v3.x
-- [ ] Test with `pre-commit` framework v4.x (if released)
+- [x] Test with `pre-commit` framework v3.x — verified with 3.8.0
+- [x] Test with `pre-commit` framework v4.x (if released) — verified with 4.7.0
 - [x] Verify hook works with `pre-commit run --all-files`
 - [x] Verify hook works with `pre-commit run env-sync`
+- [x] Handle hooks running without an interactive terminal (stdin closed)
 
-> pre-commit framework testing not done yet (requires pre-commit to be installed, which is outside the dev environment).
+> Verified end-to-end with pre-commit 3.8.0 and 4.7.0 using a local `file:///D:/env-sync` hook in fresh scratch repositories: `pre-commit install`, drift auto-fix, retry-to-pass, and clean decline (no traceback) when `--yes` is not supplied. The bundled hook passes `--yes` because the `pre-commit` framework runs hooks without a terminal.
 
 ### 2.4 Parity Testing — Complete
 
@@ -347,18 +348,18 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 > Note: the Python build uses `--outdir dist-python` so it does not collide with the Node.js `dist/` (TypeScript output). `dist/` is reserved for the Node build; `dist-python/` holds the wheel + sdist used for local installs.
 
-- [x] Run full Python test suite — 69 tests passing
+- [x] Run full Python test suite — 129 tests passing
 - [x] Run Python linter and fix any issues — ruff clean
 - [x] Run Python formatter — black clean
 - [x] Build Python package — `python -m build --outdir dist-python` verified (wheel + sdist)
 - [x] Verify package installs correctly in a fresh environment — fresh venv `pip install` of the wheel verified (CLI `--version`/`--help` work)
 - [x] Verify `env-sync --help` works
 - [x] Verify `env-sync --version` works
-- [ ] Test pre-commit hook setup in fresh project
+- [x] Test pre-commit hook setup in fresh project
 - [x] Update README with Python installation instructions
 - [x] Update CHANGELOG with Python release notes
 
-> Pre-commit hook install verification in a fresh project remains an open local task.
+> Pre-commit hook install verified in fresh scratch repositories with pre-commit 3.8.0 and 4.7.0 (see 2.3).
 
 ---
 
@@ -474,10 +475,10 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 ### 5.4 Community
 
-- [ ] Contributor guidelines
-- [ ] Issue templates
-- [ ] PR templates
-- [ ] Code of conduct
+- [x] Contributor guidelines
+- [x] Issue templates
+- [x] PR templates
+- [x] Code of conduct
 - [ ] Set up Discord/Slack community
 - [ ] Set up GitHub Discussions
 - [ ] Create example projects using env-sync
@@ -487,6 +488,8 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 ---
 
 ## Monitoring & Analytics (Ongoing)
+
+> These are ongoing manual/optional tracking items. The project has no CI or analytics pipeline (removed by design; see CHANGELOG), so none of them are code-completable tasks.
 
 ### Success Metrics (from PRD)
 

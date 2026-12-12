@@ -350,3 +350,41 @@ These do actually prevent a commit — match the message against the table befor
 ### Lesson
 
 On Windows, a red PowerShell block around a native command says nothing about success or failure. Confirm the outcome with `git log --oneline -1` (or `$LASTEXITCODE`) instead of reading the color, and use the table above to tell a rendering artifact apart from a real hook failure.
+
+---
+
+## Issue 10: Python hook crashed with `EOFError` under the pre-commit framework
+
+**Status:** Resolved
+**Area:** `env_sync/prompt.py`, `src/prompt.ts`, `env_sync/cli.py`, `src/cli.ts`, `.pre-commit-hooks.yaml`
+
+### Symptom
+
+Running the Python hook through the `pre-commit` framework, the hook reported a traceback instead of the drift prompt:
+
+```
+Add missing variables to .env.example now? (Y/n): Traceback (most recent call last):
+  ...
+  File ".../env_sync/prompt.py", line 53, in prompt_confirm
+    return normalize_answer(input(question))
+                            ~~~~~^^^^^^^^
+EOFError: EOF when reading a line
+```
+
+The Node.js prompt had the related problem that `readline.question` never resolves when stdin closes, so the hook could hang indefinitely.
+
+### Root Cause
+
+The `pre-commit` framework (like most CI systems) runs hooks **without an interactive terminal** — stdin is closed or redirected from `/dev/null`. The interactive fix flow always called `input()` / `readline.question()`, so it either raised `EOFError` or waited forever for an answer that could never arrive. This path had never been exercised because pre-commit itself was not installed during earlier development.
+
+### Resolution
+
+- **Closed stdin now declines cleanly.** Python catches `EOFError`/`OSError` and returns `"no"`; Node.js listens for the readline `close` event and resolves `"no"` if no answer was given. Both print `No interactive terminal available — run env-sync again manually to apply the fix.` and exit `1` (commit blocked) instead of crashing or hanging.
+- **Added `--yes` / `-y`** to both CLIs to apply the fix without prompting.
+- **The bundled `.pre-commit-hooks.yaml` passes `--yes`**, so the framework auto-fixes the template, stages it, and fails the commit once for review; re-running the commit passes.
+- Added Node.js and Python tests for both paths (auto-fix and clean decline on closed stdin), plus Python prompt unit tests.
+- Documented the behavior and the `args: [--yes]` hook setup in the README.
+
+### Lesson
+
+Any prompt-based CLI must assume stdin can be closed or non-interactive — especially when distributed as a hook framework integration. Always test the real framework runner, not just a direct CLI invocation; frameworks routinely redirect stdin, and an untested `input()` call is a crash (or a hang) waiting to happen. Provide an explicit non-interactive flag for those environments.

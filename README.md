@@ -267,7 +267,7 @@ Both implementations share the same algorithm and produce identical output for t
 ### Node.js
 
 ```
-npm test          # 165 tests (vitest)
+npm test          # 167 tests (vitest)
 npm run lint      # ESLint
 npm run typecheck # TypeScript
 ```
@@ -275,7 +275,7 @@ npm run typecheck # TypeScript
 ### Python
 
 ```
-python -m pytest tests/          # 125 tests (pytest)
+python -m pytest tests/          # 129 tests (pytest)
 python -m ruff check env_sync tests  # linter
 python -m black --check env_sync tests  # formatter
 python -m mypy env_sync         # type checker

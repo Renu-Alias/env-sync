@@ -14,6 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `--ignore <list>` flag and `.env-syncignore` file: escape hatch for intentionally-untemplated variables, with `*`/`?` glob patterns.
 - `.env-syncignore` ancestor discovery: ignore files are found from the current directory upward, git-style, so a root ignore file applies in nested directories.
 
+### Added — Non-interactive hooks
+
+- `--yes` / `-y` flag: apply the detected fix without prompting, for CI and `pre-commit`.
+- The bundled `.pre-commit-hooks.yaml` now passes `--yes`, since the `pre-commit` framework runs hooks without an interactive terminal.
+
+### Fixed
+
+- Running without a usable stdin (e.g. under `pre-commit`, CI, or a closed pipe) no longer crashes with an `EOFError` traceback (Python) or hangs (Node.js). env-sync now declines cleanly, prints a hint, and exits `1`; use `--yes` to apply the fix non-interactively.
+
 ### Removed
 
 - `--ci` flag and its non-interactive drift check.
@@ -41,9 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Linting (ruff), formatting (black), type checking (mypy), and coverage (pytest-cov) configured.
 - README updated with Python installation instructions and dual-ecosystem tech stack description.
 
-## [1.0.0] - 2026-09-02
+## [1.0.0] - 2026-09-04
 
-### Added
+### Added — Initial release
 
 - Initial release of `env-sync`: a zero-config git pre-commit hook that keeps `.env` and `.env.example` in sync.
 - `.env` / `.env.example` parser that extracts variable names only (never values).
