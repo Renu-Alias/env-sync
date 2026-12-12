@@ -1,11 +1,28 @@
 {
-  "name": "env-sync",
-  "version": "1.2.0",
+  "name": "env-sync-cli",
+  "version": "1.2.1",
   "description": "Zero-config dotenv checker — a git pre-commit hook that keeps your .env and .env.example in sync",
   "type": "module",
   "main": "./dist/cli.js",
   "bin": {
     "env-sync": "./bin/env-sync"
+  },
+  "files": [
+    "dist",
+    "bin",
+    ".pre-commit-hooks.yaml"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Renu-Alias/env-sync.git"
+  },
+  "homepage": "https://github.com/Renu-Alias/env-sync#readme",
+  "bugs": {
+    "url": "https://github.com/Renu-Alias/env-sync/issues"
+  },
+  "author": "env-sync contributors",
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc",
@@ -19,7 +36,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "prepare": "husky && npm run build"
+    "prepare": "husky && npm run build",
+    "prepublishOnly": "npm run typecheck && npm run lint && npm test"
   },
   "keywords": [
     "env",
@@ -32,7 +50,7 @@
     "husky"
   ],
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=22.0.0"
   },
   "license": "MIT",
   "peerDependenciesMeta": {

@@ -83,8 +83,7 @@ Commit proceeding...
 ### Node.js (primary, via Husky)
 
 ```
-npm install --save-dev husky
-npm install --save-dev /path/to/env-sync
+npm install --save-dev husky env-sync-cli
 npx husky init
 # then add "npx env-sync" to .husky/pre-commit
 ```
@@ -95,18 +94,14 @@ npx husky init
 
 ```yaml
 repos:
-  - repo: local
+  - repo: https://github.com/Renu-Alias/env-sync
+    rev: v1.2.1
     hooks:
       - id: env-sync
-        name: env-sync
-        entry: env-sync
-        language: python
-        args: [--yes]
-        pass_filenames: false
 ```
 
 ```
-pip install /path/to/env-sync/dist-python/*.whl
+pip install env-sync-cli   # only needed to run the CLI manually
 pre-commit install
 ```
 
@@ -132,7 +127,7 @@ Rationale:
 
 - **Reach:** the primary `.env`/`.env.example` audience skews JS/TS and full-stack web, where Husky is already the standard git-hook tool.
 - **Low friction:** many Node repos already have Husky installed (often for `lint-staged`), so adding env-sync is typically one extra line in an existing `.husky/pre-commit` file.
-- **Simple distribution:** `npm install --save-dev /path/to/env-sync` fits directly into existing `package.json` / `devDependencies` workflows.
+- **Simple distribution:** `npm install --save-dev env-sync-cli` fits directly into existing `package.json` / `devDependencies` workflows.
 - **Stack-agnostic core logic:** parsing `.env` lines, diffing variable names, and prompting y/n is trivial in any language, so ecosystem fit — not technical capability — is the deciding factor.
 
 **Secondary/community-supported: Python + `pre-commit` framework**, built on the same core diffing logic, maintained for teams already standardized on that framework.

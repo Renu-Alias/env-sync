@@ -2,7 +2,7 @@
 
 This roadmap sequences env-sync from MVP through broader ecosystem support, informed by the PRD's goals, non-goals, and open questions.
 
-**Status:** feature-complete (v1.2.0). Phases 0–5 (in-repo scope) are done. Remaining work is external or adoption-dependent: editor integrations, community outreach, publishing, and hardware/OS-specific testing.
+**Status:** feature-complete (v1.2.1). Phases 0–5 (in-repo scope) are done. Remaining work is external or adoption-dependent: editor integrations, community outreach, publishing, and hardware/OS-specific testing.
 
 **Last Updated:** December 2026
 
@@ -33,7 +33,7 @@ Goal: prove the core diffing + prompt loop works reliably before wiring it into 
 
 Goal: ship the primary, recommended path described in the PRD.
 
-- Package as a Node module installable from a local checkout (`npm install --save-dev /path/to/env-sync`).
+- Package as a Node module (`npm install --save-dev env-sync-cli`; local checkouts are supported for development).
 - Husky integration path documented and tested (`npx husky init` + `npx env-sync` in `.husky/pre-commit`).
 - Interactive fix flow: on confirmation, append missing variable names (no values) to `.env.example`, `git add` it, allow commit to proceed.
 - Handle edge cases: clear error messages when `.env` or `.env.example` don't exist yet.

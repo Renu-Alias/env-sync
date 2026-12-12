@@ -6,7 +6,7 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "env-sync": "file:../..",
+    "env-sync-cli": "file:../..",
     "husky": "^9.0.0"
   }
 }

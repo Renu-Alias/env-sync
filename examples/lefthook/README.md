@@ -8,8 +8,8 @@ non-interactively, so the example passes `--yes`.
 npm install --save-dev lefthook
 npx lefthook install
 
-# Install env-sync from a local checkout.
-npm install --save-dev /path/to/env-sync
+# Install env-sync (use `npm install --save-dev /path/to/env-sync` for a local checkout).
+npm install --save-dev env-sync-cli
 
 cp .env.example .env
 echo "SERVICE_URL=http://localhost:3000" >> .env

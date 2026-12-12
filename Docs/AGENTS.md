@@ -2,7 +2,7 @@
 
 ## Current State
 
-Phases 0–5 (in-repo scope) complete and released as v1.2.0. Phases 1–4 delivered the Node.js + Husky and Python + pre-commit implementations, Phase 3 hardening, and the full Phase 4 scope expansion (`--reverse`, `--files`, `--ignore` + `.env-syncignore`, multi-file pairs). Phase 5 added the optional JSON config file (`env-sync.config.json`), Lefthook/framework-agnostic runner docs, and example projects; editor integrations and community outreach remain out of scope for this repository. Install and use env-sync from a local checkout. Pre-commit integration is verified end-to-end with pre-commit 3.8.0 and 4.7.0; the bundled hook passes `--yes` because hook frameworks run without a terminal. Both implementations are verified on Windows (cmd/PowerShell/Git Bash) and Linux (WSL2 Ubuntu).
+Phases 0–5 (in-repo scope) complete and released as v1.2.1. The published package name is `env-sync-cli` on npm and PyPI; the installed command remains `env-sync`. Phases 1–4 delivered the Node.js + Husky and Python + pre-commit implementations, Phase 3 hardening, and the full Phase 4 scope expansion (`--reverse`, `--files`, `--ignore` + `.env-syncignore`, multi-file pairs). Phase 5 added the optional JSON config file (`env-sync.config.json`), Lefthook/framework-agnostic runner docs, and example projects; editor integrations and community outreach remain out of scope for this repository. Install with `npm install --save-dev env-sync-cli` or `pip install env-sync-cli`, or from a local checkout for development. Pre-commit integration is verified end-to-end with pre-commit 3.8.0 and 4.7.0; the bundled hook passes `--yes` because hook frameworks run without a terminal. Both implementations are verified on Windows (cmd/PowerShell/Git Bash) and Linux (WSL2 Ubuntu).
 
 ## Key Documentation
 
@@ -71,5 +71,6 @@ tox.ini                # multi-version testing
 - Both implementations use identical algorithm and produce identical behavior
 - Closed stdin (pre-commit, CI, closed pipe) declines the fix cleanly and exits 1; `--yes`/`-y` applies it non-interactively (used by `.pre-commit-hooks.yaml`)
 - `env-sync.config.json` is optional and discovered upward; supports only `files` and `ignore`; invalid config exits `4`. Both language implementations validate identically
+- npm package name is `env-sync-cli` (not `env-sync`, which is an unrelated npm package); the binary is still `env-sync`. `package.json` uses a `files` allowlist so `dist/` is included in the published tarball
 - `appendVariablesToEnvExample` / `append_variables_to_env_example` return whether the file was created (drives the first-run "created" message)
 - README documents `--no-verify` behavior, security notes, performance benchmarks, and known limitations

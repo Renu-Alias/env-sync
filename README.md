@@ -4,7 +4,7 @@
 
 Zero-config dotenv checker — a git pre-commit hook that keeps your `.env` and `.env.example` in sync, automatically.
 
-> **Status:** feature-complete as of v1.2.0. The defined scope (Node/Husky, Python/pre-commit, Lefthook, multi-file, ignore rules, optional JSON config) is implemented and tested on Windows and Linux.
+> **Status:** feature-complete as of v1.2.1. The defined scope (Node/Husky, Python/pre-commit, Lefthook, multi-file, ignore rules, optional JSON config) is implemented and tested on Windows and Linux.
 
 ## What it does
 
@@ -31,13 +31,14 @@ Commit proceeding...
 
 ## Installation
 
-env-sync is a plain CLI, so it works with any git hook runner. Installation is documented for Node.js (Husky), Python (pre-commit), and Lefthook; see [`examples/`](examples) for complete example projects. Install it from a local checkout of this repository.
+env-sync is published as **`env-sync-cli`** on npm and PyPI; the command it installs is **`env-sync`**. It is a plain CLI, so it works with any git hook runner. Installation is documented for Node.js (Husky), Python (pre-commit), and Lefthook; see [`examples/`](https://github.com/Renu-Alias/env-sync/tree/main/examples) for complete example projects.
+
+> An unrelated package already owns the name `env-sync` on npm. Install `env-sync-cli` first (or run `npx env-sync-cli`); a bare `npx env-sync` before installation resolves that unrelated package.
 
 ### Node.js projects (via Husky)
 
 ```
-npm install --save-dev husky
-npm install --save-dev /path/to/env-sync
+npm install --save-dev husky env-sync-cli
 npx husky init
 ```
 
@@ -51,43 +52,31 @@ npx env-sync
 
 ### Python projects (via pre-commit framework)
 
-Build and install the Python package from a local checkout:
-
-```
-cd /path/to/env-sync
-python -m build --outdir dist-python
-pip install dist-python/*.whl
-```
-
-Or install editable for development:
-
-```
-pip install -e /path/to/env-sync
-```
-
-Then add a local hook definition to `.pre-commit-config.yaml`:
+Add the hook to `.pre-commit-config.yaml`:
 
 ```yaml
 repos:
-  - repo: local
+  - repo: https://github.com/Renu-Alias/env-sync
+    rev: v1.2.1
     hooks:
       - id: env-sync
-        name: env-sync
-        entry: env-sync
-        language: python
-        args: [--yes]
-        pass_filenames: false
 ```
 
-Then run:
+Then run `pre-commit install`. The hook installs env-sync from the pinned repository revision, so no separate `pip install` is needed for the hook itself.
+
+To run the CLI manually, install the package:
 
 ```
-pre-commit install
+pip install env-sync-cli
 ```
 
-> The `pre-commit` framework runs hooks without an interactive terminal, so the documented hook passes `--yes` to apply the fix non-interactively. Without `--yes`, env-sync reports the drift, declines the fix cleanly, and blocks the commit.
+> The `pre-commit` framework runs hooks without an interactive terminal, so the bundled hook passes `--yes` to apply the fix non-interactively. Without `--yes`, env-sync reports the drift, declines the fix cleanly, and blocks the commit.
 
 ### Lefthook projects
+
+```
+npm install --save-dev env-sync-cli
+```
 
 Add env-sync to `lefthook.yml`:
 
@@ -102,7 +91,25 @@ Then run `lefthook install`. Lefthook also runs hook commands without a terminal
 
 ### Any other hook runner
 
-env-sync is framework-agnostic: configure your runner to execute `npx env-sync --yes` (Node install) or `env-sync --yes` (global/Python install). See [`examples/`](examples) for Husky, pre-commit, and Lefthook projects.
+env-sync is framework-agnostic: configure your runner to execute `npx env-sync --yes` (Node install) or `env-sync --yes` (global/Python install). Without a local install, `npx env-sync-cli --yes` fetches the package and runs the same binary. See [`examples/`](https://github.com/Renu-Alias/env-sync/tree/main/examples) for Husky, pre-commit, and Lefthook projects.
+
+### From a local checkout (development)
+
+```
+npm install --save-dev /path/to/env-sync
+```
+
+```
+pip install -e /path/to/env-sync
+```
+
+To build the Python wheel and sdist locally:
+
+```
+cd /path/to/env-sync
+python -m build --outdir dist-python
+pip install dist-python/*.whl
+```
 
 ## How it works
 
@@ -282,7 +289,7 @@ For a read-only audit of the current working tree, `env-sync --dry-run` reports 
 - env-sync **never** reads, stores, prints, or logs secret _values_ — only variable names are parsed and compared.
 - The interactive fix appends just `VAR=` placeholders (name only) to `.env.example`; values are never written.
 - The `.env.example` file it creates may contain placeholders only because values come from variable names, not from `.env`.
-- Issues should be reported per [`SECURITY.md`](Docs/SECURITY.md).
+- Issues should be reported per [`SECURITY.md`](https://github.com/Renu-Alias/env-sync/blob/main/Docs/SECURITY.md).
 
 ## Performance
 
@@ -295,7 +302,7 @@ Verified benchmarks (both Node.js and Python implementations):
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](Docs/CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](Docs/CODE_OF_CONDUCT.md). Security issues should be reported per [`SECURITY.md`](Docs/SECURITY.md). See [`CHANGELOG.md`](Docs/CHANGELOG.md) for the change log.
+See [`CONTRIBUTING.md`](https://github.com/Renu-Alias/env-sync/blob/main/Docs/CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](https://github.com/Renu-Alias/env-sync/blob/main/Docs/CODE_OF_CONDUCT.md). Security issues should be reported per [`SECURITY.md`](https://github.com/Renu-Alias/env-sync/blob/main/Docs/SECURITY.md). See [`CHANGELOG.md`](https://github.com/Renu-Alias/env-sync/blob/main/Docs/CHANGELOG.md) for the change log.
 
 ## Tech stack
 
@@ -311,7 +318,7 @@ env-sync ships implementations for two ecosystems:
 **Python + pre-commit** (secondary):
 
 - For teams already using the `pre-commit` framework, env-sync provides a drop-in hook.
-- Installing from a local wheel (`pip install dist-python/*.whl`) adds no runtime dependencies.
+- Installing `env-sync-cli` from PyPI (`pip install env-sync-cli`) adds no runtime dependencies.
 - Same core algorithm and identical behavior as the Node.js version.
 
 Both implementations share the same algorithm and produce identical output for the same `.env` pairs.

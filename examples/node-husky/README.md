@@ -1,9 +1,12 @@
 # Node.js + Husky example
 
 ```bash
-# From this directory (adjust the env-sync path if your checkout differs):
+# From this directory (installs the local checkout through file:../..):
 npm install
 ```
+
+In a real project, install the published package with
+`npm install --save-dev env-sync-cli` instead.
 
 `.husky/pre-commit` runs `npx env-sync`. The optional
 `env-sync.config.json` checks `.env` and `.env.local` (each paired with its

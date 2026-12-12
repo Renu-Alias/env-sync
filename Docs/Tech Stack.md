@@ -6,7 +6,7 @@
 
 - **Reach.** Your primary market (people using `.env`/`.env.example`) skews heavily toward JS/TS and full-stack web projects. Husky + npm hooks are already the de facto standard in that ecosystem — many repos already have Husky installed for lint-staged, so adding your hook is a one-liner, not a new dependency category.
 
-- **Distribution is simpler.** `npm install --save-dev /path/to/env-sync` fits naturally into an existing `package.json` and `devDependencies` workflow. The Python route requires the separate `pre-commit` framework to already be adopted by the team — a smaller, more fragmented audience compared to Node projects.
+- **Distribution is simpler.** `npm install --save-dev env-sync-cli` fits naturally into an existing `package.json` and `devDependencies` workflow. The Python route requires the separate `pre-commit` framework to already be adopted by the team — a smaller, more fragmented audience compared to Node projects.
 
 - **Lower friction to try.** Node projects are more likely to already have a `.husky/` folder, so your install command is often just one more line in an existing file rather than a new tool to adopt.
 

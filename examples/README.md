@@ -2,7 +2,8 @@
 
 Minimal example projects showing how to wire env-sync into the supported hook
 runners. Each example is self-contained documentation — copy the relevant files
-into your own repository and adjust the install path to your env-sync checkout.
+into your own repository and install `env-sync-cli` (`npm` or `pip`), or point
+the dependency at a local checkout.
 
 | Example                                  | Hook runner | Entry point          |
 | ---------------------------------------- | ----------- | -------------------- |

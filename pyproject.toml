@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=68.0", "setuptools-scm>=8.0"]
+requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "env-sync"
-version = "1.2.0"
+name = "env-sync-cli"
+version = "1.2.1"
 description = "Zero-config dotenv checker — a pre-commit hook that keeps your .env and .env.example in sync"
 readme = "README.md"
 license = "MIT"
@@ -12,7 +12,7 @@ requires-python = ">=3.10"
 authors = [{ name = "env-sync contributors" }]
 keywords = ["env", "dotenv", "pre-commit", "hook", "env.example", "sync", "git"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
@@ -26,6 +26,12 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Renu-Alias/env-sync#readme"
+Repository = "https://github.com/Renu-Alias/env-sync"
+Changelog = "https://github.com/Renu-Alias/env-sync/blob/main/Docs/CHANGELOG.md"
+Issues = "https://github.com/Renu-Alias/env-sync/issues"
 
 [project.scripts]
 env-sync = "env_sync.cli:main"

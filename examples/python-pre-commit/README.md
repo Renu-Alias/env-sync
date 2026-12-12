@@ -26,9 +26,10 @@ repos:
       - id: env-sync
         name: env-sync
         entry: env-sync
-        language: python
+        language: system
         args: [--yes]
         pass_filenames: false
 ```
 
-and install env-sync with `pip install -e /path/to/env-sync`.
+and install env-sync with `pip install env-sync-cli` (or
+`pip install -e /path/to/env-sync` for a checkout).

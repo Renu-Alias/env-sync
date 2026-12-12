@@ -5,7 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.1] - 2026-12-12
+
+### Changed
+
+- Published package names are now `env-sync-cli` on npm and PyPI (`env-sync` was already taken on npm). The installed command remains `env-sync`.
+- The npm package now ships only `dist/`, `bin/`, and `.pre-commit-hooks.yaml`, and declares repository, homepage, bugs, and publish configuration metadata.
+- Minimum Node.js version is now 22 (the version this release is tested on). Python metadata declares Production/Stable and links to the repository.
+
+### Fixed
+
+- The npm tarball no longer omits the compiled `dist/` directory, which previously made the packed CLI fail with `ERR_MODULE_NOT_FOUND`.
 
 ## [1.2.0] - 2026-12-12
 

@@ -2,7 +2,7 @@
 
 Comprehensive task list for building env-sync from scratch.
 
-> **Status:** the defined product scope (Phases 0–5 in-repo) is complete as of v1.2.0. The only unchecked items left are external: macOS/zsh/fish/git-3.x testing, editor integrations (separate projects), community accounts/outreach, and adoption metrics.
+> **Status:** the defined product scope (Phases 0–5 in-repo) is complete as of v1.2.1. Packages are published as `env-sync-cli` on npm and PyPI; the command is `env-sync`. The only unchecked items left are external: macOS/zsh/fish/git-3.x testing, editor integrations (separate projects), community accounts/outreach, and adoption metrics.
 
 ---
 
@@ -362,7 +362,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 - [x] Update README with Python installation instructions
 - [x] Update CHANGELOG with Python release notes
 
-> Pre-commit hook install verified in fresh scratch repositories with pre-commit 3.8.0 and 4.7.0 (see 2.3), including the published `rev: v1.2.0` GitHub reference used by `examples/python-pre-commit`.
+> Pre-commit hook install verified in fresh scratch repositories with pre-commit 3.8.0 and 4.7.0 (see 2.3), including the published `rev: v1.2.1` GitHub reference used by `examples/python-pre-commit`.
 
 ---
 
@@ -445,7 +445,7 @@ Implemented as a standalone Python package (`env_sync/`) using the same algorith
 
 ## Phase 5: Ecosystem Breadth — In-repo scope complete
 
-> In-repo scope completed in v1.2.0. Editor integrations and community outreach remain deferred (separate toolchains/accounts).
+> In-repo scope completed in v1.2.0/v1.2.1. Editor integrations and community outreach remain deferred (separate toolchains/accounts).
 
 ### 5.1 Additional Hook Frameworks
 
