@@ -50,7 +50,7 @@ export function CopyButton({ text, label = "Copy" }: CopyButtonProps) {
   return (
     <button
       type="button"
-      className={`copy-button${copied ? " is-copied" : ""}`}
+      className={`copy-btn${copied ? " is-copied" : ""}`}
       onClick={handleCopy}
       aria-label={copied ? "Copied to clipboard" : `${label} to clipboard`}
     >

@@ -3,10 +3,10 @@ import { CodeBlock } from "./CodeBlock";
 
 type TabId = "node" | "python" | "lefthook";
 
-const TABS: Array<{ id: TabId; label: string; meta: string }> = [
-  { id: "node", label: "Node.js", meta: "Husky" },
-  { id: "python", label: "Python", meta: "pre-commit" },
-  { id: "lefthook", label: "Lefthook", meta: "any project" },
+const TABS: Array<{ id: TabId; label: string }> = [
+  { id: "node", label: "Node.js" },
+  { id: "python", label: "Python" },
+  { id: "lefthook", label: "Lefthook" },
 ];
 
 export function InstallTabs() {
@@ -57,8 +57,7 @@ export function InstallTabs() {
             onClick={() => setActive(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
-            <span>{tab.label}</span>
-            <small>{tab.meta}</small>
+            {tab.label}
           </button>
         ))}
       </div>
@@ -77,9 +76,8 @@ npx husky init`}
           />
           <CodeBlock title="2 · .husky/pre-commit" code="npx env-sync" />
           <p className="tab-note">
-            The npm package is <code>env-sync-cli</code>; the command it
-            installs is <code>env-sync</code>. Commit once and the hook takes
-            over.
+            Husky runs the hook before every commit. No other configuration is
+            required.
           </p>
         </div>
       ) : null}
@@ -101,7 +99,7 @@ npx husky init`}
           />
           <CodeBlock title="2 · Activate the hook" code="pre-commit install" />
           <p className="tab-note">
-            The hook installs env-sync from the pinned GitHub revision. Run{" "}
+            pre-commit installs env-sync from the pinned revision. Run{" "}
             <code>pip install env-sync-cli</code> only if you also want the CLI
             available directly.
           </p>

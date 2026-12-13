@@ -1,16 +1,8 @@
 import type { ReactNode } from "react";
 import { CodeBlock } from "./components/CodeBlock";
 import { InstallTabs } from "./components/InstallTabs";
-import {
-  ArrowUpRightIcon,
-  CheckIcon,
-  GitHubIcon,
-  ShieldIcon,
-  TerminalIcon,
-} from "./components/Icons";
+import { ArrowUpRightIcon, GitHubIcon, TerminalIcon } from "./components/Icons";
 import { useLatestVersion } from "./hooks/useLatestVersion";
-import { useReveal } from "./hooks/useReveal";
-import { useScrollProgress } from "./hooks/useScrollProgress";
 
 const links = {
   github: "https://github.com/Renu-Alias/env-sync",
@@ -26,52 +18,49 @@ const links = {
 
 const problems = [
   {
-    number: "01",
-    title: "Works on my machine",
-    body: "You add a key to .env, ship the feature, and forget the placeholder. The app runs locally — and only locally.",
+    title: "Works locally",
+    body: "A key is added to .env, the feature ships, and the template is never updated.",
   },
   {
-    number: "02",
-    title: "Onboarding roulette",
-    body: "A teammate clones the repo, runs the app, and hits an undefined environment variable with no clue which one is missing.",
+    title: "Breaks onboarding",
+    body: "A fresh clone starts with an undefined variable and no clear indication of what is missing.",
   },
   {
-    number: "03",
-    title: "Failures far from the cause",
-    body: "The breakage surfaces at runtime or in CI, long after the commit that caused it. Debugging starts from the wrong end.",
+    title: "Fails late",
+    body: "The error surfaces at runtime or in CI, after the commit is already in history.",
   },
 ];
 
-const features = [
+const capabilities = [
   {
-    token: "#",
-    title: "Names, never values",
-    body: "Only the text before = is read. Secrets are never parsed, stored, logged, or transmitted.",
+    term: "Names only",
+    detail:
+      "Only the text before = is read. Values are never parsed, printed, stored, or transmitted.",
   },
   {
-    token: "{}",
-    title: "Zero config by default",
-    body: "Works out of the box. Add an optional env-sync.config.json only when you need custom files or ignore patterns.",
+    term: "Zero configuration",
+    detail:
+      ".env and .env.example are checked by default. env-sync.config.json is optional.",
   },
   {
-    token: "⋮",
-    title: "Multi-file aware",
-    body: "Check .env, .env.local, .env.production, or your own list — each file paired with its own template.",
+    term: "Multiple files",
+    detail:
+      "Use --files or config entries for .env.local, .env.production, and their templates.",
   },
   {
-    token: "↔",
-    title: "Reverse drift",
-    body: "Find placeholders in .env.example that no longer exist in .env and offer to remove them.",
+    term: "Reverse mode",
+    detail:
+      "--reverse finds placeholders that no longer exist in .env and offers to remove them.",
   },
   {
-    token: "*",
-    title: "Ignore rules",
-    body: "Use .env-syncignore, --ignore, or config patterns for variables that are intentionally machine-local.",
+    term: "Ignore rules",
+    detail:
+      ".env-syncignore, --ignore, and config patterns exclude variables that are intentionally local.",
   },
   {
-    token: ">_",
-    title: "Any hook runner",
-    body: "Husky, pre-commit, Lefthook, plain git hooks, or CI. One CLI with identical behavior everywhere.",
+    term: "Any runner",
+    detail:
+      "Husky, pre-commit, Lefthook, plain git hooks, or CI. One CLI with identical output.",
   },
 ];
 
@@ -79,91 +68,84 @@ const resources = [
   {
     label: "GitHub",
     href: links.github,
-    badge: "GH",
-    icon: true,
     description: "Source code, issues, and tagged releases.",
   },
   {
     label: "npm",
     href: links.npm,
-    badge: "npm",
-    description: "Install the Node.js package with npm.",
+    description: "env-sync-cli for Node.js projects.",
   },
   {
     label: "PyPI",
     href: links.pypi,
-    badge: "Py",
-    description: "Install the Python package with pip.",
+    description: "env-sync-cli for Python projects.",
   },
   {
-    label: "Docs",
+    label: "Documentation",
     href: links.docs,
-    badge: "Docs",
-    description: "Flags, config, exit codes, and troubleshooting.",
+    description: "Flags, configuration, and exit codes.",
   },
   {
     label: "Changelog",
     href: links.changelog,
-    badge: "Log",
-    description: "Every feature and fix, release by release.",
+    description: "Release notes for every version.",
   },
   {
     label: "Examples",
     href: links.examples,
-    badge: "Ex",
     description: "Complete Husky, pre-commit, and Lefthook projects.",
   },
 ];
 
 const faqs = [
   {
-    question: "Is it really zero-config?",
+    question: "Is configuration required?",
     answer:
-      "Yes. The default behavior checks .env against .env.example with no setup beyond installing the hook. An optional env-sync.config.json can add custom file pairs and ignore patterns when a team needs them.",
+      "No. The default run checks .env against .env.example. An optional env-sync.config.json adds custom file pairs and ignore patterns.",
   },
   {
-    question: "Does env-sync read my secret values?",
+    question: "Does it read secret values?",
     answer:
-      "No. It extracts only variable names — the text before the first = — and compares those. Values are never parsed, printed, stored, or sent anywhere.",
+      "No. env-sync extracts variable names only — the text before the first = — and compares those. Values are never parsed, printed, stored, or sent anywhere.",
   },
   {
-    question: "What happens in CI or another non-interactive shell?",
+    question: "What happens in CI or a non-interactive hook?",
     answer:
-      "Without a terminal, env-sync reports the drift, declines the fix cleanly, and exits 1. Pass --yes to apply the fix without prompting, which is why the bundled pre-commit hook and the Lefthook example use it.",
+      "env-sync reports the drift, declines the fix, and exits 1. Pass --yes to apply the fix without a prompt; the bundled pre-commit hook and the Lefthook example do this.",
   },
   {
-    question: "Can it check more than one env file?",
+    question: "Can it check more than one file?",
     answer:
-      "Yes. --files .env,.env.local,.env.production checks several pairs in one run, or set a files list in env-sync.config.json. Each file is compared with <file>.example.",
+      "Yes. --files .env,.env.local checks each file against <file>.example, or set a files list in env-sync.config.json.",
   },
   {
-    question: "Why is the npm package called env-sync-cli?",
+    question: "What do the exit codes mean?",
     answer:
-      "An unrelated package already owns the name env-sync on npm. The published package is env-sync-cli on npm and PyPI, but the installed command is still env-sync.",
+      "0 means no drift, 1 means blocked or declined, 2 means fixed, 3 is a git error, and 4 is an invalid configuration.",
   },
   {
-    question: "How do I skip the hook for one commit?",
+    question: "Why is the package called env-sync-cli?",
     answer:
-      "Use git commit --no-verify. env-sync is a local safeguard, not a server-side guarantee, so it can always be bypassed deliberately.",
+      "An unrelated package owns the name env-sync on npm. The published package is env-sync-cli on npm and PyPI, but the installed command remains env-sync.",
+  },
+  {
+    question: "How do I bypass the hook?",
+    answer:
+      "Use git commit --no-verify. env-sync is a local safeguard, not a server-side check, so it can be bypassed deliberately.",
   },
 ];
 
-function SectionHeading({
+function SectionHead({
   eyebrow,
   title,
   lead,
-  centered = false,
 }: {
   eyebrow: string;
   title: ReactNode;
   lead?: string;
-  centered?: boolean;
 }) {
   return (
-    <div
-      className={`section-head${centered ? " is-centered" : ""}`}
-      data-reveal
-    >
+    <div className="section-head">
       <p className="eyebrow">{eyebrow}</p>
       <h2>{title}</h2>
       {lead ? <p className="section-lead">{lead}</p> : null}
@@ -173,53 +155,43 @@ function SectionHeading({
 
 function App() {
   const version = useLatestVersion();
-  const progress = useScrollProgress();
-  useReveal();
 
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <div
-        className="progress-bar"
-        style={{ transform: `scaleX(${progress})` }}
-        aria-hidden="true"
-      />
 
       <header className="site-header">
         <div className="container header-inner">
-          <a className="brand" href="#top" aria-label="env-sync home">
-            <span className="brand-mark">
-              <TerminalIcon />
-            </span>
-            <span className="brand-name">env-sync</span>
-          </a>
-
-          <nav className="nav" aria-label="Primary">
-            <a href="#how">How it works</a>
-            <a href="#features">Features</a>
-            <a href="#install">Install</a>
-            <a href="#resources">Resources</a>
-            <a href="#faq">FAQ</a>
-          </nav>
-
-          <div className="header-actions">
+          <div className="brand">
+            <a className="brand-link" href="#top" aria-label="env-sync home">
+              <span className="brand-mark">
+                <TerminalIcon />
+              </span>
+              <span className="brand-name">env-sync</span>
+            </a>
             <a
-              className="version-chip"
+              className="brand-version"
               href={links.npm}
               target="_blank"
               rel="noreferrer noopener"
               title="Latest version on npm"
             >
-              <span className="pulse" aria-hidden="true" />v
-              <span>{version}</span>
+              v{version}
             </a>
-            <a
-              className="button header-install"
-              href="#install"
-              aria-label="Jump to installation"
-            >
+          </div>
+
+          <nav className="nav" aria-label="Primary">
+            <a href="#how">How it works</a>
+            <a href="#capabilities">Capabilities</a>
+            <a href="#install">Install</a>
+            <a href="#resources">Links</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+
+          <div className="header-actions">
+            <a className="btn btn-primary btn-small" href="#install">
               Install
             </a>
             <a
@@ -237,296 +209,233 @@ function App() {
 
       <main id="main">
         <section className="hero" id="top">
-          <div className="hero-glow" aria-hidden="true" />
           <div className="container hero-grid">
             <div className="hero-copy">
-              <a
-                className="release-pill"
-                href={links.npm}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                <span className="pulse" aria-hidden="true" />
-                <span>Latest release</span>
-                <strong>v{version}</strong>
-                <ArrowUpRightIcon />
-              </a>
-
+              <p className="eyebrow">Git pre-commit hook</p>
               <h1>
-                Keep <code>.env</code> and <code>.env.example</code>{" "}
-                <span className="accent">in sync</span> before every commit.
+                Keep <code>.env</code> and <code>.env.example</code> in sync.
               </h1>
-
               <p className="lede">
-                env-sync is a zero-config pre-commit hook that catches
-                environment variables missing from your template, then offers to
-                fix and stage them. It compares names only — never secrets.
+                env-sync compares the variable names in your local env file with
+                the committed template. When a key is missing, it blocks the
+                commit, adds the placeholder, and stages the file. Values are
+                never read.
               </p>
 
               <div className="hero-actions">
-                <a className="button primary" href="#install">
-                  Install in 60 seconds
+                <a className="btn btn-primary" href="#install">
+                  Install env-sync
                 </a>
                 <a
-                  className="button ghost"
+                  className="btn btn-secondary"
                   href={links.github}
                   target="_blank"
                   rel="noreferrer noopener"
                 >
-                  View on GitHub
+                  View source
                   <ArrowUpRightIcon />
                 </a>
               </div>
 
-              <ul className="hero-points">
-                <li>
-                  <CheckIcon /> Node.js + Python
-                </li>
-                <li>
-                  <CheckIcon /> Husky, pre-commit, Lefthook
-                </li>
-                <li>
-                  <CheckIcon /> MIT licensed
-                </li>
-              </ul>
+              <p className="hero-meta">
+                MIT licensed <span aria-hidden="true">·</span> No runtime
+                dependencies <span aria-hidden="true">·</span> Node 22+{" "}
+                <span aria-hidden="true">·</span> Python 3.10+
+              </p>
             </div>
 
-            <div className="hero-demo" data-reveal>
-              <div className="terminal" aria-label="Example env-sync session">
-                <div className="terminal-bar">
-                  <span className="dot dot-red" aria-hidden="true" />
-                  <span className="dot dot-amber" aria-hidden="true" />
-                  <span className="dot dot-green" aria-hidden="true" />
-                  <span className="terminal-title">~/your-project</span>
-                </div>
-
-                <div className="terminal-body">
-                  <div className="t-line">
-                    <span className="t-prompt">$</span> git commit -m{" "}
-                    <span className="t-string">"feat: add billing"</span>
-                  </div>
-                  <div className="t-gap" />
-                  <div className="t-line t-warn">
-                    ⚠ 2 variables in .env are missing from .env.example
-                  </div>
-                  <div className="t-line t-indent">
-                    <span className="t-dim">STRIPE_SECRET_KEY</span>
-                  </div>
-                  <div className="t-line t-indent">
-                    <span className="t-dim">STRIPE_WEBHOOK_SECRET</span>
-                  </div>
-                  <div className="t-gap" />
-                  <div className="t-line">
-                    Add them to .env.example now?{" "}
-                    <span className="t-dim">(Y/n)</span>{" "}
-                    <span className="t-green">y</span>
-                  </div>
-                  <div className="t-gap" />
-                  <div className="t-line t-green">
-                    ✓ .env.example updated and staged
-                  </div>
-                  <div className="t-line t-green">Commit proceeding…</div>
-                </div>
+            <figure className="demo">
+              <div className="demo-header">
+                <span className="demo-title">pre-commit hook</span>
+                <span className="demo-lang">terminal</span>
               </div>
-
-              <div className="terminal-caption">
-                <ShieldIcon />
-                <span>Names only. Values never leave your machine.</span>
-              </div>
-            </div>
+              <pre className="demo-output">
+                <span className="demo-line">
+                  <span className="prompt">$</span> git commit -m{" "}
+                  <span className="string">"feat: add billing"</span>
+                </span>
+                <span className="demo-line"> </span>
+                <span className="demo-line warn">
+                  ⚠️ 2 variables found in .env but missing from .env.example:
+                </span>
+                <span className="demo-line muted">
+                  {"   - STRIPE_SECRET_KEY"}
+                </span>
+                <span className="demo-line muted">
+                  {"   - STRIPE_WEBHOOK_SECRET"}
+                </span>
+                <span className="demo-line"> </span>
+                <span className="demo-line">
+                  Add missing variables to .env.example now? (Y/n):{" "}
+                  <span className="input">y</span>
+                </span>
+                <span className="demo-line"> </span>
+                <span className="demo-line ok">
+                  ✅ .env.example updated and staged.
+                </span>
+                <span className="demo-line ok">Commit proceeding...</span>
+              </pre>
+              <figcaption className="demo-caption">
+                Only variable names are compared. Values stay on your machine.
+              </figcaption>
+            </figure>
           </div>
         </section>
 
-        <section className="stats" aria-label="Project facts">
-          <div className="container stats-grid">
-            <div data-reveal>
-              <strong>0</strong>
-              <span>runtime dependencies</span>
-            </div>
-            <div data-reveal>
-              <strong>2</strong>
-              <span>language ecosystems</span>
-            </div>
-            <div data-reveal>
-              <strong>1</strong>
-              <span>hook, every commit</span>
-            </div>
-            <div data-reveal>
-              <strong>MIT</strong>
-              <span>free and open source</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="problem">
+        <section className="section" id="why">
           <div className="container">
-            <SectionHeading
-              eyebrow="The problem"
-              title="The quiet bug that breaks every new checkout."
-              lead="Environment drift is invisible until someone else tries to run the project. env-sync moves that failure to commit time, where it is cheap to fix."
+            <SectionHead
+              eyebrow="Background"
+              title="Drift is found at the worst possible time."
+              lead="An .env.example file is only useful if it stays current. When it does not, the failure appears in a teammate's checkout or in CI, far from the commit that caused it."
             />
 
-            <div className="card-grid three">
+            <div className="column-list three">
               {problems.map((problem) => (
-                <article
-                  className="problem-card"
-                  key={problem.number}
-                  data-reveal
-                >
-                  <span className="card-number">{problem.number}</span>
+                <div className="column" key={problem.title}>
                   <h3>{problem.title}</h3>
                   <p>{problem.body}</p>
-                </article>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="section section-alt" id="how">
+        <section className="section section-bordered" id="how">
           <div className="container">
-            <SectionHeading
+            <SectionHead
               eyebrow="How it works"
-              title="One hook. Three steps. Nothing to remember."
-              lead="env-sync slots into the hook runner you already use and does one job: keep the template honest."
-              centered
+              title="One check, every commit."
+              lead="Install it once in the hook runner you already use. env-sync performs the comparison and nothing else."
             />
 
-            <div className="steps">
-              <article className="step" data-reveal>
-                <span className="step-number">01</span>
-                <h3>Install once</h3>
+            <div className="column-list three steps">
+              <div className="column">
+                <p className="column-index">01</p>
+                <h3>Install</h3>
                 <p>
                   Add env-sync to Husky, pre-commit, Lefthook, or any runner
-                  that can execute a command. The default setup needs no config
-                  file.
+                  that can execute a command.
                 </p>
                 <code className="inline-code">npx env-sync</code>
-              </article>
+              </div>
 
-              <article className="step" data-reveal>
-                <span className="step-number">02</span>
-                <h3>Commit normally</h3>
+              <div className="column">
+                <p className="column-index">02</p>
+                <h3>Commit</h3>
                 <p>
-                  On every commit, env-sync compares variable names in your
-                  local env file against the template and blocks the commit when
-                  something is missing.
+                  Before the commit lands, variable names in the local env file
+                  are compared with the template.
                 </p>
-                <code className="inline-code">git commit -m "ship it"</code>
-              </article>
+                <code className="inline-code">git commit -m "..."</code>
+              </div>
 
-              <article className="step" data-reveal>
-                <span className="step-number">03</span>
-                <h3>Fix and move on</h3>
+              <div className="column">
+                <p className="column-index">03</p>
+                <h3>Fix</h3>
                 <p>
-                  Approve the prompt — or pass --yes — and env-sync appends the
-                  placeholder, stages the template, and lets the commit proceed.
+                  Approve the prompt, or pass --yes in non-interactive hooks.
+                  The placeholder is appended and staged.
                 </p>
                 <code className="inline-code">env-sync --yes</code>
-              </article>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="section" id="features">
+        <section className="section" id="capabilities">
           <div className="container">
-            <SectionHeading
-              eyebrow="Features"
-              title="Small tool. Sharp edges handled."
-              lead="Everything you need to keep .env and .env.example aligned, without a runtime dependency or a required config file."
+            <SectionHead
+              eyebrow="Capabilities"
+              title="Small by design."
+              lead="No server, no database, and no runtime dependencies. The Node.js and Python implementations produce identical output for the same file pair."
             />
 
-            <div className="card-grid three">
-              {features.map((feature) => (
-                <article
-                  className="feature-card"
-                  key={feature.title}
-                  data-reveal
-                >
-                  <span className="feature-token">{feature.token}</span>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.body}</p>
-                </article>
+            <dl className="spec-list">
+              {capabilities.map((capability) => (
+                <div className="spec-row" key={capability.term}>
+                  <dt>{capability.term}</dt>
+                  <dd>{capability.detail}</dd>
+                </div>
               ))}
-            </div>
+            </dl>
           </div>
         </section>
 
-        <section className="section section-alt" id="install">
+        <section className="section section-bordered" id="install">
           <div className="container">
-            <SectionHeading
-              eyebrow="Install"
-              title="Pick your ecosystem. Copy the commands."
-              lead="The package is env-sync-cli on npm and PyPI. The command it installs is env-sync."
+            <SectionHead
+              eyebrow="Installation"
+              title="Install for your stack."
+              lead="The package is env-sync-cli on npm and PyPI. The installed command is env-sync."
             />
 
-            <div data-reveal>
-              <InstallTabs />
-            </div>
+            <InstallTabs />
 
-            <div className="install-foot" data-reveal>
+            <div className="install-manual">
               <div>
-                <h3>Plain git hooks, CI, or something else?</h3>
+                <h3>Other runners and CI</h3>
                 <p>
-                  Any runner can call the same CLI. Without a local install, use{" "}
-                  <code>npx env-sync-cli --yes</code>; after installing, use{" "}
-                  <code>env-sync --yes</code>.
+                  Any runner can execute the same command. Without a local
+                  install, use <code>npx env-sync-cli --yes</code>; after
+                  installing, use <code>env-sync --yes</code>.
                 </p>
               </div>
               <CodeBlock
-                title="Manual / CI"
+                title="Non-interactive"
                 code={`npx env-sync-cli --yes
 # or, after npm install -g / pip install
 env-sync --yes`}
               />
             </div>
+
+            <p className="note">
+              <strong>Note</strong> A bare <code>npx env-sync</code> resolves an
+              unrelated package on npm. Use <code>npx env-sync-cli</code> before
+              the first local install.
+            </p>
           </div>
         </section>
 
         <section className="section" id="resources">
           <div className="container">
-            <SectionHeading
-              eyebrow="Resources"
-              title="Everything else is one click away."
-              lead="Source, packages, documentation, release notes, and working example projects."
+            <SectionHead
+              eyebrow="Links"
+              title="Source, packages, and documentation."
+              lead="Everything is distributed through npm, PyPI, and GitHub. No other endpoints are required."
             />
 
-            <div className="resource-grid">
+            <div className="link-list">
               {resources.map((resource) => (
                 <a
-                  className="resource-card"
+                  className="link-row"
                   key={resource.label}
                   href={resource.href}
                   target="_blank"
                   rel="noreferrer noopener"
-                  data-reveal
                 >
-                  <span className="resource-badge" aria-hidden="true">
-                    {resource.icon ? <GitHubIcon /> : resource.badge}
-                  </span>
-                  <span className="resource-copy">
-                    <span className="resource-title">
-                      {resource.label}
-                      <ArrowUpRightIcon />
-                    </span>
-                    <span className="resource-description">
+                  <span className="link-copy">
+                    <span className="link-title">{resource.label}</span>
+                    <span className="link-description">
                       {resource.description}
                     </span>
                   </span>
+                  <ArrowUpRightIcon />
                 </a>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="section section-alt" id="faq">
+        <section className="section section-bordered" id="faq">
           <div className="container faq-layout">
-            <SectionHeading
+            <SectionHead
               eyebrow="FAQ"
-              title="Questions developers actually ask."
-              lead="If something is still unclear, open an issue on GitHub."
+              title="Questions."
+              lead="Open an issue on GitHub if something is still unclear."
             />
 
-            <div className="faq-list" data-reveal>
+            <div className="faq-list">
               {faqs.map((faq) => (
                 <details className="faq-item" key={faq.question}>
                   <summary>
@@ -539,100 +448,85 @@ env-sync --yes`}
             </div>
           </div>
         </section>
+      </main>
 
-        <section className="section cta-section">
-          <div className="container">
-            <div className="cta-card" data-reveal>
+      <footer className="site-footer">
+        <div className="container">
+          <div className="footer-inner">
+            <div className="footer-brand">
+              <a className="brand" href="#top" aria-label="env-sync home">
+                <span className="brand-mark">
+                  <TerminalIcon />
+                </span>
+                <span className="brand-name">env-sync</span>
+              </a>
+              <p>
+                A pre-commit hook for .env and .env.example. Names only, never
+                values.
+              </p>
+            </div>
+
+            <div className="footer-links">
               <div>
-                <p className="eyebrow">Ready when you are</p>
-                <h2>Stop shipping environment drift.</h2>
-                <p>
-                  One install, one hook, and every new environment variable gets
-                  a placeholder before it reaches your teammates.
-                </p>
-              </div>
-              <div className="cta-actions">
-                <a className="button primary" href="#install">
-                  Install env-sync
-                </a>
+                <span>Project</span>
                 <a
-                  className="button ghost"
                   href={links.github}
                   target="_blank"
                   rel="noreferrer noopener"
                 >
-                  Browse the source
-                  <ArrowUpRightIcon />
+                  GitHub
+                </a>
+                <a
+                  href={links.issues}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  Issues
+                </a>
+                <a
+                  href={links.license}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  License
+                </a>
+              </div>
+              <div>
+                <span>Packages</span>
+                <a href={links.npm} target="_blank" rel="noreferrer noopener">
+                  npm
+                </a>
+                <a href={links.pypi} target="_blank" rel="noreferrer noopener">
+                  PyPI
+                </a>
+              </div>
+              <div>
+                <span>Documentation</span>
+                <a href={links.docs} target="_blank" rel="noreferrer noopener">
+                  README
+                </a>
+                <a
+                  href={links.changelog}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  Changelog
+                </a>
+                <a
+                  href={links.examples}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  Examples
                 </a>
               </div>
             </div>
           </div>
-        </section>
-      </main>
 
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <div className="footer-brand">
-            <a className="brand" href="#top" aria-label="env-sync home">
-              <span className="brand-mark">
-                <TerminalIcon />
-              </span>
-              <span className="brand-name">env-sync</span>
-            </a>
-            <p>Keep .env and .env.example in sync. Names only, never values.</p>
+          <div className="footer-bottom">
+            <span>© {new Date().getFullYear()} env-sync contributors</span>
+            <span>MIT License · Package env-sync-cli · Command env-sync</span>
           </div>
-
-          <div className="footer-links">
-            <div>
-              <span>Project</span>
-              <a href={links.github} target="_blank" rel="noreferrer noopener">
-                GitHub
-              </a>
-              <a href={links.issues} target="_blank" rel="noreferrer noopener">
-                Issues
-              </a>
-              <a href={links.license} target="_blank" rel="noreferrer noopener">
-                MIT License
-              </a>
-            </div>
-            <div>
-              <span>Install</span>
-              <a href={links.npm} target="_blank" rel="noreferrer noopener">
-                npm
-              </a>
-              <a href={links.pypi} target="_blank" rel="noreferrer noopener">
-                PyPI
-              </a>
-              <a
-                href={links.examples}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                Examples
-              </a>
-            </div>
-            <div>
-              <span>Read</span>
-              <a href={links.docs} target="_blank" rel="noreferrer noopener">
-                Documentation
-              </a>
-              <a
-                href={links.changelog}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                Changelog
-              </a>
-              <a href="#faq">FAQ</a>
-            </div>
-          </div>
-        </div>
-
-        <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} env-sync contributors</span>
-          <span>
-            Command: <code>env-sync</code> · Package: <code>env-sync-cli</code>
-          </span>
         </div>
       </footer>
     </>
