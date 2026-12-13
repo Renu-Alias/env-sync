@@ -323,6 +323,19 @@ env-sync ships implementations for two ecosystems:
 
 Both implementations share the same algorithm and produce identical output for the same `.env` pairs.
 
+## Website
+
+A single-page site lives in [`website/`](https://github.com/Renu-Alias/env-sync/tree/main/website). It explains the hook, shows copy-paste install commands for each ecosystem, links to npm, PyPI, GitHub, the docs, the changelog, and the examples, and displays the latest npm version. It is a static React + TypeScript + Vite app with no backend or database:
+
+```
+cd website
+npm install
+npm run dev     # local development
+npm run build   # static output in website/dist/
+```
+
+Deploy `website/dist/` to any static host (Cloudflare Pages, Netlify, Vercel, GitHub Pages).
+
 ## Testing
 
 ### Node.js

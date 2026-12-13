@@ -7,7 +7,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   eslintConfigPrettier,
   {
-    ignores: ["dist/", "node_modules/", "coverage/"],
+    ignores: ["dist/", "website/dist/", "node_modules/", "coverage/"],
   },
   {
     rules: {
