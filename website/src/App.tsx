@@ -4,7 +4,40 @@ import { InstallTabs } from "./components/InstallTabs";
 import { ArrowUpRightIcon, GitHubIcon, TerminalIcon } from "./components/Icons";
 import { useLatestVersion } from "./hooks/useLatestVersion";
 
-const links = {
+type LinkMap = {
+  github: string;
+  npm: string;
+  pypi: string;
+  docs: string;
+  changelog: string;
+  examples: string;
+  issues: string;
+  license: string;
+};
+
+type Problem = {
+  number: string;
+  title: string;
+  body: string;
+};
+
+type Capability = {
+  term: string;
+  detail: string;
+};
+
+type Resource = {
+  label: string;
+  href: string;
+  description: string;
+};
+
+type Faq = {
+  question: string;
+  answer: string;
+};
+
+const links: LinkMap = {
   github: "https://github.com/Renu-Alias/env-sync",
   npm: "https://www.npmjs.com/package/env-sync-cli",
   pypi: "https://pypi.org/project/env-sync-cli/",
@@ -16,90 +49,88 @@ const links = {
   license: "https://github.com/Renu-Alias/env-sync/blob/main/LICENSE",
 };
 
-const problems = [
+const problems: Problem[] = [
   {
+    number: "01",
     title: "Works locally",
-    body: "A key is added to .env, the feature ships, and the template is never updated.",
+    body: "A developer adds a key to .env but forgets to update the example template.",
   },
   {
+    number: "02",
     title: "Breaks onboarding",
-    body: "A fresh clone starts with an undefined variable and no clear indication of what is missing.",
+    body: "A teammate clones the repository and encounters an undefined environment variable.",
   },
   {
+    number: "03",
     title: "Fails late",
-    body: "The error surfaces at runtime or in CI, after the commit is already in history.",
+    body: "The missing configuration causes an error during runtime or CI, after the commit.",
   },
 ];
 
-const capabilities = [
+const capabilities: Capability[] = [
   {
     term: "Names only",
     detail:
-      "Only the text before = is read. Values are never parsed, printed, stored, or transmitted.",
+      "Compares environment variable names without reading their actual values.",
   },
   {
     term: "Zero configuration",
-    detail:
-      ".env and .env.example are checked by default. env-sync.config.json is optional.",
+    detail: "Works without requiring a complicated configuration file.",
   },
   {
     term: "Multiple files",
-    detail:
-      "Use --files or config entries for .env.local, .env.production, and their templates.",
+    detail: "Supports checking multiple environment files.",
   },
   {
     term: "Reverse mode",
-    detail:
-      "--reverse finds placeholders that no longer exist in .env and offers to remove them.",
+    detail: "Supports reverse synchronization behavior.",
   },
   {
     term: "Ignore rules",
-    detail:
-      ".env-syncignore, --ignore, and config patterns exclude variables that are intentionally local.",
+    detail: "Allows selected environment variables to be ignored.",
   },
   {
     term: "Any runner",
-    detail:
-      "Husky, pre-commit, Lefthook, plain git hooks, or CI. One CLI with identical output.",
+    detail: "Works with different pre-commit hook runners.",
   },
 ];
 
-const resources = [
+const resources: Resource[] = [
   {
     label: "GitHub",
     href: links.github,
-    description: "Source code, issues, and tagged releases.",
+    description: "Source code and project repository.",
   },
   {
     label: "npm",
     href: links.npm,
-    description: "env-sync-cli for Node.js projects.",
+    description: "Node.js package.",
   },
   {
     label: "PyPI",
     href: links.pypi,
-    description: "env-sync-cli for Python projects.",
+    description: "Python package.",
   },
   {
     label: "Documentation",
     href: links.docs,
-    description: "Flags, configuration, and exit codes.",
+    description: "README and usage instructions.",
   },
   {
     label: "Changelog",
     href: links.changelog,
-    description: "Release notes for every version.",
+    description: "Version history and changes.",
   },
   {
     label: "Examples",
     href: links.examples,
-    description: "Complete Husky, pre-commit, and Lefthook projects.",
+    description: "Practical configuration examples.",
   },
 ];
 
-const faqs = [
+const faqs: Faq[] = [
   {
-    question: "Is configuration required?",
+    question: "Does env-sync require configuration?",
     answer:
       "No. The default run checks .env against .env.example. An optional env-sync.config.json adds custom file pairs and ignore patterns.",
   },
@@ -109,29 +140,29 @@ const faqs = [
       "No. env-sync extracts variable names only — the text before the first = — and compares those. Values are never parsed, printed, stored, or sent anywhere.",
   },
   {
-    question: "What happens in CI or a non-interactive hook?",
+    question: "How does non-interactive/CI behavior work?",
     answer:
-      "env-sync reports the drift, declines the fix, and exits 1. Pass --yes to apply the fix without a prompt; the bundled pre-commit hook and the Lefthook example do this.",
+      "Without a terminal, env-sync reports the drift, declines the fix, and exits 1. Pass --yes to apply the fix without a prompt; the bundled pre-commit hook and the Lefthook example do this.",
   },
   {
-    question: "Can it check more than one file?",
+    question: "Can it handle multiple environment files?",
     answer:
       "Yes. --files .env,.env.local checks each file against <file>.example, or set a files list in env-sync.config.json.",
   },
   {
-    question: "What do the exit codes mean?",
+    question: "What are its exit codes?",
     answer:
-      "0 means no drift, 1 means blocked or declined, 2 means fixed, 3 is a git error, and 4 is an invalid configuration.",
+      "0 means no missing variables or nothing to check, 1 means the fix was declined and the commit is blocked, 2 means the fix was applied or a dry run was previewed, 3 is a git error, and 4 is an invalid config file.",
   },
   {
-    question: "Why is the package called env-sync-cli?",
+    question: "Why is the npm package called env-sync-cli?",
     answer:
       "An unrelated package owns the name env-sync on npm. The published package is env-sync-cli on npm and PyPI, but the installed command remains env-sync.",
   },
   {
-    question: "How do I bypass the hook?",
+    question: "What happens when using git commit --no-verify?",
     answer:
-      "Use git commit --no-verify. env-sync is a local safeguard, not a server-side check, so it can be bypassed deliberately.",
+      "The hook is skipped for that commit. This is standard git behavior and is intentionally allowed: env-sync is a local safeguard, not a server-side check. For a read-only audit, run env-sync --dry-run.",
   },
 ];
 
@@ -216,10 +247,10 @@ function App() {
                 Keep <code>.env</code> and <code>.env.example</code> in sync.
               </h1>
               <p className="lede">
-                env-sync compares the variable names in your local env file with
-                the committed template. When a key is missing, it blocks the
-                commit, adds the placeholder, and stages the file. Values are
-                never read.
+                env-sync compares environment variable names in your local env
+                file with the committed template. When a key is missing, it
+                blocks the commit and can add and stage the placeholder for you.
+                Actual environment variable values are never read.
               </p>
 
               <div className="hero-actions">
@@ -259,15 +290,14 @@ function App() {
                   ⚠️ 2 variables found in .env but missing from .env.example:
                 </span>
                 <span className="demo-line muted">
-                  {"   - STRIPE_SECRET_KEY"}
+                  {"   STRIPE_SECRET_KEY"}
                 </span>
                 <span className="demo-line muted">
-                  {"   - STRIPE_WEBHOOK_SECRET"}
+                  {"   STRIPE_WEBHOOK_SECRET"}
                 </span>
                 <span className="demo-line"> </span>
                 <span className="demo-line">
-                  Add missing variables to .env.example now? (Y/n):{" "}
-                  <span className="input">y</span>
+                  Continue? [Y/n] <span className="input">y</span>
                 </span>
                 <span className="demo-line"> </span>
                 <span className="demo-line ok">
@@ -293,6 +323,7 @@ function App() {
             <div className="column-list three">
               {problems.map((problem) => (
                 <div className="column" key={problem.title}>
+                  <p className="column-index">{problem.number}</p>
                   <h3>{problem.title}</h3>
                   <p>{problem.body}</p>
                 </div>
@@ -315,7 +346,7 @@ function App() {
                 <h3>Install</h3>
                 <p>
                   Add env-sync to Husky, pre-commit, Lefthook, or any runner
-                  that can execute a command.
+                  that can execute a command. It runs as a Git pre-commit hook.
                 </p>
                 <code className="inline-code">npx env-sync</code>
               </div>
@@ -324,8 +355,8 @@ function App() {
                 <p className="column-index">02</p>
                 <h3>Commit</h3>
                 <p>
-                  Before the commit lands, variable names in the local env file
-                  are compared with the template.
+                  Before the commit lands, the hook checks environment variable
+                  names against the template.
                 </p>
                 <code className="inline-code">git commit -m "..."</code>
               </div>
@@ -335,7 +366,7 @@ function App() {
                 <h3>Fix</h3>
                 <p>
                   Approve the prompt, or pass --yes in non-interactive hooks.
-                  The placeholder is appended and staged.
+                  Missing placeholders are added and staged automatically.
                 </p>
                 <code className="inline-code">env-sync --yes</code>
               </div>
@@ -348,7 +379,7 @@ function App() {
             <SectionHead
               eyebrow="Capabilities"
               title="Small by design."
-              lead="No server, no database, and no runtime dependencies. The Node.js and Python implementations produce identical output for the same file pair."
+              lead="No server, no database, and no runtime dependencies. The Node.js and Python implementations behave consistently for the same file pair."
             />
 
             <dl className="spec-list">
@@ -374,11 +405,12 @@ function App() {
 
             <div className="install-manual">
               <div>
-                <h3>Other runners and CI</h3>
+                <h3>Manual and CI usage</h3>
                 <p>
-                  Any runner can execute the same command. Without a local
-                  install, use <code>npx env-sync-cli --yes</code>; after
-                  installing, use <code>env-sync --yes</code>.
+                  Any runner or CI job can execute the same command. Without a
+                  local install, use <code>npx env-sync-cli --yes</code>. After
+                  an npm global install or <code>pip install</code>, use{" "}
+                  <code>env-sync --yes</code>.
                 </p>
               </div>
               <CodeBlock
@@ -390,9 +422,9 @@ env-sync --yes`}
             </div>
 
             <p className="note">
-              <strong>Note</strong> A bare <code>npx env-sync</code> resolves an
-              unrelated package on npm. Use <code>npx env-sync-cli</code> before
-              the first local install.
+              <strong>Note</strong> A bare <code>npx env-sync</code> may resolve
+              an unrelated npm package. Before the local package is installed,
+              use <code>npx env-sync-cli</code>.
             </p>
           </div>
         </section>
