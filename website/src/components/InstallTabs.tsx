@@ -3,13 +3,17 @@ import { CodeBlock } from "./CodeBlock";
 
 type TabId = "node" | "python" | "lefthook";
 
+type InstallTabsProps = {
+  repoUrl: string;
+};
+
 const TABS: Array<{ id: TabId; label: string }> = [
   { id: "node", label: "Node.js" },
   { id: "python", label: "Python" },
   { id: "lefthook", label: "Lefthook" },
 ];
 
-export function InstallTabs() {
+export function InstallTabs({ repoUrl }: InstallTabsProps) {
   const [active, setActive] = useState<TabId>("node");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -92,7 +96,7 @@ npx husky init`}
           <CodeBlock
             title="1 · .pre-commit-config.yaml"
             code={`repos:
-  - repo: https://github.com/Renu-Alias/env-sync
+  - repo: ${repoUrl}
     rev: v1.2.1
     hooks:
       - id: env-sync`}

@@ -401,7 +401,7 @@ function App() {
               lead="The package is env-sync-cli on npm and PyPI. The installed command is env-sync."
             />
 
-            <InstallTabs />
+            <InstallTabs repoUrl={links.github} />
 
             <div className="install-manual">
               <div>
