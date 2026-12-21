@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CodeBlock } from "./components/CodeBlock";
 import { InstallTabs } from "./components/InstallTabs";
 import { ArrowUpRightIcon, GitHubIcon, TerminalIcon } from "./components/Icons";
@@ -184,8 +184,161 @@ function SectionHead({
   );
 }
 
+function TypedEnvTokens() {
+  const first = ".env";
+  const second = ".env.example";
+  const [firstValue, setFirstValue] = useState("");
+  const [secondValue, setSecondValue] = useState("");
+  const [phase, setPhase] = useState<
+    "idle" | "typing-first" | "pause-before-second" | "typing-second" | "hold" | "reset"
+  >("idle");
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      setReduced(media.matches);
+      if (media.matches) {
+        setFirstValue(first);
+        setSecondValue(second);
+        setPhase("hold");
+      }
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [first, second]);
+
+  useEffect(() => {
+    if (reduced) return;
+
+    let cancelled = false;
+    let timerId: number | undefined;
+
+    const schedule = (fn: () => void, ms: number) => {
+      timerId = window.setTimeout(() => {
+        if (!cancelled) fn();
+      }, ms);
+    };
+
+    const run = () => {
+      let i = 0;
+      let j = 0;
+
+      const typeFirst = () => {
+        setPhase("typing-first");
+        i += 1;
+        setFirstValue(first.slice(0, i));
+        if (i < first.length) {
+          schedule(typeFirst, 90);
+        } else {
+          setPhase("pause-before-second");
+          schedule(typeSecondStart, 320);
+        }
+      };
+
+      const typeSecondStart = () => {
+        setPhase("typing-second");
+        typeSecond();
+      };
+
+      const typeSecond = () => {
+        j += 1;
+        setSecondValue(second.slice(0, j));
+        if (j < second.length) {
+          schedule(typeSecond, 72);
+        } else {
+          setPhase("hold");
+          schedule(reset, 1800);
+        }
+      };
+
+      const reset = () => {
+        setPhase("reset");
+        setFirstValue("");
+        setSecondValue("");
+        i = 0;
+        j = 0;
+        schedule(() => {
+          setPhase("idle");
+          schedule(typeFirst, 350);
+        }, 250);
+      };
+
+      setFirstValue("");
+      setSecondValue("");
+      setPhase("idle");
+      schedule(typeFirst, 700);
+    };
+
+    run();
+    return () => {
+      cancelled = true;
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, [reduced, first, second]);
+
+  const firstActive = phase === "typing-first";
+  const secondActive = phase === "typing-second";
+  const hold = phase === "hold";
+
+  return (
+    <span className="typed-env">
+      <code
+        className={`inline-token typed-token${firstActive ? " is-active" : ""}${hold ? " is-hold" : ""}`}
+        style={{ minWidth: `${first.length + 1}ch` }}
+      >
+        <span className="typed-token-text">{firstValue || "\u200B"}</span>
+        <span className={`typed-cursor${firstActive ? " is-active" : ""}`} aria-hidden="true" />
+      </code>
+      <span className="typed-sep"> and </span>
+      <code
+        className={`inline-token typed-token${secondActive ? " is-active" : ""}${hold ? " is-hold" : ""}`}
+        style={{ minWidth: `${second.length + 1}ch` }}
+      >
+        <span className="typed-token-text">{secondValue || "\u200B"}</span>
+        <span className={`typed-cursor${secondActive ? " is-active" : ""}`} aria-hidden="true" />
+      </code>
+    </span>
+  );
+}
+
 function App() {
   const version = useLatestVersion();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("js");
+
+    const elements = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    if (elements.length === 0) {
+      return () => root.classList.remove("js");
+    }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      elements.forEach((el) => el.classList.add("is-visible"));
+      return () => root.classList.remove("js");
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      root.classList.remove("js");
+    };
+  }, []);
 
   return (
     <>
@@ -197,7 +350,7 @@ function App() {
         <div className="container header-inner">
           <div className="brand">
             <a className="brand-link" href="#top" aria-label="env-sync home">
-              <span className="brand-mark">
+              <span className="brand-mark" aria-hidden="true">
                 <TerminalIcon />
               </span>
               <span className="brand-name">env-sync</span>
@@ -217,7 +370,7 @@ function App() {
             <a href="#how">How it works</a>
             <a href="#capabilities">Capabilities</a>
             <a href="#install">Install</a>
-            <a href="#resources">Links</a>
+            <a href="#resources">Resources</a>
             <a href="#faq">FAQ</a>
           </nav>
 
@@ -242,18 +395,23 @@ function App() {
         <section className="hero" id="top">
           <div className="container hero-grid">
             <div className="hero-copy">
-              <p className="eyebrow">Git pre-commit hook</p>
-              <h1>
-                Keep <code>.env</code> and <code>.env.example</code> in sync.
+              <p className="eyebrow hero-status reveal" style={{ ["--delay" as string]: "0ms" }}>
+                <span className="status-dot" aria-hidden="true" />
+                Git pre-commit hook
+              </p>
+              <h1 className="reveal" style={{ ["--delay" as string]: "70ms" }}>
+                <span className="hero-title-line">
+                  Keep <TypedEnvTokens /> in sync.
+                </span>
               </h1>
-              <p className="lede">
+              <p className="lede reveal" style={{ ["--delay" as string]: "140ms" }}>
                 env-sync compares environment variable names in your local env
                 file with the committed template. When a key is missing, it
                 blocks the commit and can add and stage the placeholder for you.
                 Actual environment variable values are never read.
               </p>
 
-              <div className="hero-actions">
+              <div className="hero-actions reveal" style={{ ["--delay" as string]: "210ms" }}>
                 <a className="btn btn-primary" href="#install">
                   Install env-sync
                 </a>
@@ -268,42 +426,56 @@ function App() {
                 </a>
               </div>
 
-              <p className="hero-meta">
-                MIT licensed <span aria-hidden="true">·</span> No runtime
-                dependencies <span aria-hidden="true">·</span> Node 22+{" "}
-                <span aria-hidden="true">·</span> Python 3.10+
+              <p className="hero-meta reveal" style={{ ["--delay" as string]: "280ms" }}>
+                <span>MIT licensed</span>
+                <span className="meta-sep" aria-hidden="true">/</span>
+                <span>No runtime dependencies</span>
+                <span className="meta-sep" aria-hidden="true">/</span>
+                <span>Node 22+</span>
+                <span className="meta-sep" aria-hidden="true">/</span>
+                <span>Python 3.10+</span>
               </p>
             </div>
 
-            <figure className="demo">
+            <figure className="demo reveal" style={{ ["--delay" as string]: "180ms" }} aria-label="Terminal example showing env-sync blocking a commit and fixing the template">
               <div className="demo-header">
-                <span className="demo-title">pre-commit hook</span>
+                <div className="demo-title-wrap">
+                  <span className="demo-dots" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                  <span className="demo-title">pre-commit hook</span>
+                </div>
                 <span className="demo-lang">terminal</span>
               </div>
               <pre className="demo-output">
                 <span className="demo-line">
-                  <span className="prompt">$</span> git commit -m{" "}
+                  <span className="prompt">$ </span>
+                  <span className="cmd">git</span> commit -m{" "}
                   <span className="string">"feat: add billing"</span>
                 </span>
-                <span className="demo-line"> </span>
+                <span className="demo-line dim"> </span>
                 <span className="demo-line warn">
-                  ⚠️ 2 variables found in .env but missing from .env.example:
+                  <span className="warn-badge">! </span>
+                  2 variables found in <span className="arg">.env</span> but missing from <span className="arg">.env.example</span>:
                 </span>
                 <span className="demo-line muted">
-                  {"   STRIPE_SECRET_KEY"}
+                  {"  STRIPE_SECRET_KEY"}
                 </span>
                 <span className="demo-line muted">
-                  {"   STRIPE_WEBHOOK_SECRET"}
+                  {"  STRIPE_WEBHOOK_SECRET"}
                 </span>
-                <span className="demo-line"> </span>
+                <span className="demo-line dim"> </span>
                 <span className="demo-line">
-                  Continue? [Y/n] <span className="input">y</span>
+                  <span className="muted">Continue? [Y/n] </span>
+                  <span className="input">y</span>
                 </span>
-                <span className="demo-line"> </span>
+                <span className="demo-line dim"> </span>
                 <span className="demo-line ok">
-                  ✅ .env.example updated and staged.
+                  + .env.example updated and staged.
                 </span>
-                <span className="demo-line ok">Commit proceeding...</span>
+                <span className="demo-line ok">+ Commit proceeding...</span>
               </pre>
               <figcaption className="demo-caption">
                 Only variable names are compared. Values stay on your machine.
@@ -312,21 +484,25 @@ function App() {
           </div>
         </section>
 
-        <section className="section" id="why">
-          <div className="container">
-            <SectionHead
-              eyebrow="Background"
-              title="Drift is found at the worst possible time."
-              lead="An .env.example file is only useful if it stays current. When it does not, the failure appears in a teammate's checkout or in CI, far from the commit that caused it."
-            />
+        <section className="section section-muted" id="why">
+          <div className="container problem-layout">
+            <div className="reveal">
+              <SectionHead
+                eyebrow="Background"
+                title="Drift is found at the worst possible time."
+                lead="An .env.example file is only useful if it stays current. When it does not, the failure appears in a teammate's checkout or in CI, far from the commit that caused it."
+              />
+            </div>
 
-            <div className="column-list three">
-              {problems.map((problem) => (
-                <div className="column" key={problem.title}>
-                  <p className="column-index">{problem.number}</p>
-                  <h3>{problem.title}</h3>
-                  <p>{problem.body}</p>
-                </div>
+            <div className="problem-list reveal" style={{ ["--delay" as string]: "100ms" }}>
+              {problems.map((problem, index) => (
+                <article className="problem-item" key={problem.title} style={{ ["--delay" as string]: `${120 + index * 90}ms` }}>
+                  <p className="problem-index">{problem.number}</p>
+                  <div className="problem-body">
+                    <h3>{problem.title}</h3>
+                    <p>{problem.body}</p>
+                  </div>
+                </article>
               ))}
             </div>
           </div>
@@ -334,58 +510,80 @@ function App() {
 
         <section className="section section-bordered" id="how">
           <div className="container">
-            <SectionHead
-              eyebrow="How it works"
-              title="One check, every commit."
-              lead="Install it once in the hook runner you already use. env-sync performs the comparison and nothing else."
-            />
+            <div className="reveal">
+              <SectionHead
+                eyebrow="How it works"
+                title="One check, every commit."
+                lead="Install it once in the hook runner you already use. env-sync performs the comparison and nothing else."
+              />
+            </div>
 
-            <div className="column-list three steps">
-              <div className="column">
-                <p className="column-index">01</p>
+            <div className="steps-grid">
+              <article className="step reveal" style={{ ["--delay" as string]: "80ms" }}>
+                <p className="step-marker">01</p>
                 <h3>Install</h3>
                 <p>
                   Add env-sync to Husky, pre-commit, Lefthook, or any runner
                   that can execute a command. It runs as a Git pre-commit hook.
                 </p>
-                <code className="inline-code">npx env-sync</code>
-              </div>
+                <code className="step-cmd">
+                  <span className="cmd-prefix" aria-hidden="true">$</span>
+                  npx env-sync
+                </code>
+              </article>
 
-              <div className="column">
-                <p className="column-index">02</p>
+              <article className="step reveal" style={{ ["--delay" as string]: "160ms" }}>
+                <p className="step-marker">02</p>
                 <h3>Commit</h3>
                 <p>
                   Before the commit lands, the hook checks environment variable
                   names against the template.
                 </p>
-                <code className="inline-code">git commit -m "..."</code>
-              </div>
+                <code className="step-cmd">
+                  <span className="cmd-prefix" aria-hidden="true">$</span>
+                  git commit -m "..."
+                </code>
+              </article>
 
-              <div className="column">
-                <p className="column-index">03</p>
+              <article className="step reveal" style={{ ["--delay" as string]: "240ms" }}>
+                <p className="step-marker">03</p>
                 <h3>Fix</h3>
                 <p>
                   Approve the prompt, or pass --yes in non-interactive hooks.
                   Missing placeholders are added and staged automatically.
                 </p>
-                <code className="inline-code">env-sync --yes</code>
-              </div>
+                <code className="step-cmd">
+                  <span className="cmd-prefix" aria-hidden="true">$</span>
+                  env-sync --yes
+                </code>
+              </article>
             </div>
           </div>
         </section>
 
         <section className="section" id="capabilities">
           <div className="container">
-            <SectionHead
-              eyebrow="Capabilities"
-              title="Small by design."
-              lead="No server, no database, and no runtime dependencies. The Node.js and Python implementations behave consistently for the same file pair."
-            />
+            <div className="section-head-row reveal">
+              <SectionHead
+                eyebrow="Capabilities"
+                title="Small by design."
+              />
+              <p className="section-lead">
+                No server, no database, and no runtime dependencies. The Node.js
+                and Python implementations behave consistently for the same file
+                pair.
+              </p>
+            </div>
 
             <dl className="spec-list">
-              {capabilities.map((capability) => (
-                <div className="spec-row" key={capability.term}>
-                  <dt>{capability.term}</dt>
+              {capabilities.map((capability, index) => (
+                <div className="spec-row reveal" key={capability.term} style={{ ["--delay" as string]: `${60 + index * 55}ms` }}>
+                  <dt>
+                    <span>
+                      <span className="spec-dot" aria-hidden="true" />
+                      {capability.term}
+                    </span>
+                  </dt>
                   <dd>{capability.detail}</dd>
                 </div>
               ))}
@@ -393,58 +591,69 @@ function App() {
           </div>
         </section>
 
-        <section className="section section-bordered" id="install">
-          <div className="container">
-            <SectionHead
-              eyebrow="Installation"
-              title="Install for your stack."
-              lead="The package is env-sync-cli on npm and PyPI. The installed command is env-sync."
-            />
-
-            <InstallTabs repoUrl={links.github} />
-
-            <div className="install-manual">
-              <div>
-                <h3>Manual and CI usage</h3>
-                <p>
-                  Any runner or CI job can execute the same command. Without a
-                  local install, use <code>npx env-sync-cli --yes</code>. After
-                  an npm global install or <code>pip install</code>, use{" "}
-                  <code>env-sync --yes</code>.
-                </p>
-              </div>
-              <CodeBlock
-                title="Non-interactive"
-                code={`npx env-sync-cli --yes
-# or, after npm install -g / pip install
-env-sync --yes`}
+        <section className="section section-muted section-bordered" id="install">
+          <div className="container install-layout">
+            <div className="reveal">
+              <SectionHead
+                eyebrow="Installation"
+                title="Install for your stack."
+                lead="The package is env-sync-cli on npm and PyPI. The installed command is env-sync."
               />
             </div>
 
-            <p className="note">
-              <strong>Note</strong> A bare <code>npx env-sync</code> may resolve
-              an unrelated npm package. Before the local package is installed,
-              use <code>npx env-sync-cli</code>.
-            </p>
+            <div className="install-panel reveal" style={{ ["--delay" as string]: "100ms" }}>
+              <InstallTabs repoUrl={links.github} />
+
+              <div className="install-manual">
+                <div>
+                  <p className="install-manual-label">Manual / CI</p>
+                  <h3>Run it without a prompt.</h3>
+                  <p>
+                    Any runner or CI job can execute the same command. Without a
+                    local install, use <code>npx env-sync-cli --yes</code>. After
+                    an npm global install or <code>pip install</code>, use{" "}
+                    <code>env-sync --yes</code>.
+                  </p>
+                </div>
+                <CodeBlock
+                  title="Non-interactive"
+                  code={`npx env-sync-cli --yes
+# or, after npm install -g / pip install
+env-sync --yes`}
+                />
+              </div>
+
+              <p className="note">
+                <strong>Note:</strong> A bare <code>npx env-sync</code> may resolve
+                an unrelated npm package. Before the local package is installed,
+                use <code>npx env-sync-cli</code>.
+              </p>
+            </div>
           </div>
         </section>
 
         <section className="section" id="resources">
           <div className="container">
-            <SectionHead
-              eyebrow="Links"
-              title="Source, packages, and documentation."
-              lead="Everything is distributed through npm, PyPI, and GitHub. No other endpoints are required."
-            />
+            <div className="section-head-row reveal">
+              <SectionHead
+                eyebrow="Resources"
+                title="Source, packages, and documentation."
+              />
+              <p className="section-lead">
+                Everything is distributed through npm, PyPI, and GitHub. No
+                other endpoints are required.
+              </p>
+            </div>
 
-            <div className="link-list">
-              {resources.map((resource) => (
+            <div className="link-list reveal" style={{ ["--delay" as string]: "80ms" }}>
+              {resources.map((resource, index) => (
                 <a
                   className="link-row"
                   key={resource.label}
                   href={resource.href}
                   target="_blank"
                   rel="noreferrer noopener"
+                  style={{ ["--delay" as string]: `${60 + index * 45}ms` }}
                 >
                   <span className="link-copy">
                     <span className="link-title">{resource.label}</span>
@@ -452,7 +661,9 @@ env-sync --yes`}
                       {resource.description}
                     </span>
                   </span>
-                  <ArrowUpRightIcon />
+                  <span className="link-arrow" aria-hidden="true">
+                    <ArrowUpRightIcon />
+                  </span>
                 </a>
               ))}
             </div>
@@ -461,17 +672,19 @@ env-sync --yes`}
 
         <section className="section section-bordered" id="faq">
           <div className="container faq-layout">
-            <SectionHead
-              eyebrow="FAQ"
-              title="Questions."
-              lead="Open an issue on GitHub if something is still unclear."
-            />
+            <div className="reveal">
+              <SectionHead
+                eyebrow="FAQ"
+                title="Questions."
+                lead="Open an issue on GitHub if something is still unclear."
+              />
+            </div>
 
             <div className="faq-list">
-              {faqs.map((faq) => (
-                <details className="faq-item" key={faq.question}>
+              {faqs.map((faq, index) => (
+                <details className="faq-item reveal" key={faq.question} style={{ ["--delay" as string]: `${50 + index * 45}ms` }}>
                   <summary>
-                    <span>{faq.question}</span>
+                    <span className="faq-question">{faq.question}</span>
                     <span className="faq-mark" aria-hidden="true" />
                   </summary>
                   <p>{faq.answer}</p>
@@ -487,7 +700,7 @@ env-sync --yes`}
           <div className="footer-inner">
             <div className="footer-brand">
               <a className="brand" href="#top" aria-label="env-sync home">
-                <span className="brand-mark">
+                <span className="brand-mark" aria-hidden="true">
                   <TerminalIcon />
                 </span>
                 <span className="brand-name">env-sync</span>
@@ -499,7 +712,7 @@ env-sync --yes`}
             </div>
 
             <div className="footer-links">
-              <div>
+              <div className="footer-col">
                 <span>Project</span>
                 <a
                   href={links.github}
@@ -523,7 +736,7 @@ env-sync --yes`}
                   License
                 </a>
               </div>
-              <div>
+              <div className="footer-col">
                 <span>Packages</span>
                 <a href={links.npm} target="_blank" rel="noreferrer noopener">
                   npm
@@ -532,7 +745,7 @@ env-sync --yes`}
                   PyPI
                 </a>
               </div>
-              <div>
+              <div className="footer-col">
                 <span>Documentation</span>
                 <a href={links.docs} target="_blank" rel="noreferrer noopener">
                   README
@@ -557,7 +770,7 @@ env-sync --yes`}
 
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} env-sync contributors</span>
-            <span>MIT License · Package env-sync-cli · Command env-sync</span>
+            <span className="footer-meta">MIT License · Package env-sync-cli · Command env-sync</span>
           </div>
         </div>
       </footer>
