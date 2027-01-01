@@ -1,3 +1,4 @@
+import * as fs from "node:fs";
 import * as readline from "node:readline";
 import { MESSAGES } from "./constants.js";
 import type { DriftFinding, PromptResponse } from "./types.js";
@@ -52,6 +53,45 @@ export function printDriftReport(
 }
 
 /**
+ * Reads one line from the controlling terminal, bypassing stdin.
+ *
+ * Git runs hooks with stdin detached, so a prompt shown during `git commit`
+ * can only be answered this way. Skipped when stderr is not a terminal (the
+ * question would be invisible) or in CI (nobody is there to answer).
+ *
+ * @returns The line read, or `null` when no terminal is usable.
+ */
+function readLineFromTerminal(): string | null {
+  if (!process.stderr.isTTY || process.env.CI) {
+    return null;
+  }
+
+  let fd: number | undefined;
+  try {
+    fd = fs.openSync(
+      process.platform === "win32" ? "\\\\.\\CONIN$" : "/dev/tty",
+      "r",
+    );
+    const chunk = Buffer.alloc(1024);
+    let line = "";
+    while (!line.includes("\n")) {
+      const size = fs.readSync(fd, chunk, 0, chunk.length, null);
+      if (size === 0) {
+        return null;
+      }
+      line += chunk.toString("utf-8", 0, size);
+    }
+    return line;
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) {
+      fs.closeSync(fd);
+    }
+  }
+}
+
+/**
  * Asks the user to confirm the fix and resolves to their response.
  *
  * @param question - The prompt text to display.
@@ -72,11 +112,15 @@ export function promptConfirm(question: string): Promise<PromptResponse> {
       resolve(normalizeAnswer(answer));
     });
 
-    // stdin can be closed before an answer is given (e.g. under pre-commit or
-    // CI, which run hooks with stdin redirected from /dev/null). Decline
-    // instead of hanging forever.
+    // stdin can be closed before an answer is given (git hooks and CI run with
+    // stdin detached). Fall back to the terminal, and decline if there is none.
     rl.once("close", () => {
       if (!answered) {
+        const answer = readLineFromTerminal();
+        if (answer !== null) {
+          resolve(normalizeAnswer(answer));
+          return;
+        }
         console.error(`\n${MESSAGES.nonInteractive}`);
         resolve("no");
       }

@@ -103,7 +103,7 @@ class TestReverseMode:
         write(".env", "FOO=bar", repo_dir)
         write(".env.example", "FOO=\nSTALE=", repo_dir)
         result = run_cli(str(repo_dir), "\n", ["--reverse"])
-        assert result["status"] == 2
+        assert result["status"] == 0
         assert read(".env.example", repo_dir) == "FOO=\n"
         assert ".env.example" in staged_files(repo_dir)
         assert ".env.example updated and staged" in result["stdout"]
@@ -112,7 +112,7 @@ class TestReverseMode:
         write(".env", "FOO=bar\nKEEP=whatever", repo_dir)
         write(".env.example", "# lead\nexport FOO=1\n\nSTALE=x\nKEEP=y", repo_dir)
         result = run_cli(str(repo_dir), "\n", ["--reverse"])
-        assert result["status"] == 2
+        assert result["status"] == 0
         assert read(".env.example", repo_dir) == "# lead\nexport FOO=1\n\nKEEP=y\n"
 
     def test_dry_run_previews_without_modifying(self, repo_dir: Path):
@@ -154,7 +154,7 @@ class TestFilesMode:
         write(".env.local", "LOCAL_A=1", repo_dir)
         write(".env.example", "FOO=", repo_dir)
         result = run_cli(str(repo_dir), "\n", ["--files", ".env,.env.local"])
-        assert result["status"] == 2
+        assert result["status"] == 0
         assert read(".env.example", repo_dir) == "FOO=\nBAR=\n"
         assert read(".env.local.example", repo_dir) == "LOCAL_A=\n"
         assert ".env.local.example" in staged_files(repo_dir)
@@ -204,7 +204,7 @@ class TestIgnoreMode:
         write(".env.example", "FOO=", repo_dir)
         write(".env-syncignore", "# local-only\nSECRET_X\n", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         example = read(".env.example", repo_dir)
         assert "PUBLIC=" in example
         assert "SECRET_X" not in example

@@ -61,9 +61,21 @@ body::before {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 55% 35% at 12% -2%, rgba(166, 181, 143, 0.07), transparent 72%),
-    radial-gradient(ellipse 30% 25% at 88% 10%, rgba(197, 167, 122, 0.045), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 70% 85%, rgba(127, 148, 117, 0.035), transparent 75%),
+    radial-gradient(
+      ellipse 55% 35% at 12% -2%,
+      rgba(166, 181, 143, 0.07),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 30% 25% at 88% 10%,
+      rgba(197, 167, 122, 0.045),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 40% 30% at 70% 85%,
+      rgba(127, 148, 117, 0.035),
+      transparent 75%
+    ),
     linear-gradient(180deg, rgba(166, 181, 143, 0.02), transparent 28%);
   z-index: 0;
 }
@@ -76,7 +88,11 @@ body::after {
   width: 520px;
   height: 520px;
   pointer-events: none;
-  background: radial-gradient(circle at center, rgba(166, 181, 143, 0.06), transparent 68%);
+  background: radial-gradient(
+    circle at center,
+    rgba(166, 181, 143, 0.06),
+    transparent 68%
+  );
   filter: blur(10px);
   opacity: 0.8;
   z-index: 0;
@@ -164,7 +180,9 @@ ul {
 .js .reveal {
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--delay, 0ms);
   will-change: opacity, transform;
 }
@@ -175,18 +193,35 @@ ul {
 }
 
 @keyframes ambientFloat {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(-40px, 35px, 0) scale(1.05); }
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-40px, 35px, 0) scale(1.05);
+  }
 }
 
 @keyframes statusPulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(166, 181, 143, 0.08); opacity: 0.85; }
-  50% { box-shadow: 0 0 0 6px rgba(166, 181, 143, 0.04); opacity: 1; }
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(166, 181, 143, 0.08);
+    opacity: 0.85;
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(166, 181, 143, 0.04);
+    opacity: 1;
+  }
 }
 
 @keyframes lineFade {
-  from { opacity: 0; transform: scaleX(0.85); }
-  to { opacity: 0.35; transform: scaleX(1); }
+  from {
+    opacity: 0;
+    transform: scaleX(0.85);
+  }
+  to {
+    opacity: 0.35;
+    transform: scaleX(1);
+  }
 }
 
 /* Header */
@@ -231,7 +266,10 @@ ul {
   background: linear-gradient(180deg, #20261f, var(--surface));
   color: var(--accent);
   flex: 0 0 auto;
-  transition: border-color var(--transition), transform var(--transition), background-color var(--transition);
+  transition:
+    border-color var(--transition),
+    transform var(--transition),
+    background-color var(--transition);
 }
 
 .brand-link:hover .brand-mark {
@@ -317,7 +355,10 @@ ul {
   border-radius: 6px;
   color: var(--text-secondary);
   background: transparent;
-  transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    background-color var(--transition);
 }
 
 .icon-link:hover {
@@ -345,7 +386,12 @@ ul {
   font-weight: 600;
   letter-spacing: 0.005em;
   white-space: nowrap;
-  transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition), box-shadow var(--transition);
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition);
 }
 
 .btn:hover {
@@ -398,9 +444,21 @@ ul {
   padding: 92px 0 72px;
   border-bottom: 1px solid var(--border-subtle);
   background:
-    radial-gradient(ellipse 55% 75% at 0% 20%, rgba(127, 148, 117, 0.1), transparent 62%),
-    radial-gradient(ellipse 30% 35% at 78% 18%, rgba(197, 167, 122, 0.06), transparent 65%),
-    radial-gradient(ellipse 25% 30% at 60% 100%, rgba(145, 171, 193, 0.035), transparent 70%),
+    radial-gradient(
+      ellipse 55% 75% at 0% 20%,
+      rgba(127, 148, 117, 0.1),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 30% 35% at 78% 18%,
+      rgba(197, 167, 122, 0.06),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 25% 30% at 60% 100%,
+      rgba(145, 171, 193, 0.035),
+      transparent 70%
+    ),
     linear-gradient(180deg, #171c16 0%, #141713 100%);
   overflow: clip;
 }
@@ -527,8 +585,14 @@ ul {
 }
 
 @keyframes caretBlink {
-  0%, 52% { opacity: 1; }
-  52.01%, 100% { opacity: 0; }
+  0%,
+  52% {
+    opacity: 1;
+  }
+  52.01%,
+  100% {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -582,7 +646,10 @@ ul {
   overflow: hidden;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);
   margin-top: 10px;
-  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
 }
 
 .demo:hover {
@@ -598,7 +665,11 @@ ul {
   left: 0;
   bottom: 0;
   width: 3px;
-  background: linear-gradient(180deg, rgba(166, 181, 143, 0.75), rgba(166, 181, 143, 0.08));
+  background: linear-gradient(
+    180deg,
+    rgba(166, 181, 143, 0.75),
+    rgba(166, 181, 143, 0.08)
+  );
   pointer-events: none;
 }
 
@@ -657,8 +728,7 @@ ul {
   color: #d8ddd1;
   background:
     linear-gradient(180deg, rgba(166, 181, 143, 0.03), transparent 35%),
-    linear-gradient(90deg, rgba(166, 181, 143, 0.015), transparent 20%),
-    #131712;
+    linear-gradient(90deg, rgba(166, 181, 143, 0.015), transparent 20%), #131712;
 }
 
 .demo-line {
@@ -731,7 +801,11 @@ ul {
 
 .section-muted {
   background:
-    radial-gradient(ellipse 40% 50% at 100% 0%, rgba(197, 167, 122, 0.035), transparent 70%),
+    radial-gradient(
+      ellipse 40% 50% at 100% 0%,
+      rgba(197, 167, 122, 0.035),
+      transparent 70%
+    ),
     linear-gradient(180deg, #181d17 0%, #161a15 100%);
 }
 
@@ -739,7 +813,11 @@ ul {
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
   background:
-    radial-gradient(ellipse 35% 45% at 0% 100%, rgba(127, 148, 117, 0.04), transparent 70%),
+    radial-gradient(
+      ellipse 35% 45% at 0% 100%,
+      rgba(127, 148, 117, 0.04),
+      transparent 70%
+    ),
     linear-gradient(180deg, rgba(24, 29, 23, 0.35), rgba(20, 23, 19, 0));
 }
 
@@ -814,7 +892,9 @@ ul {
   gap: 18px;
   padding: 26px 0;
   border-bottom: 1px solid var(--border-subtle);
-  transition: transform var(--transition), border-color var(--transition);
+  transition:
+    transform var(--transition),
+    border-color var(--transition);
 }
 
 .problem-item:hover {
@@ -862,7 +942,12 @@ ul {
   left: 18px;
   right: 18px;
   height: 1px;
-  background: linear-gradient(90deg, rgba(166, 181, 143, 0.45), rgba(166, 181, 143, 0.12) 60%, rgba(166, 181, 143, 0.35));
+  background: linear-gradient(
+    90deg,
+    rgba(166, 181, 143, 0.45),
+    rgba(166, 181, 143, 0.12) 60%,
+    rgba(166, 181, 143, 0.35)
+  );
   pointer-events: none;
 }
 
@@ -887,7 +972,11 @@ ul {
   letter-spacing: 0.04em;
   position: relative;
   z-index: 1;
-  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+  transition:
+    transform var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    background-color var(--transition);
 }
 
 .step:hover .step-marker {
@@ -923,7 +1012,10 @@ ul {
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.4;
-  transition: border-color var(--transition), background-color var(--transition), transform var(--transition);
+  transition:
+    border-color var(--transition),
+    background-color var(--transition),
+    transform var(--transition);
 }
 
 .step:hover .step-cmd {
@@ -954,11 +1046,17 @@ ul {
   padding: 22px 0;
   border-bottom: 1px solid var(--border-subtle);
   align-items: baseline;
-  transition: background-color var(--transition), padding-left var(--transition);
+  transition:
+    background-color var(--transition),
+    padding-left var(--transition);
 }
 
 .spec-row:hover {
-  background: linear-gradient(90deg, rgba(166, 181, 143, 0.035), transparent 60%);
+  background: linear-gradient(
+    90deg,
+    rgba(166, 181, 143, 0.035),
+    transparent 60%
+  );
 }
 
 .spec-row dt {
@@ -1023,7 +1121,9 @@ ul {
   background: var(--surface);
   overflow: hidden;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
-  transition: border-color var(--transition), box-shadow var(--transition);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
 }
 
 .install-tabs:hover {
@@ -1049,7 +1149,10 @@ ul {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    background-color var(--transition);
   margin-bottom: -1px;
 }
 
@@ -1069,13 +1172,21 @@ ul {
 
 .tab-panel {
   padding: 20px;
-  background: linear-gradient(180deg, rgba(166, 181, 143, 0.03), transparent 45%), var(--surface);
+  background:
+    linear-gradient(180deg, rgba(166, 181, 143, 0.03), transparent 45%),
+    var(--surface);
   animation: panelFade 0.28s ease-out;
 }
 
 @keyframes panelFade {
-  from { opacity: 0.4; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0.4;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .tab-panel .code-block + .code-block {
@@ -1141,7 +1252,10 @@ ul {
   font-family: var(--font-mono);
   letter-spacing: 0.01em;
   cursor: pointer;
-  transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    background-color var(--transition);
 }
 
 .copy-btn:hover {
@@ -1246,7 +1360,11 @@ ul {
   gap: 20px;
   padding: 20px 0;
   border-bottom: 1px solid var(--border-subtle);
-  transition: color var(--transition), transform var(--transition), padding-left var(--transition), background-color var(--transition);
+  transition:
+    color var(--transition),
+    transform var(--transition),
+    padding-left var(--transition),
+    background-color var(--transition);
   border-radius: 2px;
 }
 
@@ -1285,7 +1403,11 @@ ul {
   color: var(--text-muted);
   border: 1px solid transparent;
   border-radius: 4px;
-  transition: color var(--transition), transform var(--transition), border-color var(--transition), background-color var(--transition);
+  transition:
+    color var(--transition),
+    transform var(--transition),
+    border-color var(--transition),
+    background-color var(--transition);
   flex: 0 0 auto;
 }
 
@@ -1363,7 +1485,11 @@ ul {
 }
 
 .faq-item:hover {
-  background: linear-gradient(90deg, rgba(166, 181, 143, 0.025), transparent 70%);
+  background: linear-gradient(
+    90deg,
+    rgba(166, 181, 143, 0.025),
+    transparent 70%
+  );
 }
 
 .faq-question {
@@ -1385,7 +1511,9 @@ ul {
   position: absolute;
   background: currentColor;
   border-radius: 1px;
-  transition: transform var(--transition), opacity var(--transition);
+  transition:
+    transform var(--transition),
+    opacity var(--transition);
 }
 
 .faq-mark::before {
@@ -1424,7 +1552,11 @@ ul {
   padding: 48px 0 28px;
   border-top: 1px solid var(--border);
   background:
-    radial-gradient(ellipse 35% 60% at 10% 0%, rgba(166, 181, 143, 0.04), transparent 70%),
+    radial-gradient(
+      ellipse 35% 60% at 10% 0%,
+      rgba(166, 181, 143, 0.04),
+      transparent 70%
+    ),
     #111411;
 }
 

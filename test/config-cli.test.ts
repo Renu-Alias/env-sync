@@ -38,9 +38,6 @@ function runCli(
 }
 
 beforeAll(() => {
-  if (!fs.existsSync("dist/cli.js")) {
-    execSync("npm run build", { cwd: path.resolve(".") });
-  }
   fs.mkdirSync(tempRoot, { recursive: true });
 });
 
@@ -60,7 +57,7 @@ describe("config file CLI integration", () => {
     write(repo, ".env.custom.example", "FOO=\n");
 
     const { status } = runCli(repo, ["--yes"]);
-    expect(status).toBe(2);
+    expect(status).toBe(0);
     expect(read(repo, ".env.custom.example")).toContain("BAR=");
   });
 
@@ -77,7 +74,7 @@ describe("config file CLI integration", () => {
     write(repo, ".env.other.example", "FOO=\n");
 
     const { status } = runCli(repo, ["--files", ".env", "--yes"]);
-    expect(status).toBe(2);
+    expect(status).toBe(0);
     expect(read(repo, ".env.example")).toContain("BAR=");
     expect(read(repo, ".env.other.example")).not.toContain("OTHER=");
   });
@@ -98,7 +95,7 @@ describe("config file CLI integration", () => {
     write(repo, ".env.example", "FOO=\n");
 
     const { status } = runCli(repo, ["--ignore", "CLI_*", "--yes"]);
-    expect(status).toBe(2);
+    expect(status).toBe(0);
     const example = read(repo, ".env.example");
     expect(example).toContain("BAR=");
     expect(example).not.toContain("CONFIG_LOCAL=");
@@ -113,7 +110,7 @@ describe("config file CLI integration", () => {
     write(repo, ".env.example", "FOO=\n");
 
     const { status } = runCli(repo, ["--yes"]);
-    expect(status).toBe(2);
+    expect(status).toBe(0);
     expect(read(repo, ".env.example")).toContain("BAR=");
   });
 

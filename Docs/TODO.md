@@ -86,7 +86,7 @@ Comprehensive task list for building env-sync from scratch.
 - [x] Set exit codes:
   - [x] Exit 0: no missing variables (commit allowed)
   - [x] Exit 1: missing variables found and user declined to fix (commit blocked)
-  - [x] Exit 2: missing variables found and fix applied (commit allowed)
+  - [x] Exit 0 after a fix is applied (commit allowed); exit 2: `--dry-run` found missing variables
 - [x] Implement stdout messaging matching README example output
 - [x] Handle case where `.env` doesn't exist (exit 0, nothing to check)
 - [x] Handle case where `.env.example` doesn't exist (decide and implement: prompt to create with missing variables, or skip check and exit 0)
@@ -183,7 +183,7 @@ Comprehensive task list for building env-sync from scratch.
   - [x] Handle file with no trailing newline
 - [x] Handle `.env.example` doesn't exist: create file with missing variable names, stage it, allow commit
 - [x] Run `git add .env.example` to stage the change
-- [x] Allow commit to proceed (exit 0 or exit 2)
+- [x] Allow commit to proceed (exit 0)
 - [x] On user decline, leave commit blocked (exit 1)
 
 Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix-flow.test.ts` (19 tests covering each requirement precisely, including name-only/secret-safe append, trailing-newline handling, `.env.example` creation, staging, and exit codes 0/2/1), `test/cli.test.ts`, and manual E2E (Section 1.6).
@@ -252,7 +252,7 @@ Implemented in `src/cli.ts`, `src/utils.ts`, `src/git.ts`; verified by `test/fix
 
 ### 1.6 Manual E2E Testing — Complete
 
-- [x] Test: add variable → commit → block → confirm → fix staged → commit proceeds (exit 2, `.env.example` updated and staged)
+- [x] Test: add variable → commit → block → confirm → fix staged → commit proceeds (exit 0, `.env.example` updated and staged)
 - [x] Test: add variable → commit → block → decline → commit blocked (exit 1, file unchanged)
 - [x] Test: no missing variables → commit proceeds without prompt (exit 0)
 - [x] Test: multiple missing variables → all listed and added

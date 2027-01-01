@@ -76,7 +76,7 @@ class TestInteractiveFixFlow:
         write(".env", "FOO=bar\nBAZ=qux", repo_dir)
         write(".env.example", "FOO=", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         example = read(".env.example", repo_dir)
         assert "BAZ=" in example
         assert "BAZ=qux" not in example
@@ -86,7 +86,7 @@ class TestInteractiveFixFlow:
         write(".env", "SECRET=sk_live_12345\nPUBLIC=x", repo_dir)
         write(".env.example", "PUBLIC=", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         example = read(".env.example", repo_dir)
         assert "SECRET=" in example
         assert "sk_live_12345" not in example
@@ -95,7 +95,7 @@ class TestInteractiveFixFlow:
         write(".env", "A=1\nB=2", repo_dir)
         write(".env.example", "A=", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         example = read(".env.example", repo_dir)
         assert example.endswith("\n")
         assert example == "A=\nB=\n"
@@ -104,7 +104,7 @@ class TestInteractiveFixFlow:
         write(".env", "A=1\nB=2", repo_dir)
         write(".env.example", "A=\n", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         example = read(".env.example", repo_dir)
         assert example == "A=\nB=\n"
 
@@ -112,7 +112,7 @@ class TestInteractiveFixFlow:
         write(".env", "A=1\nB=2\nC=3", repo_dir)
         write(".env.example", "A=\nB=", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         example = read(".env.example", repo_dir)
         assert example == "A=\nB=\nC=\n"
 
@@ -120,7 +120,7 @@ class TestInteractiveFixFlow:
         write(".env", "X=1\nY=2\nZ=3\nW=4", repo_dir)
         write(".env.example", "X=", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         example = read(".env.example", repo_dir)
         lines = [ln.replace("=", "") for ln in example.split("\n") if ln]
         assert lines == ["X", "Y", "Z", "W"]
@@ -128,7 +128,7 @@ class TestInteractiveFixFlow:
     def test_creates_env_example_when_missing(self, repo_dir: Path):
         write(".env", "A=1\nB=2", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         assert (repo_dir / ".env.example").exists()
         example = read(".env.example", repo_dir)
         assert "A=" in example
@@ -138,20 +138,20 @@ class TestInteractiveFixFlow:
         write(".env", "A=1\nB=2", repo_dir)
         write(".env.example", "A=", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         assert ".env.example" in staged_files(repo_dir)
 
     def test_stages_newly_created_env_example(self, repo_dir: Path):
         write(".env", "A=1\nB=2", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         assert ".env.example" in staged_files(repo_dir)
 
     def test_allows_commit_with_exit_2_after_fix(self, repo_dir: Path):
         write(".env", "A=1\nB=2", repo_dir)
         write(".env.example", "A=", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
 
     def test_allows_commit_with_exit_0_when_no_missing(self, repo_dir: Path):
         write(".env", "A=1\nB=2", repo_dir)

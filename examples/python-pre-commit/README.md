@@ -13,8 +13,7 @@ git add .env
 git commit -m "test env-sync"
 ```
 
-The commit is blocked once while `.env.example` is updated and staged; commit
-again to proceed.
+`.env.example` is updated and staged, and the commit proceeds with it included.
 
 To use a local checkout instead of the tagged GitHub repo, replace the hook
 with:

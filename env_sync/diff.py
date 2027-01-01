@@ -18,8 +18,9 @@ class DiffResult:
 def compute_diff(
     env_vars: list[EnvVariable], example_vars: list[EnvVariable]
 ) -> DiffResult:
-    env_names = {v.name for v in env_vars}
-    example_names = {v.name for v in example_vars}
-    missing = [v.name for v in env_vars if v.name not in example_names]
-    extra = [v.name for v in example_vars if v.name not in env_names]
+    # Dicts keep file order and report a repeatedly defined name only once.
+    env_names = dict.fromkeys(v.name for v in env_vars)
+    example_names = dict.fromkeys(v.name for v in example_vars)
+    missing = [name for name in env_names if name not in example_names]
+    extra = [name for name in example_names if name not in env_names]
     return DiffResult(missing=missing, extra=extra)

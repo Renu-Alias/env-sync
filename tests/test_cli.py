@@ -67,7 +67,7 @@ class TestCli:
         write(".env", "FOO=bar\nBAZ=qux", repo_dir)
         write(".env.example", "FOO=", repo_dir)
         result = run_cli(str(repo_dir), "\n")
-        assert result["status"] == 2
+        assert result["status"] == 0
         example = (repo_dir / ".env.example").read_text(encoding="utf-8")
         assert "BAZ=" in example
 
@@ -100,7 +100,7 @@ class TestCli:
         write(".env", "FOO=bar\nBAZ=qux", repo_dir)
         write(".env.example", "FOO=", repo_dir)
         result = run_cli(str(repo_dir), "", ["--yes"])
-        assert result["status"] == 2
+        assert result["status"] == 0
         example = (repo_dir / ".env.example").read_text(encoding="utf-8")
         assert "BAZ=" in example
 

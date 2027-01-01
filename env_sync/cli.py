@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import os
 import sys
 from pathlib import Path
 
@@ -111,7 +112,10 @@ def resolve_file_pairs(files_values: list[str]) -> list[EnvFilePair]:
 
 
 def to_git_path(absolute_path: str) -> str:
-    return Path(absolute_path).resolve().relative_to(Path.cwd()).as_posix()
+    try:
+        return Path(os.path.relpath(absolute_path, Path.cwd().resolve())).as_posix()
+    except ValueError:  # Windows: different drive than the working directory
+        return Path(absolute_path).as_posix()
 
 
 def main() -> None:
@@ -216,6 +220,15 @@ def main() -> None:
 
     print_drift_report(findings, reverse)
 
+    if dry_run:
+        all_names = [name for finding in findings for name in finding.names]
+        joined = ", ".join(all_names)
+        if reverse:
+            print(f"Dry run \u2014 would remove: {joined}")
+        else:
+            print(f"Dry run \u2014 would add: {joined}")
+        sys.exit(ExitCode.DRY_RUN_DRIFT)
+
     if len(findings) == 1:
         question = (
             reverse_prompt_message(findings[0].pair.template_display)
@@ -229,15 +242,6 @@ def main() -> None:
 
     if response == "no":
         sys.exit(ExitCode.BLOCKED)
-
-    if dry_run:
-        all_names = [name for finding in findings for name in finding.names]
-        joined = ", ".join(all_names)
-        if reverse:
-            print(f"Dry run \u2014 would remove: {joined}")
-        else:
-            print(f"Dry run \u2014 would add: {joined}")
-        sys.exit(ExitCode.FIXED)
 
     try:
         for finding in findings:
@@ -260,7 +264,7 @@ def main() -> None:
         sys.exit(ExitCode.GIT_ERROR)
 
     print(COMMIT_PROCEEDING)
-    sys.exit(ExitCode.FIXED)
+    sys.exit(ExitCode.OK)
 
 
 if __name__ == "__main__":

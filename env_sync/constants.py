@@ -10,9 +10,11 @@ CONFIG_FILE = "env-sync.config.json"
 
 
 class ExitCode:
+    # OK is also used after a successful fix: git aborts the commit on any
+    # non-zero hook status.
     OK = 0
     BLOCKED = 1
-    FIXED = 2
+    DRY_RUN_DRIFT = 2
     GIT_ERROR = 3
     CONFIG_ERROR = 4
 

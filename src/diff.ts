@@ -18,12 +18,9 @@ export function computeDiff(
   const envNames = new Set(envVars.map((v) => v.name));
   const exampleNames = new Set(exampleVars.map((v) => v.name));
 
-  const missing = envVars
-    .filter((v) => !exampleNames.has(v.name))
-    .map((v) => v.name);
-  const extra = exampleVars
-    .filter((v) => !envNames.has(v.name))
-    .map((v) => v.name);
+  // Iterating the sets reports a name once even if it is defined repeatedly.
+  const missing = [...envNames].filter((name) => !exampleNames.has(name));
+  const extra = [...exampleNames].filter((name) => !envNames.has(name));
 
   return { missing, extra };
 }

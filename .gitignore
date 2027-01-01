@@ -5,6 +5,7 @@ build/
 coverage/
 .env
 .env.local
+.env.production
 .env.*.local
 *.log
 .DS_Store
@@ -16,5 +17,10 @@ __pycache__/
 *.egg-info/
 .coverage
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 *.egg
 .eggs/
+
+# Test fixtures hold placeholder values only
+!fixtures/*/.env

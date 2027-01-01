@@ -50,9 +50,6 @@ const CLEANUP_FILES = [
 ];
 
 beforeAll(() => {
-  if (!fs.existsSync("dist/cli.js")) {
-    execSync("npm run build", { cwd: path.resolve(".") });
-  }
   tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "env-sync-p4-"));
   repoDir = path.join(tempRoot, "repo");
   fs.mkdirSync(repoDir, { recursive: true });
@@ -99,7 +96,7 @@ describe("Phase 4 — --reverse mode", () => {
     write(".env", "FOO=bar");
     write(".env.example", "FOO=\nSTALE=");
     const { status, stdout } = runCli(repoDir, "\n", ["--reverse"]);
-    expect(status).toBe(2);
+    expect(status).toBe(0);
     expect(read(".env.example")).toBe("FOO=\n");
     expect(stagedFiles()).toContain(".env.example");
     expect(stdout).toContain(".env.example updated and staged");
@@ -109,7 +106,7 @@ describe("Phase 4 — --reverse mode", () => {
     write(".env", "FOO=bar\nKEEP=whatever");
     write(".env.example", "# lead\nexport FOO=1\n\nSTALE=x\nKEEP=y");
     const { status } = runCli(repoDir, "\n", ["--reverse"]);
-    expect(status).toBe(2);
+    expect(status).toBe(0);
     expect(read(".env.example")).toBe("# lead\nexport FOO=1\n\nKEEP=y\n");
   });
 
@@ -168,7 +165,7 @@ describe("Phase 4 — --files mode", () => {
       "--files",
       ".env,.env.local",
     ]);
-    expect(status).toBe(2);
+    expect(status).toBe(0);
     expect(read(".env.example")).toBe("FOO=\nBAR=\n");
     expect(read(".env.local.example")).toBe("LOCAL_A=\n");
     expect(stagedFiles()).toContain(".env.local.example");
@@ -233,7 +230,7 @@ describe("Phase 4 — --ignore mode", () => {
     write(".env.example", "FOO=");
     write(".env-syncignore", "# local-only\nSECRET_X\n");
     const { status } = runCli(repoDir, "\n");
-    expect(status).toBe(2);
+    expect(status).toBe(0);
     expect(read(".env.example")).toContain("PUBLIC=");
     expect(read(".env.example")).not.toContain("SECRET_X");
   });

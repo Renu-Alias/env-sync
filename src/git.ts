@@ -1,4 +1,4 @@
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { GitError, GitNotInstalledError, NotInGitRepoError } from "./errors.js";
 
 /**
@@ -51,7 +51,11 @@ export function stageFile(filePath: string, cwd?: string): void {
   }
 
   try {
-    execSync(`git add "${filePath}"`, { stdio: "ignore", cwd });
+    // No shell, and no pathspec globbing: the path comes from user config.
+    execFileSync("git", ["--literal-pathspecs", "add", "--", filePath], {
+      stdio: "ignore",
+      cwd,
+    });
   } catch (err) {
     throw new GitError(`Failed to stage ${filePath}`, err as Error);
   }

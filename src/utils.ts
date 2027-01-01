@@ -2,10 +2,12 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { DEFAULT_ENV_EXAMPLE_FILE } from "./constants.js";
 import { FileWriteError } from "./errors.js";
+import { scanEnvContent } from "./parser.js";
 
 /**
  * Appends missing variable placeholders (name only, no value) to a
- * `.env.example`-style file, creating it if it does not yet exist.
+ * `.env.example`-style file, creating it if it does not yet exist. Existing
+ * bytes are left untouched and the file's line-ending style is followed.
  *
  * @param missingVars - The variable names to append.
  * @param envExamplePath - Path to the target file.
@@ -25,13 +27,14 @@ export function appendVariablesToEnvExample(
     // File doesn't exist yet — we'll create it
   }
 
-  const lines = missingVars.map((v) => `${v}=`);
+  const eol = existing.includes("\r\n") ? "\r\n" : "\n";
   const needsNewline =
-    existing.length > 0 && !existing.endsWith("\n") ? "\n" : "";
-  const content = existing + needsNewline + lines.join("\n") + "\n";
+    existing.length > 0 && !existing.endsWith("\n") ? eol : "";
+  const addition =
+    needsNewline + missingVars.map((v) => `${v}=${eol}`).join("");
 
   try {
-    fs.writeFileSync(resolved, content, "utf-8");
+    fs.appendFileSync(resolved, addition, "utf-8");
   } catch (err) {
     throw new FileWriteError(resolved, err as Error);
   }
@@ -57,35 +60,32 @@ export function removeVariablesFromEnvExample(
 ): boolean {
   const resolved = path.resolve(envExamplePath);
 
-  let existing: string;
+  let raw: Buffer;
   try {
-    existing = fs.readFileSync(resolved, "utf-8");
+    raw = fs.readFileSync(resolved);
   } catch {
     // Nothing to remove from a file that doesn't exist
     return false;
   }
 
   const removeSet = new Set(removeVars);
-  const eol = existing.includes("\r\n") ? "\r\n" : "\n";
-  const lines = existing.split(/\r\n|\r|\n/);
-  const kept: string[] = [];
-  let removed = false;
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed && !trimmed.startsWith("#")) {
-      const cleaned = trimmed.replace(/^export\s+/, "");
-      const eqIndex = cleaned.indexOf("=");
-      const name = eqIndex === -1 ? "" : cleaned.substring(0, eqIndex).trim();
-      if (name && removeSet.has(name)) {
-        removed = true;
-        continue;
+  const removeLines = new Set<number>();
+  for (const entry of scanEnvContent(raw.toString("utf-8"))) {
+    if (removeSet.has(entry.name)) {
+      for (let line = entry.line; line <= entry.endLine; line++) {
+        removeLines.add(line);
       }
     }
-    kept.push(line);
   }
 
-  if (!removed) {
+  // latin1 maps bytes one-to-one, so kept lines survive in any encoding.
+  const existing = raw.toString("latin1");
+  const eol = existing.includes("\r\n") ? "\r\n" : "\n";
+  const kept = existing
+    .split(/\r\n|\r|\n/)
+    .filter((_, index) => !removeLines.has(index + 1));
+
+  if (removeLines.size === 0) {
     return false;
   }
 
@@ -98,7 +98,7 @@ export function removeVariablesFromEnvExample(
   const content = kept.length > 0 ? kept.join(eol) + eol : "";
 
   try {
-    fs.writeFileSync(resolved, content, "utf-8");
+    fs.writeFileSync(resolved, content, "latin1");
   } catch (err) {
     throw new FileWriteError(resolved, err as Error);
   }

@@ -123,6 +123,16 @@ export async function main(): Promise<void> {
 
   printDriftReport(findings, reverse);
 
+  if (dryRun) {
+    const allNames = findings.flatMap((finding) => finding.names);
+    console.log(
+      reverse
+        ? `Dry run \u2014 would remove: ${allNames.join(", ")}`
+        : `Dry run \u2014 would add: ${allNames.join(", ")}`,
+    );
+    process.exit(EXIT_CODES.DRY_RUN_DRIFT);
+  }
+
   const question =
     findings.length === 1
       ? reverse
@@ -134,16 +144,6 @@ export async function main(): Promise<void> {
 
   if (response === "no") {
     process.exit(EXIT_CODES.BLOCKED);
-  }
-
-  if (dryRun) {
-    const allNames = findings.flatMap((finding) => finding.names);
-    console.log(
-      reverse
-        ? `Dry run \u2014 would remove: ${allNames.join(", ")}`
-        : `Dry run \u2014 would add: ${allNames.join(", ")}`,
-    );
-    process.exit(EXIT_CODES.FIXED);
   }
 
   try {
@@ -170,7 +170,7 @@ export async function main(): Promise<void> {
     console.error((err as Error).message);
     process.exit(EXIT_CODES.GIT_ERROR);
   }
-  process.exit(EXIT_CODES.FIXED);
+  process.exit(EXIT_CODES.OK);
 }
 
 function printHelp(): void {
