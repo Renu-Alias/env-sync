@@ -21,3 +21,6 @@ __pycache__/
 .ruff_cache/
 *.egg
 .eggs/
+
+# Test fixtures hold placeholder values only
+!fixtures/*/.env
