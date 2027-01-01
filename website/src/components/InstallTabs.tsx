@@ -80,8 +80,8 @@ npx husky init`}
           />
           <CodeBlock title="2 · .husky/pre-commit" code="npx env-sync" />
           <p className="tab-note">
-            Husky runs the hook before every commit. No other configuration is
-            required.
+            env-sync asks on your terminal before changing the template. For GUI
+            git clients, use <code>npx env-sync --yes</code> to skip the prompt.
           </p>
         </div>
       ) : null}

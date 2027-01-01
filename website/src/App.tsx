@@ -152,7 +152,7 @@ const faqs: Faq[] = [
   {
     question: "What are its exit codes?",
     answer:
-      "0 means no missing variables or nothing to check, 1 means the fix was declined and the commit is blocked, 2 means the fix was applied or a dry run was previewed, 3 is a git error, and 4 is an invalid config file.",
+      "0 means no missing variables, nothing to check, or that the fix was applied and staged; 1 means the fix was declined and the commit is blocked, 2 means a dry run found missing variables, 3 is a git error, and 4 is an invalid config file.",
   },
   {
     question: "Why is the npm package called env-sync-cli?",
@@ -190,7 +190,12 @@ function TypedEnvTokens() {
   const [firstValue, setFirstValue] = useState("");
   const [secondValue, setSecondValue] = useState("");
   const [phase, setPhase] = useState<
-    "idle" | "typing-first" | "pause-before-second" | "typing-second" | "hold" | "reset"
+    | "idle"
+    | "typing-first"
+    | "pause-before-second"
+    | "typing-second"
+    | "hold"
+    | "reset"
   >("idle");
   const [reduced, setReduced] = useState(false);
 
@@ -289,7 +294,10 @@ function TypedEnvTokens() {
         style={{ minWidth: `${first.length + 1}ch` }}
       >
         <span className="typed-token-text">{firstValue || "\u200B"}</span>
-        <span className={`typed-cursor${firstActive ? " is-active" : ""}`} aria-hidden="true" />
+        <span
+          className={`typed-cursor${firstActive ? " is-active" : ""}`}
+          aria-hidden="true"
+        />
       </code>
       <span className="typed-sep"> and </span>
       <code
@@ -297,7 +305,10 @@ function TypedEnvTokens() {
         style={{ minWidth: `${second.length + 1}ch` }}
       >
         <span className="typed-token-text">{secondValue || "\u200B"}</span>
-        <span className={`typed-cursor${secondActive ? " is-active" : ""}`} aria-hidden="true" />
+        <span
+          className={`typed-cursor${secondActive ? " is-active" : ""}`}
+          aria-hidden="true"
+        />
       </code>
     </span>
   );
@@ -310,12 +321,16 @@ function App() {
     const root = document.documentElement;
     root.classList.add("js");
 
-    const elements = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    const elements = Array.from(
+      document.querySelectorAll<HTMLElement>(".reveal"),
+    );
     if (elements.length === 0) {
       return () => root.classList.remove("js");
     }
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (reduced) {
       elements.forEach((el) => el.classList.add("is-visible"));
       return () => root.classList.remove("js");
@@ -395,7 +410,10 @@ function App() {
         <section className="hero" id="top">
           <div className="container hero-grid">
             <div className="hero-copy">
-              <p className="eyebrow hero-status reveal" style={{ ["--delay" as string]: "0ms" }}>
+              <p
+                className="eyebrow hero-status reveal"
+                style={{ ["--delay" as string]: "0ms" }}
+              >
                 <span className="status-dot" aria-hidden="true" />
                 Git pre-commit hook
               </p>
@@ -404,14 +422,20 @@ function App() {
                   Keep <TypedEnvTokens /> in sync.
                 </span>
               </h1>
-              <p className="lede reveal" style={{ ["--delay" as string]: "140ms" }}>
+              <p
+                className="lede reveal"
+                style={{ ["--delay" as string]: "140ms" }}
+              >
                 env-sync compares environment variable names in your local env
                 file with the committed template. When a key is missing, it
                 blocks the commit and can add and stage the placeholder for you.
                 Actual environment variable values are never read.
               </p>
 
-              <div className="hero-actions reveal" style={{ ["--delay" as string]: "210ms" }}>
+              <div
+                className="hero-actions reveal"
+                style={{ ["--delay" as string]: "210ms" }}
+              >
                 <a className="btn btn-primary" href="#install">
                   Install env-sync
                 </a>
@@ -426,18 +450,31 @@ function App() {
                 </a>
               </div>
 
-              <p className="hero-meta reveal" style={{ ["--delay" as string]: "280ms" }}>
+              <p
+                className="hero-meta reveal"
+                style={{ ["--delay" as string]: "280ms" }}
+              >
                 <span>MIT licensed</span>
-                <span className="meta-sep" aria-hidden="true">/</span>
+                <span className="meta-sep" aria-hidden="true">
+                  /
+                </span>
                 <span>No runtime dependencies</span>
-                <span className="meta-sep" aria-hidden="true">/</span>
+                <span className="meta-sep" aria-hidden="true">
+                  /
+                </span>
                 <span>Node 22+</span>
-                <span className="meta-sep" aria-hidden="true">/</span>
+                <span className="meta-sep" aria-hidden="true">
+                  /
+                </span>
                 <span>Python 3.10+</span>
               </p>
             </div>
 
-            <figure className="demo reveal" style={{ ["--delay" as string]: "180ms" }} aria-label="Terminal example showing env-sync blocking a commit and fixing the template">
+            <figure
+              className="demo reveal"
+              style={{ ["--delay" as string]: "180ms" }}
+              aria-label="Terminal example showing env-sync blocking a commit and fixing the template"
+            >
               <div className="demo-header">
                 <div className="demo-title-wrap">
                   <span className="demo-dots" aria-hidden="true">
@@ -457,12 +494,11 @@ function App() {
                 </span>
                 <span className="demo-line dim"> </span>
                 <span className="demo-line warn">
-                  <span className="warn-badge">! </span>
-                  2 variables found in <span className="arg">.env</span> but missing from <span className="arg">.env.example</span>:
+                  <span className="warn-badge">! </span>2 variables found in{" "}
+                  <span className="arg">.env</span> but missing from{" "}
+                  <span className="arg">.env.example</span>:
                 </span>
-                <span className="demo-line muted">
-                  {"  STRIPE_SECRET_KEY"}
-                </span>
+                <span className="demo-line muted">{"  STRIPE_SECRET_KEY"}</span>
                 <span className="demo-line muted">
                   {"  STRIPE_WEBHOOK_SECRET"}
                 </span>
@@ -494,9 +530,16 @@ function App() {
               />
             </div>
 
-            <div className="problem-list reveal" style={{ ["--delay" as string]: "100ms" }}>
+            <div
+              className="problem-list reveal"
+              style={{ ["--delay" as string]: "100ms" }}
+            >
               {problems.map((problem, index) => (
-                <article className="problem-item" key={problem.title} style={{ ["--delay" as string]: `${120 + index * 90}ms` }}>
+                <article
+                  className="problem-item"
+                  key={problem.title}
+                  style={{ ["--delay" as string]: `${120 + index * 90}ms` }}
+                >
                   <p className="problem-index">{problem.number}</p>
                   <div className="problem-body">
                     <h3>{problem.title}</h3>
@@ -519,7 +562,10 @@ function App() {
             </div>
 
             <div className="steps-grid">
-              <article className="step reveal" style={{ ["--delay" as string]: "80ms" }}>
+              <article
+                className="step reveal"
+                style={{ ["--delay" as string]: "80ms" }}
+              >
                 <p className="step-marker">01</p>
                 <h3>Install</h3>
                 <p>
@@ -527,12 +573,17 @@ function App() {
                   that can execute a command. It runs as a Git pre-commit hook.
                 </p>
                 <code className="step-cmd">
-                  <span className="cmd-prefix" aria-hidden="true">$</span>
+                  <span className="cmd-prefix" aria-hidden="true">
+                    $
+                  </span>
                   npx env-sync
                 </code>
               </article>
 
-              <article className="step reveal" style={{ ["--delay" as string]: "160ms" }}>
+              <article
+                className="step reveal"
+                style={{ ["--delay" as string]: "160ms" }}
+              >
                 <p className="step-marker">02</p>
                 <h3>Commit</h3>
                 <p>
@@ -540,12 +591,17 @@ function App() {
                   names against the template.
                 </p>
                 <code className="step-cmd">
-                  <span className="cmd-prefix" aria-hidden="true">$</span>
+                  <span className="cmd-prefix" aria-hidden="true">
+                    $
+                  </span>
                   git commit -m "..."
                 </code>
               </article>
 
-              <article className="step reveal" style={{ ["--delay" as string]: "240ms" }}>
+              <article
+                className="step reveal"
+                style={{ ["--delay" as string]: "240ms" }}
+              >
                 <p className="step-marker">03</p>
                 <h3>Fix</h3>
                 <p>
@@ -553,7 +609,9 @@ function App() {
                   Missing placeholders are added and staged automatically.
                 </p>
                 <code className="step-cmd">
-                  <span className="cmd-prefix" aria-hidden="true">$</span>
+                  <span className="cmd-prefix" aria-hidden="true">
+                    $
+                  </span>
                   env-sync --yes
                 </code>
               </article>
@@ -564,10 +622,7 @@ function App() {
         <section className="section" id="capabilities">
           <div className="container">
             <div className="section-head-row reveal">
-              <SectionHead
-                eyebrow="Capabilities"
-                title="Small by design."
-              />
+              <SectionHead eyebrow="Capabilities" title="Small by design." />
               <p className="section-lead">
                 No server, no database, and no runtime dependencies. The Node.js
                 and Python implementations behave consistently for the same file
@@ -577,7 +632,11 @@ function App() {
 
             <dl className="spec-list">
               {capabilities.map((capability, index) => (
-                <div className="spec-row reveal" key={capability.term} style={{ ["--delay" as string]: `${60 + index * 55}ms` }}>
+                <div
+                  className="spec-row reveal"
+                  key={capability.term}
+                  style={{ ["--delay" as string]: `${60 + index * 55}ms` }}
+                >
                   <dt>
                     <span>
                       <span className="spec-dot" aria-hidden="true" />
@@ -591,7 +650,10 @@ function App() {
           </div>
         </section>
 
-        <section className="section section-muted section-bordered" id="install">
+        <section
+          className="section section-muted section-bordered"
+          id="install"
+        >
           <div className="container install-layout">
             <div className="reveal">
               <SectionHead
@@ -601,7 +663,10 @@ function App() {
               />
             </div>
 
-            <div className="install-panel reveal" style={{ ["--delay" as string]: "100ms" }}>
+            <div
+              className="install-panel reveal"
+              style={{ ["--delay" as string]: "100ms" }}
+            >
               <InstallTabs repoUrl={links.github} />
 
               <div className="install-manual">
@@ -610,8 +675,8 @@ function App() {
                   <h3>Run it without a prompt.</h3>
                   <p>
                     Any runner or CI job can execute the same command. Without a
-                    local install, use <code>npx env-sync-cli --yes</code>. After
-                    an npm global install or <code>pip install</code>, use{" "}
+                    local install, use <code>npx env-sync-cli --yes</code>.
+                    After an npm global install or <code>pip install</code>, use{" "}
                     <code>env-sync --yes</code>.
                   </p>
                 </div>
@@ -624,9 +689,9 @@ env-sync --yes`}
               </div>
 
               <p className="note">
-                <strong>Note:</strong> A bare <code>npx env-sync</code> may resolve
-                an unrelated npm package. Before the local package is installed,
-                use <code>npx env-sync-cli</code>.
+                <strong>Note:</strong> A bare <code>npx env-sync</code> may
+                resolve an unrelated npm package. Before the local package is
+                installed, use <code>npx env-sync-cli</code>.
               </p>
             </div>
           </div>
@@ -645,7 +710,10 @@ env-sync --yes`}
               </p>
             </div>
 
-            <div className="link-list reveal" style={{ ["--delay" as string]: "80ms" }}>
+            <div
+              className="link-list reveal"
+              style={{ ["--delay" as string]: "80ms" }}
+            >
               {resources.map((resource, index) => (
                 <a
                   className="link-row"
@@ -682,7 +750,11 @@ env-sync --yes`}
 
             <div className="faq-list">
               {faqs.map((faq, index) => (
-                <details className="faq-item reveal" key={faq.question} style={{ ["--delay" as string]: `${50 + index * 45}ms` }}>
+                <details
+                  className="faq-item reveal"
+                  key={faq.question}
+                  style={{ ["--delay" as string]: `${50 + index * 45}ms` }}
+                >
                   <summary>
                     <span className="faq-question">{faq.question}</span>
                     <span className="faq-mark" aria-hidden="true" />
@@ -770,7 +842,9 @@ env-sync --yes`}
 
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} env-sync contributors</span>
-            <span className="footer-meta">MIT License · Package env-sync-cli · Command env-sync</span>
+            <span className="footer-meta">
+              MIT License · Package env-sync-cli · Command env-sync
+            </span>
           </div>
         </div>
       </footer>
