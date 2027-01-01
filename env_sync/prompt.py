@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from dataclasses import dataclass
 
@@ -53,13 +54,36 @@ def print_drift_report(findings: list[DriftFinding], reverse: bool) -> None:
     print(file=sys.stderr)
 
 
+def _read_line_from_terminal() -> str | None:
+    """Read one line from the controlling terminal, bypassing stdin.
+
+    Git runs hooks with stdin detached, so a prompt shown during ``git commit``
+    can only be answered this way. Returns ``None`` when stderr is not a
+    terminal (the question would be invisible), in CI, or without a terminal.
+    """
+    if not sys.stderr.isatty() or os.environ.get("CI"):
+        return None
+    try:
+        with open(
+            "CONIN$" if sys.platform == "win32" else "/dev/tty",
+            encoding="utf-8",
+            errors="replace",
+        ) as terminal:
+            return terminal.readline() or None
+    except OSError:
+        return None
+
+
 def prompt_confirm(question: str) -> str:
     try:
         return normalize_answer(input(question))
     except (EOFError, OSError):
-        # stdin can be closed before an answer is given (e.g. under pre-commit
-        # or CI, which run hooks without a terminal). Decline instead of
-        # crashing with a traceback.
+        # stdin can be closed before an answer is given (git hooks and CI run
+        # with stdin detached). Fall back to the terminal, and decline if there
+        # is none.
+        answer = _read_line_from_terminal()
+        if answer is not None:
+            return normalize_answer(answer)
         print(file=sys.stderr)
         print(NON_INTERACTIVE, file=sys.stderr)
         return "no"

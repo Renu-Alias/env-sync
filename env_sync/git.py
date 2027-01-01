@@ -41,7 +41,7 @@ def stage_file(file_path: str, cwd: str | None = None) -> None:
         raise NotInGitRepoError()
     try:
         subprocess.run(
-            ["git", "add", file_path],
+            ["git", "--literal-pathspecs", "add", "--", file_path],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             cwd=cwd,

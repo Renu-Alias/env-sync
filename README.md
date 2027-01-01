@@ -48,6 +48,8 @@ Then add this line to the generated `.husky/pre-commit` file (replacing its samp
 npx env-sync
 ```
 
+> Git runs hooks with stdin detached, so env-sync asks its question directly on your terminal. Where there is no terminal (GUI git clients, CI), it blocks the commit instead; use `npx env-sync --yes` to apply the fix without asking.
+
 > Husky v9 removed `husky add`; `husky init` creates the hook file. On Windows, keep the hook file UTF-8 **without** a BOM.
 
 ### Python projects (via pre-commit framework)
@@ -150,7 +152,7 @@ env-sync [options]
 
 Both `--flag value` and `--flag=value` forms are accepted for `--files` and `--ignore`.
 
-When stdin is not available (CI, `pre-commit`, or a closed pipe), env-sync reports the drift, declines the fix with a hint instead of crashing, and exits `1`. Pass `--yes` to apply the fix without prompting.
+When neither stdin nor a terminal is available (CI, `pre-commit`, or a GUI git client), env-sync reports the drift, declines the fix with a hint instead of crashing, and exits `1`. Pass `--yes` to apply the fix without prompting.
 
 Settings normally supplied as flags can also live in an optional [`env-sync.config.json`](#optional-config-file). Command-line flags always take precedence.
 
@@ -232,13 +234,13 @@ Both keys are optional; `{}` behaves exactly like no config file. Unknown keys a
 
 ## Exit Codes
 
-| Code | Meaning                                                                              |
-| ---- | ------------------------------------------------------------------------------------ |
-| `0`  | No missing variables (commit allowed), or `.env` not found (nothing to check)        |
-| `1`  | Missing variables found and the user declined to fix (commit is blocked)             |
-| `2`  | Missing variables found and the fix was applied / dry-run previewed (commit allowed) |
-| `3`  | A git error occurred (git not installed, not in a git repo, or staging failed)       |
-| `4`  | `env-sync.config.json` is invalid (bad JSON, unknown key, or wrong type)             |
+| Code | Meaning                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------ |
+| `0`  | No missing variables, the fix was applied and staged, or `.env` not found (commit allowed) |
+| `1`  | Missing variables found and the user declined to fix (commit is blocked)                   |
+| `2`  | `--dry-run` found missing variables; nothing was changed                                   |
+| `3`  | A git error occurred (git not installed, not in a git repo, or staging failed)             |
+| `4`  | `env-sync.config.json` is invalid (bad JSON, unknown key, or wrong type)                   |
 
 ## Files checked
 
@@ -269,8 +271,8 @@ Decline the prompt (`n`) and the commit stays blocked. Resolve the drift manuall
 - Checks variable names only, not values or formats — by design, for security
 - Only useful for teams already using the `.env` / `.env.example` convention
 - Runs locally as a git hook; it is not a server-side or production safeguard
-- Multi-line quoted values: env-sync only needs variable names, so it works regardless of value format; it never needs to parse full `.env` value syntax
-- Duplicate keys: both occurrences are kept; drift detection is per name, matching the Node and Python implementations identically
+- Multi-line values: continuation lines of quoted values and PEM blocks are skipped, so their content is never mistaken for a variable name. Other unquoted multi-line values are not valid `.env` syntax and are not recognized
+- Duplicate keys: a name defined several times is reported, and added to the template, once
 - Symlinks, special characters (e.g. `VAR_NAME-1`, `FOO.BAR`), and Unicode variable names are fully supported in both implementations
 
 ## `--no-verify` behavior
@@ -341,7 +343,7 @@ Deploy `website/dist/` to any static host (Cloudflare Pages, Netlify, Vercel, Gi
 ### Node.js
 
 ```
-npm test          # 185 tests (vitest)
+npm test          # vitest
 npm run lint      # ESLint
 npm run typecheck # TypeScript
 ```
@@ -349,7 +351,7 @@ npm run typecheck # TypeScript
 ### Python
 
 ```
-python -m pytest tests/          # 147 tests (pytest)
+python -m pytest tests/          # pytest
 python -m ruff check env_sync tests  # linter
 python -m black --check env_sync tests  # formatter
 python -m mypy env_sync         # type checker

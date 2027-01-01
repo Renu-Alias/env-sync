@@ -155,7 +155,7 @@ class TestConfigCli:
         write(".env.custom.example", "FOO=\n", repo_dir)
 
         result = run_cli(repo_dir, "", ["--yes"])
-        assert result["status"] == 2
+        assert result["status"] == 0
         assert "BAR=" in read(".env.custom.example", repo_dir)
 
     def test_files_flag_overrides_config_files(self, repo_dir: Path):
@@ -170,7 +170,7 @@ class TestConfigCli:
         write(".env.other.example", "FOO=\n", repo_dir)
 
         result = run_cli(repo_dir, "", ["--files", ".env", "--yes"])
-        assert result["status"] == 2
+        assert result["status"] == 0
         assert "BAR=" in read(".env.example", repo_dir)
         assert "OTHER=" not in read(".env.other.example", repo_dir)
 
@@ -189,7 +189,7 @@ class TestConfigCli:
         write(".env.example", "FOO=\n", repo_dir)
 
         result = run_cli(repo_dir, "", ["--ignore", "CLI_*", "--yes"])
-        assert result["status"] == 2
+        assert result["status"] == 0
         example = read(".env.example", repo_dir)
         assert "BAR=" in example
         assert "CONFIG_LOCAL=" not in example
@@ -202,7 +202,7 @@ class TestConfigCli:
         write(".env.example", "FOO=\n", repo_dir)
 
         result = run_cli(repo_dir, "", ["--yes"])
-        assert result["status"] == 2
+        assert result["status"] == 0
         assert "BAR=" in read(".env.example", repo_dir)
 
     def test_exits_4_on_invalid_json_and_leaves_files_untouched(self, repo_dir: Path):

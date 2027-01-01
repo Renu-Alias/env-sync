@@ -10,6 +10,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Single-page React website under `website/` with install instructions, feature and FAQ sections, and links to npm, PyPI, GitHub, the docs, the changelog, and the examples. It shows the latest npm version when published and is fully static.
+- GitHub Actions workflow running the Node.js, Python, and website checks.
+
+### Changed
+
+- **Exit codes:** a successfully applied fix now exits `0` instead of `2`. Git aborts a commit on any non-zero hook status, so the commit was blocked even though env-sync reported "Commit proceeding...". Exit code `2` now only means that `--dry-run` found drift.
+- `--dry-run` no longer asks for confirmation before printing its preview.
+- A variable defined several times is reported and added to the template once.
+
+### Security
+
+- Continuation lines of multi-line values (such as private keys) are no longer parsed as variables. Previously a base64 line ending in `=` could be written to `.env.example` and staged.
+- Node.js: file names are no longer passed through a shell when staging.
+
+### Fixed
+
+- The confirmation prompt now works during `git commit`: git detaches stdin from hooks, so the answer is read from the terminal.
+- Line endings of an existing template are preserved when adding variables.
+- Python: a UTF-8 BOM no longer causes the first variable to be reported as missing.
+- Python: a `.env` containing non-UTF-8 bytes is checked instead of silently skipped.
+- Python: templates outside the current directory (`--files ../.env`) are staged correctly.
 
 ## [1.2.1] - 2026-12-12
 

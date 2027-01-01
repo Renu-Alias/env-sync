@@ -69,7 +69,7 @@ tox.ini                # multi-version testing
 - CLI tests run as subprocess; coverage measurement limited for `cli.py`
 - Windows: CLI handles cp1252 encoding via UTF-8 reconfiguration in `main()`
 - Both implementations use identical algorithm and produce identical behavior
-- Closed stdin (pre-commit, CI, closed pipe) declines the fix cleanly and exits 1; `--yes`/`-y` applies it non-interactively (used by `.pre-commit-hooks.yaml`)
+- Git hooks run with stdin detached, so the prompt falls back to the controlling terminal; without one (pre-commit, CI, closed pipe) it declines the fix cleanly and exits 1; `--yes`/`-y` applies it non-interactively (used by `.pre-commit-hooks.yaml`)
 - `env-sync.config.json` is optional and discovered upward; supports only `files` and `ignore`; invalid config exits `4`. Both language implementations validate identically
 - npm package name is `env-sync-cli` (not `env-sync`, which is an unrelated npm package); the binary is still `env-sync`. `package.json` uses a `files` allowlist so `dist/` is included in the published tarball
 - `appendVariablesToEnvExample` / `append_variables_to_env_example` return whether the file was created (drives the first-run "created" message)

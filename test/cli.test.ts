@@ -27,9 +27,6 @@ function write(file: string, content: string): void {
 }
 
 beforeAll(() => {
-  if (!fs.existsSync("dist/cli.js")) {
-    execSync("npm run build", { cwd: path.resolve(".") });
-  }
   fs.mkdirSync(repoDir, { recursive: true });
   execSync("git init -q", { cwd: repoDir });
   execSync("git config user.email test@example.com", { cwd: repoDir });
@@ -59,7 +56,7 @@ describe("cli", () => {
     write(".env", "FOO=bar\nBAZ=qux");
     write(".env.example", "FOO=");
     const { status } = runCli(repoDir, "\n");
-    expect(status).toBe(2);
+    expect(status).toBe(0);
     const example = fs.readFileSync(
       path.join(repoDir, ".env.example"),
       "utf-8",
@@ -103,7 +100,7 @@ describe("cli", () => {
     write(".env", "FOO=bar\nBAZ=qux");
     write(".env.example", "FOO=");
     const { status, stdout } = runCli(repoDir, "", ["--yes"]);
-    expect(status).toBe(2);
+    expect(status).toBe(0);
     expect(stdout).toContain(".env.example");
     const example = fs.readFileSync(
       path.join(repoDir, ".env.example"),
